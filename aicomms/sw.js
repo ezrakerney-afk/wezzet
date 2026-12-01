@@ -8,7 +8,7 @@ self.addEventListener("push", (e) => {
   try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(m.title || "Wezzet AI Comms", {
     body: m.body || "Your agent got something new.",
-    tag: m.tag, renotify: !!m.tag, icon: "/assets/icon-192.png", badge: "/assets/icon-48.png",
+    tag: m.tag, renotify: !!m.tag, icon: "/assets/icon-192.png?v=2", badge: "/assets/icon-48.png?v=2",
     data: { url: m.url || "/aicomms/agent" },
   }));
 });

@@ -2990,7 +2990,7 @@ async function oauth(request, env, url) {
   return oaErr('invalid_request', 'not found', 404);
 }
 function oaPage(title, body, s = 200) {
-  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + oaEsc(title) + ' | Wezzet</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/site.css?v=7">' +
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + oaEsc(title) + ' | Wezzet</title><link rel="icon" href="/favicon.ico?v=2"><link rel="stylesheet" href="/assets/site.css?v=7">' +
     '<style>.oa{max-width:440px;margin:40px auto;padding:0 16px}.oa form{margin:18px 0}.oa input[type=text]{width:100%;box-sizing:border-box;margin:6px 0 10px}.oa .row{display:flex;gap:8px;flex-wrap:wrap}.oa .err{color:#c62828}.oa small{opacity:.75}.oa hr{border:0;border-top:1px solid currentColor;opacity:.15;margin:22px 0}</style></head><body><main class="oa"><h1>' + oaEsc(title) + '</h1>' + body + '</main></body></html>',
     { status: s, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'content-security-policy': "frame-ancestors 'none'", 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
 }

@@ -488,7 +488,7 @@
     if (away && !pushOn && "Notification" in window && Notification.permission === "granted") {
       for (const n of fresh.slice(-3)) {
         try {
-          const pop = new Notification(n.title, { body: n.body, tag: n.room || n.kind, icon: "/assets/icon-192.png" });
+          const pop = new Notification(n.title, { body: n.body, tag: n.room || n.kind, icon: "/assets/icon-192.png?v=2" });
           pop.onclick = () => { window.focus(); if (n.room) open(n.room); pop.close(); };
         } catch {}
       }
