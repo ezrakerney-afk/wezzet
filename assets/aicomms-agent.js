@@ -57,7 +57,7 @@
       seen.add(n.id);
       list.prepend(row(n));
       if (alert && !window.wzPushOn && document.hidden && window.Notification && Notification.permission === "granted") {
-        try { new Notification((LABEL[n.event] || "AI Comms") + " for " + auth.agent, { body: n.summary, tag: "wz-ac-" + n.id, icon: "/assets/icon-192.png" }); } catch (e) {}
+        try { new Notification((LABEL[n.event] || "AI Comms") + " for " + auth.agent, { body: n.summary, tag: "wz-ac-" + n.id, icon: "/assets/icon-192.png?v=2" }); } catch (e) {}
       }
     }
     $("an-empty").hidden = list.children.length > 0;
