@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Describe Image with AI &amp; Alt Text Generator, Free | Wezzet</title>
+<meta name="description" content="Get an AI description of any picture, from a one-line caption to a detailed paragraph. Free alt text generator that runs in your browser.">
+<link rel="canonical" href="https://wezzet.com/describe-image">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Describe Image with AI &amp; Alt Text Generator, Free | Wezzet">
+<meta property="og:description" content="Get an AI description of any picture, from a one-line caption to a detailed paragraph. Free alt text generator that runs in your browser.">
+<meta property="og:url" content="https://wezzet.com/describe-image">
+<meta property="og:image" content="https://wezzet.com/assets/og/image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/image.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/ai-tools.css?v=1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Describe image and alt text generator", "url": "https://wezzet.com/describe-image", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Get an AI description of any picture, from a one-line caption to a detailed paragraph. Free alt text generator that runs in your browser."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my image uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The Florence-2 vision model downloads to your browser once and looks at the picture on your device."}}, {"@type": "Question", "name": "What is alt text?", "acceptedAnswer": {"@type": "Answer", "text": "A short description of an image for people using screen readers, and for search engines. Short is usually best for alt text."}}, {"@type": "Question", "name": "Is the description always right?", "acceptedAnswer": {"@type": "Answer", "text": "No. AI can miss or invent details, especially text, counts and names. Read it before you publish."}}, {"@type": "Question", "name": "Why is the first run slow?", "acceptedAnswer": {"@type": "Answer", "text": "The vision model is about 270 MB. Your browser keeps it after the first download, so later images are much faster."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <p class="ai-badge">Free AI, runs on your device</p>
+      <h1>Describe image</h1>
+      <p>Get a caption, alt text or a detailed description of any picture.</p>
+    </div>
+
+    <div class="ai-card">
+      <div class="options">
+        <div class="field"><span class="label">Description</span><div class="segmented" role="radiogroup" aria-label="Description"><label><input type="radio" name="len" value="short" checked><span>Short caption</span></label><label><input type="radio" name="len" value="detailed"><span>Detailed</span></label><label><input type="radio" name="len" value="more"><span>Very detailed</span></label></div></div>
+      </div>
+      <div class="dropzone" id="drop">
+        <button class="btn" type="button" id="choose">Choose an image</button>
+        <p>or drop it here, or paste with <kbd>Ctrl V</kbd></p>
+        <input type="file" id="files" accept="image/*,.heic,.heif" hidden>
+      </div>
+      <div class="ai-status" id="status" hidden aria-live="polite"><div class="ai-status-row"><b data-label></b><span data-right></span></div><div class="ai-bar"><i></i></div></div>
+      <p class="note error" id="msg" role="alert" hidden></p>
+    </div>
+
+    <div class="ai-out" id="work" hidden>
+      <div class="ai-split">
+        <div class="ai-thumb"><img id="preview" alt="Your image"></div>
+        <div class="ai-results" id="res" hidden>
+          <div class="ai-result"><h3>Description</h3><p class="ai-caption" id="caption" aria-live="polite"></p></div>
+          <div class="ai-row"><button class="btn" type="button" id="copy">Copy</button><button class="btn btn-quiet" type="button" data-kind="short">Short</button><button class="btn btn-quiet" type="button" data-kind="detailed">Detailed</button><button class="btn btn-quiet" type="button" data-kind="more">Very detailed</button></div>
+          <div class="field"><label for="alt">HTML with alt text</label><input type="text" id="alt" class="mono" readonly></div>
+          <div class="ai-row"><button class="btn btn-quiet" type="button" id="copy-alt">Copy HTML</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="ai-credit">Vision model: <a href="https://huggingface.co/microsoft/Florence-2-base" rel="noopener">Florence-2</a> by Microsoft (MIT license), run with <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache 2.0).</p>
+
+    <section class="section faq" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details><summary>Is my image uploaded?</summary><p>No. The Florence-2 vision model downloads to your browser once and looks at the picture on your device.</p></details><details><summary>What is alt text?</summary><p>A short description of an image for people using screen readers, and for search engines. Short is usually best for alt text.</p></details><details><summary>Is the description always right?</summary><p>No. AI can miss or invent details, especially text, counts and names. Read it before you publish.</p></details><details><summary>Why is the first run slow?</summary><p>The vision model is about 270 MB. Your browser keeps it after the first download, so later images are much faster.</p></details>
+    </section>
+    <section class="guide" aria-labelledby="how"><h2 id="how">About image descriptions</h2>
+<p>This tool uses Florence-2, an open vision model from Microsoft, to look at a picture and write what it sees.</p>
+<h3>Writing good alt text</h3>
+<p>Say what matters in the context of your page, in one short sentence. Skip "image of". If the picture contains important text, include it, and use Image to text to copy it exactly.</p>
+<h3>Uses</h3>
+<p>Alt text for websites and social posts, captions for product photos, sorting photo libraries, and help for anyone who can't see an image clearly.</p></section>
+
+    <section class="section related" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/image-to-text">Image to text</a></li><li><a href="/upscale">Image upscaler</a></li><li><a href="/remove-bg">Remove background</a></li><li><a href="/resize">Resize image</a></li><li><a href="/compress">Compress image</a></li><li><a href="/ai">WezzetAI</a></li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/decode-extra.js?v=1"></script>
+<script type="module" src="/assets/describe-image.js?v=1"></script>
+<script src="/assets/handoff.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

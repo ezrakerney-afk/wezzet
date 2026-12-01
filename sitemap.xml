@@ -596,7 +596,7 @@
 <url><loc>https://wezzet.com/video-clipper</loc></url>
 <url><loc>https://wezzet.com/noise-remover</loc></url>
 <url><loc>https://wezzet.com/calculators</loc></url>
-<url><loc>https://wezzet.com/transcribe</loc></url>
+<url><loc>https://wezzet.com/transcribe</loc><lastmod>2026-12-01</lastmod></url>
 <url><loc>https://wezzet.com/study-helper</loc></url>
 <url><loc>https://wezzet.com/ai-rewriter</loc></url>
 <url><loc>https://wezzet.com/pdf-to-word</loc></url>
@@ -753,4 +753,8 @@
   <url><loc>https://wezzet.com/converters</loc><lastmod>2026-11-13</lastmod></url>
 <url><loc>https://wezzet.com/art-studio</loc></url>
   <url><loc>https://wezzet.com/transport</loc></url>
+  <url><loc>https://wezzet.com/image-to-text</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wezzet.com/upscale</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wezzet.com/text-to-speech</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://wezzet.com/describe-image</loc><lastmod>2026-12-01</lastmod></url>
 </urlset>
