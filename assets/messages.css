@@ -1,5 +1,5 @@
 /* Messages: a calm inbox with a distinct conversation surface. */
-body.chat-page { --message-accent: #6641cc; background: var(--bg); }
+body.chat-page { --message-accent: #ac2e36; background: var(--bg); }
 body.chat-page .site-header { padding-top: 0; background: var(--bg); }
 body.chat-page .site-header .wrap { min-height: 54px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
 body.chat-page .brand h1 { font-family: var(--font-sans, system-ui); font-size: 14px; font-weight: 500; color: var(--ink-soft); }
