@@ -399,6 +399,27 @@
     btn.disabled = false;
   });
 
+  // Post/comment text with web links made clickable (text nodes + <a>, never innerHTML).
+  const URL_RE = /(?<![\w.\/@-])(?:https?:\/\/[^\s<>"]+|(?:www\.)?wezzet\.com(?:\/[^\s<>"]*)?)/gi;
+  function linkText(str) {
+    const f = document.createDocumentFragment();
+    let last = 0;
+    for (const m of str.matchAll(URL_RE)) {
+      let u = m[0];
+      const trail = u.match(/[.,;:!?)\]'"]+$/);
+      if (trail) u = u.slice(0, -trail[0].length);
+      const href = /^https?:/i.test(u) ? u : "https://" + u;
+      let ok = false, own = false;
+      try { const h = new URL(href); ok = /^https?:$/.test(h.protocol); own = /(^|\.)wezzet\.com$/i.test(h.hostname); } catch {}
+      if (!ok) continue;
+      f.append(str.slice(last, m.index));
+      f.append(own ? el("a", { href }, u) : el("a", { href, target: "_blank", rel: "nofollow ugc noopener" }, u));
+      last = m.index + u.length;
+    }
+    f.append(str.slice(last));
+    return f;
+  }
+
   // ---------- one post ----------
   function commentNode(c, children) {
     const li = el("li", { class: "comment", id: `c${c.id}` });
@@ -406,7 +427,7 @@
       li.append(el("p", { class: "removed", text: "This comment was removed." }));
     } else {
       const head = el("div", { class: "head" }, el("strong", { text: c.author }), el("span", { text: ago(c.created_at) }));
-      const text = el("p", { class: "text", text: c.body });
+      const text = el("p", { class: "text" }, linkText(c.body || ""));
       const replyBtn = el("button", { type: "button", class: "linkish", text: "Reply" });
       const tools = el("div", { class: "tools" }, voteWidget("comment", c, true), replyBtn, reportBtn("comment", c.id),
         c.can_delete ? deleteBtn("comment", c.id, () => openTopic(state.topicId)) : null);
@@ -464,7 +485,7 @@
       if (topic.can_delete) meta.append(deleteBtn("topic", topic.id, () => go(back.getAttribute("href"))));
       const main = el("div", {}, meta, el("h1", { text: topic.title }),
         topic.image ? el("a", { class: "fm-img", href: topic.image, target: "_blank", rel: "noopener" }, el("img", { src: topic.image, alt: topic.title })) : null,
-        topic.body ? el("p", { class: "text", text: topic.body }) : null);
+        topic.body ? el("p", { class: "text" }, linkText(topic.body)) : null);
       $("topic-full").replaceChildren(topic.pinned ? pinMark() : voteWidget("topic", topic), main);
       renderComments(comments);
       if (fresh) window.scrollTo(0, 0);
