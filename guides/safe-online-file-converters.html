@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is it safe to use an online file converter? | Wezzet</title>
+<meta name="description" content="What happens to files you upload, the difference between server-side and in-browser converters, and a 30-second test to check any converter yourself.">
+<link rel="canonical" href="https://wezzet.com/guides/safe-online-file-converters">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Is it safe to use an online file converter?">
+<meta property="og:url" content="https://wezzet.com/guides/safe-online-file-converters">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is it safe to use an online file converter?","description":"What happens to files you upload, the difference between server-side and in-browser converters, and a 30-second test to check any converter yourself.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wezzet","url":"https://wezzet.com/"},"publisher":{"@type":"Organization","name":"Wezzet","url":"https://wezzet.com/"},"mainEntityOfPage":"https://wezzet.com/guides/safe-online-file-converters","wordCount":452}</script>
+<style>.article{max-width:720px}.article p,.article li{line-height:1.75}.article h2{margin-top:40px}.article table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}.article th,.article td{border-bottom:1px solid #8884;padding:9px 10px;text-align:left;vertical-align:top}.article .byline{font-size:14px;opacity:.7;margin:-6px 0 26px}.article .tldr{border-left:3px solid #cb2a35;padding:4px 0 4px 16px;margin:22px 0}.guide-list{list-style:none;padding:0}.guide-list li{border-top:1px solid #8884;padding:18px 0}.guide-list a{font-size:19px;font-weight:600}.guide-list p{margin:6px 0 0;opacity:.8}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+<article class="article"><p class="eyebrow"><a href="/guides">Guides</a></p><div class="tool-head"><h1>Is it safe to use an online file converter?</h1><p class="lede">Most online converters work by uploading your file to someone else&#x27;s computer. For a meme that doesn&#x27;t matter. For a passport scan, a contract or medical records, it might.</p></div><p class="byline">From the Wezzet team · Updated 1 December 2026 · 2 min read</p>
+<p class="tldr"><b>Short answer:</b> a converter that processes files in your browser never receives them, so there is nothing to leak. A converter that uploads files is only as safe as its operator's storage, deletion and security practices. You can tell which kind you are using in under a minute.</p>
+<h2>Two ways a converter can work</h2>
+<p><b>Server-side converters</b> upload your file, convert it on their machines and send the result back. Many reputable services delete files after a few hours, but you are trusting that they do, that their storage is secure, and that no one else in the chain keeps a copy.</p>
+<p><b>In-browser converters</b> send the converter itself to your browser as code and do the work on your device. The file is read from your disk, processed in memory and saved back to your disk. Modern browsers can do far more than they could a few years ago: WebAssembly lets full programs such as FFmpeg (video and audio) and PDF.js (PDFs) run inside a web page.</p>
+<h2>Test any converter in 30 seconds</h2>
+<ol><li>Open the converter page and let it finish loading.</li>
+<li>Turn off Wi-Fi or unplug the network cable.</li>
+<li>Convert a file. If it still works, the conversion is happening on your device.</li></ol>
+<p>For a closer look, press <b>F12</b> (or right-click and choose <i>Inspect</i>), open the <b>Network</b> tab, then convert a file. An upload shows up as a request about the size of your file going to the site's server. A video converter may download its engine the first time, which is a download, not an upload.</p>
+<h2>What to check before uploading something sensitive</h2>
+<ul><li>A privacy policy that says how long files are kept and who can access them.</li>
+<li>HTTPS (the padlock), so the file can't be read in transit.</li>
+<li>No requirement to create an account just to download your result.</li>
+<li>Be wary of converters that ask to install a browser extension or desktop app to finish the job.</li></ul>
+<h2>How Wezzet handles your files</h2>
+<p>Most Wezzet tools, including <a href="/heic-to-jpg">HEIC to JPG</a>, <a href="/compress-pdf">Compress PDF</a>, <a href="/pdf-to-word">PDF to Word</a>, the image editor and the video and audio converters, run entirely in your browser, and you can confirm it with the offline test above. A few features need a server by nature, and their pages say so: <a href="/ai">WezzetAI</a> and the AI writing tools send the text you type to the AI service, and the live transport tracker fetches public flight, train and ship data. The <a href="/privacy">privacy page</a> lists exactly what is collected.</p>
+<h2>The bottom line</h2>
+<p>For everyday files, any reputable converter is fine. For identity documents, financial records, contracts, health information and anything covered by a confidentiality agreement, prefer a converter that works offline, or one that runs entirely in your browser.</p><h2>More guides</h2><ul><li><a href="/guides/heic-vs-jpg">HEIC vs JPG: why your iPhone photos won&#x27;t open, and how to fix it</a></li><li><a href="/guides/make-pdf-smaller">How to make a PDF smaller (and when you can&#x27;t)</a></li><li><a href="/guides/video-formats">MP4, MOV, MKV or WebM? Choosing a video format that plays everywhere</a></li><li><a href="/guides/image-formats">JPG, PNG, WebP or AVIF? Picking the right image format</a></li></ul></article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

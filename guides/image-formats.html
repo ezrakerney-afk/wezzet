@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPG, PNG, WebP or AVIF? Picking the right image format | Wezzet</title>
+<meta name="description" content="When to use JPG, PNG, WebP, AVIF, GIF and SVG, with real-world size differences, transparency, browser support and a simple decision list.">
+<link rel="canonical" href="https://wezzet.com/guides/image-formats">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="JPG, PNG, WebP or AVIF? Picking the right image format">
+<meta property="og:url" content="https://wezzet.com/guides/image-formats">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"JPG, PNG, WebP or AVIF? Picking the right image format","description":"When to use JPG, PNG, WebP, AVIF, GIF and SVG, with real-world size differences, transparency, browser support and a simple decision list.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Wezzet","url":"https://wezzet.com/"},"publisher":{"@type":"Organization","name":"Wezzet","url":"https://wezzet.com/"},"mainEntityOfPage":"https://wezzet.com/guides/image-formats","wordCount":467}</script>
+<style>.article{max-width:720px}.article p,.article li{line-height:1.75}.article h2{margin-top:40px}.article table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}.article th,.article td{border-bottom:1px solid #8884;padding:9px 10px;text-align:left;vertical-align:top}.article .byline{font-size:14px;opacity:.7;margin:-6px 0 26px}.article .tldr{border-left:3px solid #cb2a35;padding:4px 0 4px 16px;margin:22px 0}.guide-list{list-style:none;padding:0}.guide-list li{border-top:1px solid #8884;padding:18px 0}.guide-list a{font-size:19px;font-weight:600}.guide-list p{margin:6px 0 0;opacity:.8}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+<article class="article"><p class="eyebrow"><a href="/guides">Guides</a></p><div class="tool-head"><h1>JPG, PNG, WebP or AVIF? Picking the right image format</h1><p class="lede">The right image format can make the same picture five times smaller, or keep a logo crisp instead of blotchy. The choice comes down to what is in the image and where it is going.</p></div><p class="byline">From the Wezzet team · Updated 1 December 2026 · 2 min read</p>
+<p class="tldr"><b>Short answer:</b> photos go in JPG (or WebP for websites). Screenshots, logos and anything with transparency go in PNG. AVIF is the smallest of all, but check that wherever you are uploading accepts it.</p>
+<h2>Lossy and lossless</h2>
+<p><b>Lossy</b> formats such as JPG throw away detail the eye is unlikely to notice, which makes photos far smaller. Around sharp edges and text that loss shows up as smudges and halos. <b>Lossless</b> formats such as PNG keep every pixel exactly, which is right for screenshots and graphics but makes photos large. WebP and AVIF can do both.</p>
+<h2>The formats compared</h2>
+<table><tr><th>Format</th><th>Compression</th><th>Transparency</th><th>Best for</th></tr>
+<tr><td>JPG</td><td>Lossy</td><td>No</td><td>Photos, anywhere</td></tr>
+<tr><td>PNG</td><td>Lossless</td><td>Yes</td><td>Screenshots, logos, diagrams, text</td></tr>
+<tr><td>WebP</td><td>Both</td><td>Yes</td><td>Photos and graphics on websites</td></tr>
+<tr><td>AVIF</td><td>Both</td><td>Yes</td><td>The smallest high-quality photos on the web</td></tr>
+<tr><td>GIF</td><td>Lossless, 256 colors</td><td>On or off only</td><td>Short simple animations (MP4 is usually smaller)</td></tr>
+<tr><td>SVG</td><td>Vector, not pixels</td><td>Yes</td><td>Logos and icons that must stay sharp at any size</td></tr></table>
+<h2>How much smaller are WebP and AVIF?</h2>
+<p>At similar visible quality, a WebP photo is typically 25 to 35 percent smaller than a JPG, and an AVIF often around half the size. The exact figure depends on the picture: smooth skies and skin compress very well, while fine detail like foliage or gravel compresses less.</p>
+<h2>Will people be able to open them?</h2>
+<p>Every current browser displays WebP; Safari was the last to add it, in 2020. AVIF works in Chrome since 2020, Firefox since 2021 and Safari since 2022. Outside the browser support is weaker: some email clients, older Windows photo viewers, office software and upload forms still accept only JPG and PNG. If a file will be downloaded or attached rather than shown on a web page, JPG and PNG are the safe choices.</p>
+<h2>A quick way to decide</h2>
+<ol><li>Is it a logo or icon you made in a design app? Use <b>SVG</b>, or PNG if SVG isn't accepted.</li>
+<li>Does it need a transparent background? Use <b>PNG</b>, or WebP for a website.</li>
+<li>Is it a screenshot or contains a lot of text? Use <b>PNG</b>.</li>
+<li>Is it a photo going on your own website? Use <b>WebP</b> or <b>AVIF</b>.</li>
+<li>Is it a photo going anywhere else? Use <b>JPG</b>.</li></ol>
+<h2>Converting without losing quality</h2>
+<p>Converting from lossless to lossy (PNG to JPG) is a one-way step: the detail removed doesn't come back by converting back. Converting lossy to lossless (JPG to PNG) keeps the image exactly as it is but makes the file bigger, without making it look any better. Wezzet's converters, such as <a href="/png-to-webp">PNG to WebP</a>, <a href="/jpg-to-webp">JPG to WebP</a>, <a href="/webp-to-jpg">WebP to JPG</a> and <a href="/avif-to-jpg">AVIF to JPG</a>, run in your browser. To hit a size limit, use <a href="/compress">Compress image</a>, or shrink the pixel dimensions with <a href="/resize">Resize image</a>.</p><h2>More guides</h2><ul><li><a href="/guides/heic-vs-jpg">HEIC vs JPG: why your iPhone photos won&#x27;t open, and how to fix it</a></li><li><a href="/guides/make-pdf-smaller">How to make a PDF smaller (and when you can&#x27;t)</a></li><li><a href="/guides/video-formats">MP4, MOV, MKV or WebM? Choosing a video format that plays everywhere</a></li><li><a href="/guides/safe-online-file-converters">Is it safe to use an online file converter?</a></li></ul></article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>
