@@ -37,7 +37,7 @@
     const ul = el("ul");
     ul.append(el("li", {}, node(null, data, "$", false, 0)));
     tree.append(ul);
-    DV.status(`Valid JSON · ${count.toLocaleString()} values · ${DV.bytes(new Blob([inp.value]).size)} · click a key to copy its path`, "good");
+    DV.status(`Valid JSON \u00B7 ${count.toLocaleString()} values \u00B7 ${DV.bytes(new Blob([inp.value]).size)} \u00B7 click a key to copy its path`, "good");
     filter();
   }
   function filter() {
@@ -51,7 +51,7 @@
         for (let d = x.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
       } else x.style.outline = "";
     });
-    DV.status(`${n} match${n === 1 ? "" : "es"} for “${q.value.trim()}”`);
+    DV.status(`${n} match${n === 1 ? "" : "es"} for \u201C${q.value.trim()}\u201D`);
   }
   inp.addEventListener("input", DV.debounce(draw, 200));
   q.addEventListener("input", DV.debounce(() => { tree.querySelectorAll("[style]").forEach((x) => (x.style.outline = "")); filter(); }, 150));

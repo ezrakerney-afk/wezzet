@@ -75,7 +75,7 @@
     return out.join("");
   }
   DV.io((src, mode, o) => {
-    if (mode === "minify") { const r = minify(src, o); return { text: r, status: `${src.length.toLocaleString()} → ${r.length.toLocaleString()} characters (${Math.round((1 - r.length / src.length) * 100)}% smaller)` }; }
+    if (mode === "minify") { const r = minify(src, o); return { text: r, status: `${src.length.toLocaleString()} \u2192 ${r.length.toLocaleString()} characters (${Math.round((1 - r.length / src.length) * 100)}% smaller)` }; }
     const r = beautify(src, o.indent === "tab" ? "\t" : " ".repeat(+o.indent || 2));
     return { text: r, status: `${r.split("\n").length - 1} lines` };
   }, {

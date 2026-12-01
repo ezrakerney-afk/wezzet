@@ -30,7 +30,7 @@
     if (c.error) throw new Error("Not well-formed: " + c.error);
     const n = c.doc.getElementsByTagName("*").length;
     const ok = `Well-formed XML, ${n.toLocaleString()} element${n === 1 ? "" : "s"}, root <${c.doc.documentElement.nodeName}>`;
-    if (mode === "minify") { const r = minify(src, o.comments); return { text: r, status: `${ok}. ${src.length.toLocaleString()} → ${r.length.toLocaleString()} characters`, kind: "good" }; }
+    if (mode === "minify") { const r = minify(src, o.comments); return { text: r, status: `${ok}. ${src.length.toLocaleString()} \u2192 ${r.length.toLocaleString()} characters`, kind: "good" }; }
     return { text: pretty(src, o.indent === "tab" ? "\t" : " ".repeat(+o.indent || 2)), status: ok, kind: "good" };
   }, {
     file: (m) => (m === "minify" ? "data.min.xml" : "data.xml"),

@@ -6,7 +6,7 @@
     p = p.trim();
     if (!p.startsWith("$")) throw new Error("A JSONPath starts with $");
     let i = 1; const steps = [];
-    const ident = () => { const m = /^[A-Za-z_$ -￿][\w$ -￿-]*/.exec(p.slice(i)); if (!m) throw new Error("Expected a name at position " + i); i += m[0].length; return m[0]; };
+    const ident = () => { const m = /^[A-Za-z_$\u00A0-\uFFFF][\w$\u00A0-\uFFFF-]*/.exec(p.slice(i)); if (!m) throw new Error("Expected a name at position " + i); i += m[0].length; return m[0]; };
     while (i < p.length) {
       if (p.startsWith("..", i)) {
         i += 2;
@@ -19,7 +19,7 @@
         else steps.push({ t: "child", sel: { t: "names", v: [ident()] } });
       } else if (p[i] === "[") steps.push({ t: "child", sel: bracket() });
       else if (/\s/.test(p[i])) i++;
-      else throw new Error(`Unexpected “${p[i]}” at position ${i}`);
+      else throw new Error(`Unexpected \u201C${p[i]}\u201D at position ${i}`);
     }
     return steps;
     function bracket() {
@@ -61,7 +61,7 @@
   function parseExpr(src) {
     const toks = []; const re = /\s*(?:(@(?:\.[A-Za-z_$][\w$]*|\[\s*(?:'[^']*'|"[^"]*"|\d+)\s*\])*|\$(?:\.[A-Za-z_$][\w$]*|\[\s*(?:'[^']*'|"[^"]*"|\d+)\s*\])*)|('(?:\\.|[^'])*'|"(?:\\.|[^"])*")|(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)|(true|false|null)\b|(\/(?:\\.|[^/])+\/[a-z]*)|(==|!=|<=|>=|=~|&&|\|\||[<>!()]))/gy;
     let m, k = 0;
-    while (k < src.length) { re.lastIndex = k; m = re.exec(src); if (!m) { if (!src.slice(k).trim()) break; throw new Error("Can't read the filter near “" + src.slice(k, k + 10) + "”"); } k = re.lastIndex; toks.push(m[1] ? { t: "path", v: m[1] } : m[2] ? { t: "lit", v: m[2][0] === "'" ? m[2].slice(1, -1).replace(/\\'/g, "'") : JSON.parse(m[2]) } : m[3] ? { t: "lit", v: +m[3] } : m[4] ? { t: "lit", v: JSON.parse(m[4]) } : m[5] ? { t: "re", v: m[5] } : { t: "op", v: m[6] }); }
+    while (k < src.length) { re.lastIndex = k; m = re.exec(src); if (!m) { if (!src.slice(k).trim()) break; throw new Error("Can't read the filter near \u201C" + src.slice(k, k + 10) + "\u201D"); } k = re.lastIndex; toks.push(m[1] ? { t: "path", v: m[1] } : m[2] ? { t: "lit", v: m[2][0] === "'" ? m[2].slice(1, -1).replace(/\\'/g, "'") : JSON.parse(m[2]) } : m[3] ? { t: "lit", v: +m[3] } : m[4] ? { t: "lit", v: JSON.parse(m[4]) } : m[5] ? { t: "re", v: m[5] } : { t: "op", v: m[6] }); }
     let pos = 0;
     const peek = () => toks[pos], eat = (v) => (toks[pos] && toks[pos].v === v ? (pos++, true) : false);
     const or = () => { let l = and(); while (eat("||")) { const a = l, b = and(); l = (c) => a(c) || b(c); } return l; };
@@ -87,10 +87,10 @@
         const fromRoot = t.v[0] === "$";
         return (c) => parts.reduce((o, k) => (o != null && typeof o === "object" ? o[k] : undefined), fromRoot ? c.root : c.node);
       }
-      throw new Error("Unexpected “" + t.v + "” in filter");
+      throw new Error("Unexpected \u201C" + t.v + "\u201D in filter");
     };
     const fn = or();
-    if (pos < toks.length) throw new Error("Unexpected “" + toks[pos].v + "” in filter");
+    if (pos < toks.length) throw new Error("Unexpected \u201C" + toks[pos].v + "\u201D in filter");
     return fn;
   }
   // ---- evaluation ----

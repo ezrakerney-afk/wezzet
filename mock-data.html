@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Data Generator: Fake JSON, CSV and SQL Test Data | Wezzet</title>
+<meta name="description" content="Generate realistic fake users, customers, orders, products, posts and transactions as JSON, CSV, SQL INSERTs, NDJSON or TypeScript. Custom fields, repeatable seeds.">
+<link rel="canonical" href="https://wezzet.com/mock-data">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Mock Data Generator: Fake JSON, CSV and SQL Test Data">
+<meta property="og:description" content="Generate realistic fake users, customers, orders, products, posts and transactions as JSON, CSV, SQL INSERTs, NDJSON or TypeScript. Custom fields, repeatable seeds.">
+<meta property="og:url" content="https://wezzet.com/mock-data">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Mock data generator","url":"https://wezzet.com/mock-data","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate realistic fake users, customers, orders, products, posts and transactions as JSON, CSV, SQL INSERTs, NDJSON or TypeScript. Custom fields, repeatable seeds."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many rows can I make?","acceptedAnswer":{"@type":"Answer","text":"Up to 10,000 at a time."}},{"@type":"Question","name":"Are the card numbers real?","acceptedAnswer":{"@type":"Answer","text":"No. They use the well-known 4242 test prefix and won't pass a real payment."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Data is generated in your browser."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Mock data generator</h1>
+      <p class="lede">Realistic test data in seconds. Pick a preset or list your own fields, choose a format, and use the same seed to get the same data again.</p>
+    </div>
+    <div id="app" class="tight dv">
+<div class="dv-row" style="margin-bottom:12px"><span class="soft" style="font-size:.85rem;font-weight:600">Presets:</span><button class="btn btn-quiet" type="button" data-preset="users">Users</button><button class="btn btn-quiet" type="button" data-preset="customers">Customers</button><button class="btn btn-quiet" type="button" data-preset="orders">Orders</button><button class="btn btn-quiet" type="button" data-preset="products">Products</button><button class="btn btn-quiet" type="button" data-preset="employees">Employees</button><button class="btn btn-quiet" type="button" data-preset="posts">Posts</button><button class="btn btn-quiet" type="button" data-preset="transactions">Transactions</button><button class="btn btn-quiet" type="button" data-preset="locations">Locations</button></div>
+<div class="field"><label for="fields">Fields (name:type, separated by commas)</label><textarea id="fields" class="big short mono wrap" spellcheck="false"></textarea><p class="hint" style="font-size:.84rem">Types: <span id="types" class="mono"></span></p></div>
+<div class="dv-bar" style="margin-top:10px"><div class="field"><label for="n">Rows</label><input type="number" id="n" value="10" min="1" max="10000" style="width:100px"></div><div class="field"><label for="table">Name</label><input type="text" id="table" value="users" style="width:130px"></div><div class="field"><label for="seed">Seed</label><input type="text" id="seed" value="wezzet" style="width:110px"></div>
+<div class="segmented" role="radiogroup" aria-label="Format"><label><input type="radio" name="mode" value="json" checked><span>JSON</span></label><label><input type="radio" name="mode" value="csv"><span>CSV</span></label><label><input type="radio" name="mode" value="sql"><span>SQL</span></label><label><input type="radio" name="mode" value="ts"><span>TypeScript</span></label><label><input type="radio" name="mode" value="ndjson"><span>NDJSON</span></label></div></div>
+<textarea id="out" class="big mono" readonly spellcheck="false" aria-label="Generated data" style="min-height:300px"></textarea>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="btn-row"><button class="btn" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="copy">Copy</button><button class="btn btn-quiet" type="button" id="again">New random data</button></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">Realistic, safe test data</h2>
+<p>Names, emails, cities and companies come from built-in lists and are combined at random, so records look real but belong to nobody. Email domains use <code>example.com</code> and other reserved names, so nothing gets sent to a real inbox by mistake.</p>
+<h3>Repeatable with a seed</h3>
+<p>The same seed and fields always give the same rows. That makes it easy to share a dataset with a teammate or use it in a test that expects fixed values.</p>
+<h3>Custom fields</h3>
+<p>Write fields as <code>name:type</code>, for example <code>id:uuid, owner:name, total:price</code>. If the name already is a type, like <code>email</code>, you can leave out the type.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>How many rows can I make?</summary><p>Up to 10,000 at a time.</p></details><details><summary>Are the card numbers real?</summary><p>No. They use the well-known 4242 test prefix and won't pass a real payment.</p></details><details><summary>Is anything uploaded?</summary><p>No. Data is generated in your browser.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/mock-api">Mock API</a></li><li><a href="/json-to-sql">JSON to SQL</a></li><li><a href="/sql-in-clause">SQL IN clause generator</a></li><li><a href="/csv-to-sql">CSV to SQL</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/mock-data.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

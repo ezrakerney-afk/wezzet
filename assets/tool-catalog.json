@@ -1,5 +1,5 @@
 {
-  "count": 793,
+  "count": 812,
   "pages": [
     {
       "url": "/agents",
@@ -3116,6 +3116,82 @@
     {
       "url": "/github-url-parser",
       "name": "github url parser"
+    },
+    {
+      "url": "/http-status-codes",
+      "name": "http status codes"
+    },
+    {
+      "url": "/http-headers",
+      "name": "http headers reference"
+    },
+    {
+      "url": "/mime-types",
+      "name": "mime type lookup"
+    },
+    {
+      "url": "/git-commands",
+      "name": "git commands cheat sheet"
+    },
+    {
+      "url": "/ascii-table",
+      "name": "ascii table"
+    },
+    {
+      "url": "/regex-patterns",
+      "name": "regex patterns library"
+    },
+    {
+      "url": "/gitignore-generator",
+      "name": ".gitignore generator"
+    },
+    {
+      "url": "/commit-message",
+      "name": "commit message builder"
+    },
+    {
+      "url": "/branch-name",
+      "name": "git branch name generator"
+    },
+    {
+      "url": "/semver",
+      "name": "semver calculator"
+    },
+    {
+      "url": "/sql-in-clause",
+      "name": "sql in clause generator"
+    },
+    {
+      "url": "/mock-data",
+      "name": "mock data generator"
+    },
+    {
+      "url": "/user-agent",
+      "name": "user agent parser"
+    },
+    {
+      "url": "/browser-info",
+      "name": "browser info"
+    },
+    {
+      "url": "/unicode-inspector",
+      "name": "unicode inspector"
+    },
+    {
+      "url": "/unicode-escape",
+      "name": "unicode escape converter"
+    },
+    {
+      "url": "/whitespace",
+      "name": "whitespace visualizer"
+    },
+    {
+      "url": "/regex-escape",
+      "name": "regex escape"
+    },
+    {
+      "url": "/regex-extract",
+      "name": "regex extract and split"
     },
     {
       "url": "/extension",

@@ -97,7 +97,7 @@
   }
   DV.io((src, mode, o) => {
     const r = mode === "minify" ? minify(src, o) : format(src, o);
-    return { text: r, status: mode === "minify" ? `${src.length.toLocaleString()} → ${r.length.toLocaleString()} characters` : `${r.split("\n").length - 1} lines` };
+    return { text: r, status: mode === "minify" ? `${src.length.toLocaleString()} \u2192 ${r.length.toLocaleString()} characters` : `${r.split("\n").length - 1} lines` };
   }, {
     file: (m) => (m === "minify" ? "query.min.sql" : "query.sql"),
     sample: "select u.id, u.name, count(o.id) as orders, sum(o.total) total from users u left join orders o on o.user_id = u.id and o.status = 'paid' where u.created_at between '2025-01-01' and '2025-12-31' and u.id in (select user_id from subscriptions where plan <> 'free') group by u.id, u.name having count(o.id) > 2 order by total desc limit 20;",

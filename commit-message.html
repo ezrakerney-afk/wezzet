@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conventional Commit Message Builder | Wezzet</title>
+<meta name="description" content="Build well-formed Conventional Commit messages: type, scope, description, body, breaking changes and issue references, with length checks and a ready git command.">
+<link rel="canonical" href="https://wezzet.com/commit-message">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Conventional Commit Message Builder">
+<meta property="og:description" content="Build well-formed Conventional Commit messages: type, scope, description, body, breaking changes and issue references, with length checks and a ready git command.">
+<meta property="og:url" content="https://wezzet.com/commit-message">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Commit message builder","url":"https://wezzet.com/commit-message","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Build well-formed Conventional Commit messages: type, scope, description, body, breaking changes and issue references, with length checks and a ready git command."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should the first line be?","acceptedAnswer":{"@type":"Answer","text":"Under 72 characters, ideally around 50, so it isn't cut off in git log and on GitHub."}},{"@type":"Question","name":"Is the scope required?","acceptedAnswer":{"@type":"Answer","text":"No. Use it when the project has clear areas, like api or ui."}},{"@type":"Question","name":"Does it run git for me?","acceptedAnswer":{"@type":"Answer","text":"No. Copy the message or the ready git commit command."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Commit message builder</h1>
+      <p class="lede">Write commit messages in the Conventional Commits format, like <code>feat(auth): add passkey sign-in</code>, with checks as you type.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="commit">
+<div class="dv-grid"><div class="field"><label for="type">Type</label><select id="type"><option value="feat">feat: a new feature</option><option value="fix">fix: a bug fix</option><option value="docs">docs: documentation only</option><option value="style">style: formatting, no code change</option><option value="refactor">refactor: neither fix nor feature</option><option value="perf">perf: faster or lighter</option><option value="test">test: adding or fixing tests</option><option value="build">build: build system or dependencies</option><option value="ci">ci: CI configuration</option><option value="chore">chore: other maintenance</option><option value="revert">revert: undo a commit</option></select></div>
+<div class="field"><label for="scope">Scope (optional)</label><input type="text" id="scope" placeholder="api, auth, ui" autocomplete="off"></div></div>
+<div class="field" style="margin-top:12px"><label for="desc">Description</label><input type="text" id="desc" value="add passkey sign-in" style="width:100%" autocomplete="off"></div>
+<div class="field" style="margin-top:12px"><label for="body">Body (optional): what and why</label><textarea id="body" class="big short wrap" placeholder="Explain the reason for the change and anything reviewers should know."></textarea></div>
+<div class="dv-bar" style="margin-top:12px"><label class="check"><input type="checkbox" id="breaking"> Breaking change</label><label class="check"><input type="checkbox" id="lowerfirst" checked> Lowercase first letter</label></div>
+<div class="field" id="bnotewrap" hidden><label for="bnote">What breaks</label><input type="text" id="bnote" placeholder="Sessions created before 2.0 must sign in again" style="width:100%"></div>
+<div class="dv-grid" style="margin-top:12px"><div class="field"><label for="reftype">Issue footer</label><select id="reftype"><option>Closes</option><option>Fixes</option><option>Refs</option></select></div><div class="field"><label for="refs">Issue numbers</label><input type="text" id="refs" placeholder="123, 456"></div></div>
+<div class="field" style="margin-top:12px"><label for="coauth">Co-authors (optional, one per line)</label><textarea id="coauth" class="big short wrap" placeholder="Name &lt;email@example.com&gt;" style="min-height:60px"></textarea></div>
+<div class="field" style="margin-top:14px"><label for="out">Commit message</label><textarea id="out" class="big mono" readonly style="min-height:150px"></textarea></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<pre class="dv-out" id="cmd"></pre>
+<div class="btn-row"><button class="btn" type="button" id="copy">Copy message</button><button class="btn btn-quiet" type="button" id="copycmd">Copy git command</button></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">The Conventional Commits format</h2>
+<p>The first line is <code>type(scope): description</code>. The type says what kind of change it is, the optional scope says where, and the description says what, in the imperative ("add", not "added"). Add <code>!</code> after the type or scope for a breaking change.</p>
+<h3>Why teams use it</h3>
+<p>A predictable format makes history easy to scan, and tools can generate changelogs and pick the next <a href="/semver">version number</a> automatically: fix means a patch release, feat a minor release, and a breaking change a major one.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>How long should the first line be?</summary><p>Under 72 characters, ideally around 50, so it isn't cut off in git log and on GitHub.</p></details><details><summary>Is the scope required?</summary><p>No. Use it when the project has clear areas, like api or ui.</p></details><details><summary>Does it run git for me?</summary><p>No. Copy the message or the ready git commit command.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/github-url-parser">GitHub URL parser</a></li><li><a href="/git-commands">Git commands cheat sheet</a></li><li><a href="/gitignore-generator">.gitignore generator</a></li><li><a href="/branch-name">Git branch name generator</a></li><li><a href="/semver">SemVer calculator</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/git-helpers.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

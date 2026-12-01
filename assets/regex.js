@@ -44,7 +44,9 @@
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(run, 120); };
   ["re", "fl", "t", "rep"].forEach((id) => $(id).addEventListener("input", later));
-  const q = new URLSearchParams(location.search).get("re");
+  const sp = new URLSearchParams(location.search), q = sp.get("re");
   if (q) $("re").value = q; else $("re").value = "[\\w.]+@\\w+\\.com";
+  if (sp.get("fl") != null) $("fl").value = sp.get("fl");
+  if (sp.get("t") != null) $("t").value = sp.get("t");
   run();
 })();

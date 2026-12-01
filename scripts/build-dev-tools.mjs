@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = { site: 8, skin: 5, dev: 1, core: 1, ui: 1, theme: 5 };
+const V = { site: 8, skin: 5, dev: 1, core: 2, ui: 1, theme: 5 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => String(s).replace(/<[^>]+>/g, '');
 
@@ -114,7 +114,7 @@ function page(p) {
   const steps = p.steps ? `<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps">${p.steps.map(([b, s]) => `<li><b>${esc(b)}</b><span>${s}</span></li>`).join('')}</ol></section>\n` : '';
   const guide = p.guide ? `<section class="guide" aria-labelledby="how"><h2 id="how">${esc(p.guide[0])}</h2>\n${p.guide[1]}\n</section>\n` : '';
   const faq = p.faq?.length ? `<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2>${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</section>\n` : '';
-  const js = [...(p.vendor || []), `/assets/dev-core.js?v=${V.core}`, ...(p.pre || []), ...(p.noJs ? [] : [`/assets/dev/${p.js || p.slug}.js?v=${p.v || 1}`])];
+  const js = [...(p.vendor || []), `/assets/dev-core.js?v=${V.core}`, ...(p.pre || []), ...(p.noJs ? [] : [`/assets/dev/${p.js || p.slug}.js?v=${p.v || 2}`])];
   return head({ ...p, app: true }) + header + `<main data-dev>
   <div class="wrap">
     <div class="tool-head">
@@ -165,6 +165,7 @@ ${secs}
 
 for (const s of specs) {
   const f = path.join(root, s.slug + '.html');
+  if (!s.noJs && !fs.existsSync(path.join(root, 'assets/dev', (s.js || s.slug) + '.js'))) throw new Error(`missing script for ${s.slug}`);
   if (fs.existsSync(f) && !fs.readFileSync(f, 'utf8').includes('<main data-dev>')) throw new Error(`${s.slug}.html already exists and was not made by this script`);
   fs.writeFileSync(f, page(s));
 }
@@ -195,6 +196,7 @@ const rdPath = path.join(root, '_redirects');
 let rd = fs.readFileSync(rdPath, 'utf8');
 for (const s of specs) for (const a of s.aliases || []) {
   const [from, to] = Array.isArray(a) ? a : [a, '/' + s.slug];
+  if (fs.existsSync(path.join(root, from.slice(1) + '.html')) || bySlug[from.slice(1)]) throw new Error(`alias ${from} collides with a page`);
   if (!new RegExp(`^${from.replace(/[/-]/g, '\\$&')}\\s`, 'm').test(rd)) rd = rd.trimEnd() + `\n${from}    ${to}  301\n`;
 }
 fs.writeFileSync(rdPath, rd);

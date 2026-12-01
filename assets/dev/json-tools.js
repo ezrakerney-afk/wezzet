@@ -62,7 +62,7 @@
       if (o.unicode) r = r.replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
       return o.quotes ? r : r.slice(1, -1);
     },
-    sample: (m) => m === "unescape" ? '"Line one\\nShe said \\"hi\\"\\tand left \\u2014 bye"' : 'Line one\nShe said "hi"\tand left — bye\nPath: C:\\Users\\ada',
+    sample: (m) => m === "unescape" ? '"Line one\\nShe said \\"hi\\"\\tand left \\u2014 bye"' : 'Line one\nShe said "hi"\tand left \u2014 bye\nPath: C:\\Users\\ada',
   };
   T.schema = {
     run(src, mode, o) {

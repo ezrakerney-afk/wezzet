@@ -63,7 +63,7 @@
 <p>Every key that appears in any object becomes a column. Objects without that key get NULL.</p>
 </section>
 <section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is it safe against SQL injection?</summary><p>Values are quoted correctly for each database, so quotes in your data can't break out. For anything user-facing, use parameterized queries in your code.</p></details><details><summary>How many rows can it handle?</summary><p>Tens of thousands of rows are fine. Use rows per INSERT to keep each statement a sensible size.</p></details><details><summary>Is my data uploaded?</summary><p>No. The SQL is generated in your browser.</p></details></section>
-<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/csv-to-sql">CSV to SQL</a></li><li><a href="/sql-formatter">SQL formatter</a></li></ul></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/csv-to-sql">CSV to SQL</a></li><li><a href="/sql-formatter">SQL formatter</a></li><li><a href="/sql-in-clause">SQL IN clause generator</a></li><li><a href="/mock-data">Mock data generator</a></li></ul></section>
   </div>
 </main>
 
@@ -79,8 +79,8 @@
     <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
   </div>
 </footer>
-<script src="/assets/dev-core.js?v=1" defer></script>
-<script src="/assets/dev/json-tools.js?v=1" defer></script>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/json-tools.js?v=2" defer></script>
 <script src="/assets/ui.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

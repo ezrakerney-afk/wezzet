@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unicode Inspector: Code Points, UTF-8 Bytes and Hidden Characters | Wezzet</title>
+<meta name="description" content="Paste text to see every character's code point, type, script, UTF-8 and UTF-16 bytes and escapes. Finds invisible characters and look-alike letters.">
+<link rel="canonical" href="https://wezzet.com/unicode-inspector">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Unicode Inspector: Code Points, UTF-8 Bytes and Hidden Characters">
+<meta property="og:description" content="Paste text to see every character's code point, type, script, UTF-8 and UTF-16 bytes and escapes. Finds invisible characters and look-alike letters.">
+<meta property="og:url" content="https://wezzet.com/unicode-inspector">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Unicode inspector","url":"https://wezzet.com/unicode-inspector","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste text to see every character's code point, type, script, UTF-8 and UTF-16 bytes and escapes. Finds invisible characters and look-alike letters."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it show official character names?","acceptedAnswer":{"@type":"Answer","text":"It shows the type and script for every character and names for the common invisible and punctuation characters. The full Unicode name list is too large to load here."}},{"@type":"Question","name":"How do I remove invisible characters?","acceptedAnswer":{"@type":"Answer","text":"Use the whitespace visualizer's Clean up button."}},{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Unicode inspector</h1>
+      <p class="lede">See exactly what is in a string: each character's code point, bytes and escapes, plus hidden characters and letters from other alphabets.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="inspect">
+<div class="field"><label for="in">Text</label><textarea id="in" class="big short wrap" spellcheck="false"></textarea></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="dv-cards" id="sum"></div>
+<div id="tbl" style="margin-top:14px"></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">Why a string can surprise you</h2>
+<p>What you see as one character can be several code points: an emoji like 👩‍💻 is three joined with a zero-width joiner, and "é" can be one code point or an "e" plus a combining accent. That is why string lengths differ between languages: JavaScript counts UTF-16 units, Python counts code points and databases often count bytes.</p>
+<h3>Hidden and look-alike characters</h3>
+<p>Zero-width spaces, byte order marks and direction overrides are invisible but break comparisons, code and URLs. Letters from other alphabets, like Cyrillic "а", look identical to Latin ones and are used in fake links. Both are highlighted.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Does it show official character names?</summary><p>It shows the type and script for every character and names for the common invisible and punctuation characters. The full Unicode name list is too large to load here.</p></details><details><summary>How do I remove invisible characters?</summary><p>Use the <a href="/whitespace">whitespace visualizer</a>'s Clean up button.</p></details><details><summary>Is my text uploaded?</summary><p>No.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/regex-patterns">Regex patterns library</a></li><li><a href="/user-agent">User agent parser</a></li><li><a href="/browser-info">Browser info</a></li><li><a href="/unicode-escape">Unicode escape converter</a></li><li><a href="/whitespace">Whitespace visualizer</a></li><li><a href="/regex-escape">Regex escape</a></li><li><a href="/regex-extract">Regex extract and split</a></li><li><a href="/regex">Regex tester</a></li><li><a href="/diff">Text compare</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/unicode.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemVer Calculator: Parse, Compare, Bump and Check Ranges | Wezzet</title>
+<meta name="description" content="Parse a semantic version, compare two versions, see the next major, minor, patch and pre-release versions, and test npm ranges like ^1.2.0 or ~2.4.">
+<link rel="canonical" href="https://wezzet.com/semver">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="SemVer Calculator: Parse, Compare, Bump and Check Ranges">
+<meta property="og:description" content="Parse a semantic version, compare two versions, see the next major, minor, patch and pre-release versions, and test npm ranges like ^1.2.0 or ~2.4.">
+<meta property="og:url" content="https://wezzet.com/semver">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SemVer calculator","url":"https://wezzet.com/semver","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Parse a semantic version, compare two versions, see the next major, minor, patch and pre-release versions, and test npm ranges like ^1.2.0 or ~2.4."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is 1.10.0 higher than 1.9.0?","acceptedAnswer":{"@type":"Answer","text":"Each part is compared as a number, not as text, so 10 is more than 9."}},{"@type":"Question","name":"Is \"v1.2.3\" valid?","acceptedAnswer":{"@type":"Answer","text":"The v prefix is common in tags and is accepted here, but the version itself is 1.2.3."}},{"@type":"Question","name":"Does this match npm exactly?","acceptedAnswer":{"@type":"Answer","text":"It follows the same rules for comparison, caret, tilde, x-ranges, hyphen ranges and pre-releases. Very unusual ranges may differ."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>SemVer calculator</h1>
+      <p class="lede">Everything about a version number: its parts, what comes next, how it compares, and whether it matches an npm range like <code>^1.4.0</code>.</p>
+    </div>
+    <div id="app" class="tight dv">
+<div class="dv-grid"><div class="field"><label for="v">Version</label><input type="text" id="v" class="mono" value="1.4.2-beta.1+build.7" autocomplete="off"></div><div class="field"><label for="preid">Pre-release name for bumps</label><input type="text" id="preid" value="beta" autocomplete="off"></div></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="dv-cards" id="cards"></div>
+<h3 style="margin:20px 0 8px">Next versions</h3><ul class="dv-list" id="bumps"></ul>
+<h3 style="margin:20px 0 8px">Compare</h3><div class="dv-row"><input type="text" id="v2" class="mono" value="1.4.2" placeholder="Another version" aria-label="Version to compare"></div><p id="cmp" class="dv-st"></p>
+<h3 style="margin:20px 0 8px">Check a range</h3><div class="dv-grid"><div class="field"><label for="range">Range</label><input type="text" id="range" class="mono" value="^1.2.0 || >=2.0.0 <2.1.0" autocomplete="off"></div><div class="field"><label for="rv">Versions to test</label><input type="text" id="rv" class="mono" value="1.1.9, 1.4.2, 1.9.0, 2.0.5, 2.1.0, 1.5.0-beta.1" autocomplete="off"></div></div>
+<p id="rexp" class="dv-st"></p><ul class="dv-list" id="rres"></ul>
+<h3 style="margin:20px 0 8px">Sort versions</h3><input type="text" id="sortin" class="mono" style="width:100%" value="1.10.0 1.2.0 1.2.0-rc.1 1.2.0-alpha 0.9.12 2.0.0" aria-label="Versions to sort"><p id="sorted" class="dv-st mono"></p>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">How semantic versioning works</h2>
+<p>A version is <code>MAJOR.MINOR.PATCH</code>. Bump PATCH for fixes, MINOR for new features that don't break anything, and MAJOR for breaking changes. A pre-release like <code>2.0.0-beta.1</code> comes before <code>2.0.0</code>, and build metadata after <code>+</code> is ignored when comparing.</p>
+<h3>npm ranges</h3>
+<p><code>^1.4.0</code> allows anything up to, but not including, 2.0.0. <code>~1.4.0</code> allows up to 1.5.0. Below 1.0, the caret is stricter: <code>^0.3.1</code> stops before 0.4.0. Ranges can be combined with spaces (and) or <code>||</code> (or), and <code>1.2 - 1.4</code> is an inclusive hyphen range.</p>
+<h3>Pre-releases in ranges</h3>
+<p>Following npm, a pre-release only matches a range if a comparator mentions the same version with a pre-release, so <code>^1.2.0</code> doesn't pick up <code>1.5.0-beta.1</code>.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Why is 1.10.0 higher than 1.9.0?</summary><p>Each part is compared as a number, not as text, so 10 is more than 9.</p></details><details><summary>Is &quot;v1.2.3&quot; valid?</summary><p>The v prefix is common in tags and is accepted here, but the version itself is 1.2.3.</p></details><details><summary>Does this match npm exactly?</summary><p>It follows the same rules for comparison, caret, tilde, x-ranges, hyphen ranges and pre-releases. Very unusual ranges may differ.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/github-url-parser">GitHub URL parser</a></li><li><a href="/git-commands">Git commands cheat sheet</a></li><li><a href="/gitignore-generator">.gitignore generator</a></li><li><a href="/commit-message">Commit message builder</a></li><li><a href="/branch-name">Git branch name generator</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/semver.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -46,7 +46,7 @@
     if (t) DV.copy(t);
   });
 
-  /* Standard input → output tool.
+  /* Standard input \u2192 output tool.
      fn(input, mode, opts) returns a string, or {text, status, kind}, and may throw for errors. */
   DV.io = (fn, cfg = {}) => {
     const inp = $("#in"), out = $("#out");

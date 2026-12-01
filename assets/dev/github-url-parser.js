@@ -20,7 +20,7 @@
     else if (kind === "pull" || kind === "issues") { r.kind = kind === "pull" ? "pull request" : "issue"; r.number = rest[0]; }
     else if (kind === "commit") { r.kind = "commit"; r.sha = rest[0]; }
     else if (kind === "releases" && rest[0] === "tag") { r.kind = "release"; r.ref = rest[1]; }
-    const line = u.hash.match(/^#L(\d+)(?:-L(\d+))?/); if (line) r.lines = line[2] ? `${line[1]}–${line[2]}` : line[1];
+    const line = u.hash.match(/^#L(\d+)(?:-L(\d+))?/); if (line) r.lines = line[2] ? `${line[1]}\u2013${line[2]}` : line[1];
     return r;
   }
   function run() {

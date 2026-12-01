@@ -4,7 +4,7 @@
   const a = $("#a"), b = $("#b"), res = $("#res");
   const isObj = (v) => v !== null && typeof v === "object";
   const key = (p, k, arr) => (arr ? `${p}[${k}]` : /^[A-Za-z_$][\w$]*$/.test(k) ? `${p}.${k}` : `${p}[${JSON.stringify(k)}]`);
-  const show = (v) => { const s = JSON.stringify(v); return s.length > 120 ? s.slice(0, 117) + "…" : s; };
+  const show = (v) => { const s = JSON.stringify(v); return s.length > 120 ? s.slice(0, 117) + "\u2026" : s; };
   function diff(x, y, p, out, o) {
     if (o.loose && !isObj(x) && !isObj(y) && x != y === false && String(x) === String(y)) return;
     if (Array.isArray(x) && Array.isArray(y)) {
@@ -40,9 +40,9 @@
     const c = { add: 0, del: 0, chg: 0 }; out.forEach((d) => c[d[0]]++);
     DV.status(`${out.length} difference${out.length === 1 ? "" : "s"}: ${c.add} added, ${c.del} removed, ${c.chg} changed`);
     for (const [t, p, v, w] of out.slice(0, 2000)) {
-      res.append(el("div", { class: t }, el("b", { class: "dv-copy", "data-copy": p, title: "Click to copy path", text: (t === "add" ? "+ " : t === "del" ? "− " : "~ ") + p }), "  ", t === "chg" ? `${show(v)} → ${show(w)}` : show(v)));
+      res.append(el("div", { class: t }, el("b", { class: "dv-copy", "data-copy": p, title: "Click to copy path", text: (t === "add" ? "+ " : t === "del" ? "\u2212 " : "~ ") + p }), "  ", t === "chg" ? `${show(v)} \u2192 ${show(w)}` : show(v)));
     }
-    if (out.length > 2000) res.append(el("div", { text: `…and ${out.length - 2000} more` }));
+    if (out.length > 2000) res.append(el("div", { text: `\u2026and ${out.length - 2000} more` }));
   }
   const later = DV.debounce(run, 200);
   [a, b].forEach((t) => t.addEventListener("input", later));

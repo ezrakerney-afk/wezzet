@@ -15,7 +15,7 @@
     e.preventDefault();
     const r = req();
     if (!/^https?:\/\//i.test(r.url)) { DV.status("Enter a full URL starting with https://", "bad"); return; }
-    const btn = $("#send"); btn.disabled = true; btn.textContent = "Sending…";
+    const btn = $("#send"); btn.disabled = true; btn.textContent = "Sending\u2026";
     $("#res").hidden = true;
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
     const t0 = performance.now();
@@ -28,7 +28,7 @@
       if (/json/.test(ct) || /^\s*[[{]/.test(text)) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (x) {} }
       $("#status").textContent = `${res.status} ${res.statusText}`;
       $("#status").className = "dv-tag c" + String(res.status)[0];
-      $("#meta").textContent = `${ms} ms · ${DV.bytes(buf.byteLength)}${res.redirected ? " · redirected to " + res.url : ""}`;
+      $("#meta").textContent = `${ms} ms \u00B7 ${DV.bytes(buf.byteLength)}${res.redirected ? " \u00B7 redirected to " + res.url : ""}`;
       $("#rbody").textContent = /^(image|audio|video|application\/(octet|pdf|zip))/.test(ct) ? `(${ct}, ${DV.bytes(buf.byteLength)} of binary data)` : text.slice(0, 500000) || "(empty body)";
       const hl = $("#rheaders"); hl.textContent = "";
       res.headers.forEach((v, k) => hl.append(el("tr", {}, el("td", { class: "m", text: k }), el("td", { class: "m", text: v }))));

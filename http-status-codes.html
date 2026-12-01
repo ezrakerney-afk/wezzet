@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Status Codes: Full List with Meanings | Wezzet</title>
+<meta name="description" content="Every HTTP status code from 100 to 511, plus common Cloudflare and Nginx codes, with a plain-English meaning for each. Searchable.">
+<link rel="canonical" href="https://wezzet.com/http-status-codes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="HTTP Status Codes: Full List with Meanings">
+<meta property="og:description" content="Every HTTP status code from 100 to 511, plus common Cloudflare and Nginx codes, with a plain-English meaning for each. Searchable.">
+<meta property="og:url" content="https://wezzet.com/http-status-codes">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"HTTP status codes","url":"https://wezzet.com/http-status-codes","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Every HTTP status code from 100 to 511, plus common Cloudflare and Nginx codes, with a plain-English meaning for each. Searchable."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which code should an API return for validation errors?","acceptedAnswer":{"@type":"Answer","text":"400 for malformed requests and 422 when the request is well-formed but the data fails validation. Many APIs simply use 400 for both."}},{"@type":"Question","name":"Is 404 bad for SEO?","acceptedAnswer":{"@type":"Answer","text":"No, for pages that really don't exist. Use 301 when a page moved, and 410 when it is gone for good."}},{"@type":"Question","name":"What are 520 to 526?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare-specific errors between Cloudflare and the website's own server."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>HTTP status codes</h1>
+      <p class="lede">What each response code means, in plain words. Search by number or by name.</p>
+    </div>
+    <div id="app" class="tight dv">
+<input type="text" id="q" class="dv-search" placeholder="Search, e.g. 404, redirect, rate limit" autocomplete="off" aria-label="Search">
+<p class="dv-st" id="st" aria-live="polite" style="margin:0 0 8px"></p>
+<div id="tbl"></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">The five classes</h2>
+<p><b>1xx</b> codes are informational, <b>2xx</b> mean success, <b>3xx</b> are redirects, <b>4xx</b> mean the request was wrong (the client's side) and <b>5xx</b> mean the server failed.</p>
+<h3>Codes people mix up</h3>
+<p><b>401 vs 403:</b> 401 means "who are you?" (sign in), 403 means "I know who you are, and no". <b>301 vs 308</b> and <b>302 vs 307:</b> the newer 307 and 308 keep the method, so a POST stays a POST. <b>502 vs 504:</b> a proxy got a bad answer versus no answer in time.</p>
+<h3>Check a live URL</h3>
+<p>To see what a real address returns, including each redirect, use the <a href="/status">URL status checker</a>.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Which code should an API return for validation errors?</summary><p>400 for malformed requests and 422 when the request is well-formed but the data fails validation. Many APIs simply use 400 for both.</p></details><details><summary>Is 404 bad for SEO?</summary><p>No, for pages that really don't exist. Use 301 when a page moved, and 410 when it is gone for good.</p></details><details><summary>What are 520 to 526?</summary><p>Cloudflare-specific errors between Cloudflare and the website's own server.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/http-headers">HTTP headers reference</a></li><li><a href="/mime-types">MIME type lookup</a></li><li><a href="/ascii-table">ASCII table</a></li><li><a href="/keycode">Keyboard event codes</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/http-status.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

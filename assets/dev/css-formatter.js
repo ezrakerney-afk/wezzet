@@ -45,7 +45,7 @@
     return out.replace(/calc\(([^)]*)\)/g, (m, x) => "calc(" + x.replace(/([^\s(])([+-])(?=[\d.(a-z])/gi, "$1 $2 ").replace(/\s{2,}/g, " ") + ")").replace(/;}/g, "}").trim();
   }
   DV.io((src, mode, o) => {
-    if (mode === "minify") { const r = minify(src); return { text: r, status: `${src.length.toLocaleString()} → ${r.length.toLocaleString()} characters (${Math.max(0, Math.round((1 - r.length / src.length) * 100))}% smaller)` }; }
+    if (mode === "minify") { const r = minify(src); return { text: r, status: `${src.length.toLocaleString()} \u2192 ${r.length.toLocaleString()} characters (${Math.max(0, Math.round((1 - r.length / src.length) * 100))}% smaller)` }; }
     const r = beautify(src, o.indent === "tab" ? "\t" : " ".repeat(+o.indent || 2), o);
     const rules = (r.match(/\{\n/g) || []).length;
     return { text: r, status: `${rules} rule${rules === 1 ? "" : "s"}, ${r.split("\n").length - 1} lines` };
