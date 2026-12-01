@@ -1,6 +1,6 @@
 /* Workspace shell uses the shared Wezzet light/dark palette. */
 .dashboard {
-  --purple: #7045e8;
+  --purple: #cb1925;
   --purple-soft: color-mix(in srgb, var(--purple) 9%, var(--bg));
   margin: 0;
   background: var(--bg);
@@ -35,7 +35,7 @@ button {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #9672f4;
+  outline: 3px solid #f14f5a;
   outline-offset: 4px;
 }
 .sr-only {
@@ -79,7 +79,7 @@ input:focus-visible {
   min-width: 190px;
 }
 .brand-dot {
-  color: #7045e8;
+  color: #cb1925;
   margin-left: -9px;
 }
 .brand img {
@@ -284,9 +284,9 @@ input:focus-visible {
   min-height: 254px;
 }
 .spotlight {
-  background: #eee8fb;
-  color: #352451;
-  border: 1px solid #e5dcf7;
+  background: #fbe6e7;
+  color: #492123;
+  border: 1px solid #f6d9db;
 }
 .spotlight h2 {
   font-size: 29px;
@@ -315,12 +315,12 @@ input:focus-visible {
   top: 88px;
   transform: rotate(-12deg);
   font-size: 16px;
-  border: 1px solid #d2c1ef;
+  border: 1px solid #eebcc0;
   padding: 25px 15px;
   border-radius: 12px;
   background: #f9f6ff;
-  box-shadow: 8px 10px 0 #dcd0f0;
-  color: #7959ae;
+  box-shadow: 8px 10px 0 #efcdcf;
+  color: #a45056;
 }
 .format-art b {
   display: block;
@@ -350,7 +350,7 @@ input:focus-visible {
   right: 30px;
   top: 50px;
   font-size: 90px;
-  color: #9576d0;
+  color: #cb696f;
   line-height: 1;
   opacity: 0.65;
 }
@@ -403,7 +403,7 @@ input:focus-visible {
     background 0.15s;
 }
 .tool-card:hover {
-  border-color: #b49ce8;
+  border-color: #e69197;
   background: var(--purple-soft);
 }
 .tool-icon {
@@ -474,9 +474,9 @@ input:focus-visible {
   gap: 10px;
 }
 .support-bubble {
-  background: #7045e8;
+  background: #cb1925;
   color: white;
-  border-color: #7045e8;
+  border-color: #cb1925;
 }
 .bubble > span:first-child {
   font-size: 20px;
@@ -530,7 +530,7 @@ input:focus-visible {
 .support-avatar {
   display: grid;
   place-items: center;
-  background: #7045e8;
+  background: #cb1925;
   color: white;
   width: 36px;
   height: 36px;
@@ -586,7 +586,7 @@ input:focus-visible {
 .floating-panel form button {
   border: 0;
   border-radius: 9px;
-  background: #7045e8;
+  background: #cb1925;
   color: white;
   width: 42px;
 }
@@ -884,9 +884,9 @@ input:focus-visible {
   .comms-page .comms-footer { margin-left: 78px; }
 }
 @media (prefers-reduced-motion: reduce) { .dashboard .sidebar { transition: none; } }
-:root[data-theme="dark"] .dashboard .sidebar nav a[aria-current="page"] { color: #b49aff; }
+:root[data-theme="dark"] .dashboard .sidebar nav a[aria-current="page"] { color: #ff858d; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .dashboard .sidebar nav a[aria-current="page"] { color: #b49aff; }
+  :root:not([data-theme="light"]) .dashboard .sidebar nav a[aria-current="page"] { color: #ff858d; }
 }
 
 /* Account menu (top right of the homepage) */

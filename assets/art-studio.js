@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const MAX_PIXELS=4_000_000, MAX_LAYERS=12, HISTORY_BYTES=48*1024*1024;
 const paths={brush:'m4 16 11-11 4 4-11 11M14 6l4 4M4 16l-1 5 5-1',eraser:'m3 14 10-10 8 8-9 9H8zM9 8l8 8M12 21h9',fill:'m5 6 10 10M11 3l9 9-9 9-9-9zM20 18q4 5 0 5q-4 0 0-5',picker:'m14 4 6 6M16 2l6 6M16 6 4 18l-1 4 4-1L19 9',line:'M4 20 20 4',rectangle:'M4 5h16v14H4z',ellipse:'M21 12a9 7 0 1 1-18 0 9 7 0 1 1 18 0',text:'M4 5h16M12 5v15M8 20h8',move:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',pan:'M8 13V6a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v10q0 7-7 7-4 0-6-4l-4-5q-1-3 2-2l3 3'};
 const labels={brush:'Brush (B)',eraser:'Eraser (E)',fill:'Fill (G)',picker:'Color picker (I)',line:'Line (L)',rectangle:'Rectangle (R)',ellipse:'Ellipse (O)',text:'Text (T)',move:'Move layer (V)',pan:'Pan (H)'};
-let width=1600,height=1200,layers=[],active=0,tool='brush',brush='ink',color='#7055d8',size=12,opacity=1,zoom=1,panX=0,panY=0,grid=false,space=false,busy=false,dirty=false;
+let width=1600,height=1200,layers=[],active=0,tool='brush',brush='ink',color='#ca2e39',size=12,opacity=1,zoom=1,panX=0,panY=0,grid=false,space=false,busy=false,dirty=false;
 let ready=false,pixelMode=false,recovery=null,strokePending=false;
 let history=[],historyIndex=-1,stroke=null,pendingTap=null,gesture=null,pointers=new Map(),frame=0,saveTimer,dbPromise,revision=0,saveQueue=Promise.resolve();
 const art=$('art'), overlay=$('overlay'),display=$('display'),viewport=$('viewport'),paper=$('paper');
@@ -17,7 +17,7 @@ for(const [key,path] of Object.entries(paths)){const b=document.createElement('b
 function setColor(value){if(!/^#[0-9a-f]{6}$/i.test(value))return false;color=value;$('color').value=value;$('hex').value=value.toUpperCase();return true;}
 const palette=['#252333','#61546d','#a8a0b2','#ffffff','#efb3ac','#ef856d','#d95051','#ad3c57','#f6d995','#eab762','#9cab82','#527d66','#9fcbd3','#5785b7','#7055d8','#bd9cda'];
 for(const value of palette){const b=document.createElement('button');b.style.background=value;b.title=value;b.setAttribute('aria-label',`Use color ${value}`);b.onclick=()=>setColor(value);$('swatches').append(b);}
-$('color').oninput=e=>setColor(e.target.value);$('hex').onchange=e=>{if(!setColor(e.target.value)){$('hex').value=color.toUpperCase();status('Enter a six-digit hex color, such as #7055D8.');}};
+$('color').oninput=e=>setColor(e.target.value);$('hex').onchange=e=>{if(!setColor(e.target.value)){$('hex').value=color.toUpperCase();status('Enter a six-digit hex color, such as #CA2E39.');}};
 for(const key of ['size','opacity','tolerance'])$(key).oninput=()=>{size=+$('size').value;opacity=+$('opacity').value/100;$('size-value').textContent=`${size} px`;$('opacity-value').textContent=`${Math.round(opacity*100)}%`;$('tolerance-value').textContent=$('tolerance').value;};
 document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{if(!canEdit())return;brush=b.dataset.brush;const defaults={ink:12,pencil:4,marker:28,airbrush:60};size=defaults[brush];$('size').value=size;$('size-value').textContent=size+' px';selectTool('brush');document.querySelectorAll('[data-brush]').forEach(x=>x.classList.toggle('active',x===b));});
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x===b));$('brush-panel').hidden=b.dataset.panel!=='brush';$('layers-panel').hidden=b.dataset.panel!=='layers';});

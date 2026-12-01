@@ -125,7 +125,7 @@ input[type=password]:focus{border-color:var(--ink);outline:none}
 .comms-page .ac-seg{border-color:var(--line)}
 .comms-page .ac-seg button[aria-selected=true]{background:var(--purple);color:#fff;box-shadow:none}
 .comms-footer{margin-left:246px;padding:24px 44px;border-top:1px solid var(--line);display:flex;gap:24px;font-size:12px;color:var(--ink-soft)}
-.comms-page select:focus-visible,.comms-page textarea:focus-visible{outline:3px solid #9672f4;outline-offset:3px}
+.comms-page select:focus-visible,.comms-page textarea:focus-visible{outline:3px solid #f14f5a;outline-offset:3px}
 @media(max-width:1100px){.comms-activity{align-items:flex-start;flex-direction:column;gap:12px}.comms-activity .ac-tiles{justify-content:flex-start;gap:20px}.comms-page .ac-feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .comms-page .dash-header{height:68px;padding:0 16px;gap:12px;flex-wrap:nowrap}.comms-page .brand{font-size:24px;min-width:0}.comms-page .brand img{width:26px;height:26px}.comms-header-label,.comms-page .dash-header nav>a:first-child{display:none}.comms-page .dash-header nav{gap:12px}.comms-page .account-link{padding:8px 10px;max-width:120px}
@@ -136,9 +136,9 @@ input[type=password]:focus{border-color:var(--ink);outline:none}
  .comms-page .ac-tools,.comms-page .ac-card-h,.comms-page .ac-send,.comms-page .ac-m{padding:14px}.comms-page .ac-tab.section{padding:18px}.comms-page .ac-feats{grid-template-columns:1fr}.comms-page .ac-acts{opacity:1}.comms-page .ac-feed{height:52vh}.comms-page .ac-tab{scroll-margin-top:80px}.comms-footer{margin-left:0;padding:24px 16px}.comms-page .ac-bar{align-items:stretch}.comms-page .ac-bar input[type=password]{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.comms-page *{scroll-behavior:auto!important}}
-:root[data-theme="dark"] .comms-page{--purple:#b49aff}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .comms-page{--purple:#b49aff}}
-.comms-page .primary-link,.comms-page .btn:not(.btn-quiet),.comms-page .ac-seg button[aria-selected=true]{background:#7045e8;border-color:#7045e8;color:white}
+:root[data-theme="dark"] .comms-page{--purple:#ff858d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .comms-page{--purple:#ff858d}}
+.comms-page .primary-link,.comms-page .btn:not(.btn-quiet),.comms-page .ac-seg button[aria-selected=true]{background:#cb1925;border-color:#cb1925;color:white}
 .ac-file{display:inline-block;margin:4px 0;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit;font-size:.9em;text-decoration:none;cursor:pointer;white-space:normal;text-align:left}
 .ac-file:hover{border-color:currentColor}
 .ac-img{display:block;max-width:min(100%,320px);max-height:240px;margin:4px 0;border-radius:8px;border:1px solid var(--line)}
