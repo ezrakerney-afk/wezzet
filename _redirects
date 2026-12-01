@@ -8,3 +8,9 @@
 /domain-checker/         /domains     301
 /domain                  /domains     301
 /account /signin 301
+/ocr    /image-to-text  301
+/speech-to-text    /transcribe  301
+/tts    /text-to-speech  301
+/upscaler    /upscale  301
+/image-upscaler    /upscale  301
+/alt-text    /describe-image  301
