@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML Formatter and Validator, YAML to JSON | Wezzet</title>
+<meta name="description" content="Check YAML for syntax errors with the exact line, re-indent it neatly, and convert YAML to JSON or JSON to YAML. Free and private, in your browser.">
+<link rel="canonical" href="https://wezzet.com/yaml-formatter">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="YAML Formatter and Validator, YAML to JSON">
+<meta property="og:description" content="Check YAML for syntax errors with the exact line, re-indent it neatly, and convert YAML to JSON or JSON to YAML. Free and private, in your browser.">
+<meta property="og:url" content="https://wezzet.com/yaml-formatter">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"YAML formatter and validator","url":"https://wezzet.com/yaml-formatter","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check YAML for syntax errors with the exact line, re-indent it neatly, and convert YAML to JSON or JSON to YAML. Free and private, in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does it say my YAML is invalid?","acceptedAnswer":{"@type":"Answer","text":"The message names the line and column where the parser gave up. Look for a tab, a line indented differently from its neighbours, or an unquoted value containing \": \"."}},{"@type":"Question","name":"Are anchors and aliases supported?","acceptedAnswer":{"@type":"Answer","text":"Yes. They are read and expanded in the output."}},{"@type":"Question","name":"Is my file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. It is read and converted in your browser."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>YAML formatter and validator</h1>
+      <p class="lede">Find the line that breaks your YAML, tidy the indentation, or turn it into JSON and back.</p>
+    </div>
+    <div id="app" class="tight dv">
+<div class="dv-bar"><div class="segmented" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="format" checked><span>Format YAML</span></label><label><input type="radio" name="mode" value="to-json"><span>YAML → JSON</span></label><label><input type="radio" name="mode" value="from-json"><span>JSON → YAML</span></label></div><div class="field"><label for="o-ind">Indent</label><select id="o-ind" data-opt="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option></select></div><label class="check"><input type="checkbox" data-opt="sort"> Sort keys</label></div>
+<div class="dv-io">
+  <div class="field"><label for="in">Input</label><textarea id="in" spellcheck="false" autocomplete="off" placeholder="key: value"></textarea></div>
+  <div class="field"><label for="out">Result</label><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="swap">Use result as input</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
+    </div>
+<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Paste YAML</b><span>Or open a .yml file. JSON works too in JSON → YAML.</span></li><li><b>Read the check</b><span>Errors show the line and column.</span></li><li><b>Copy the result</b><span>Tidied YAML or JSON.</span></li></ol></section>
+<section class="guide" aria-labelledby="how"><h2 id="how">About YAML</h2>
+<p>YAML is a data format built on indentation. It is used for Docker Compose, Kubernetes, GitHub Actions and many config files. Most YAML errors come from indentation that doesn't line up, tabs (YAML only allows spaces), or a colon inside a value that needs quotes.</p>
+<h3>What formatting changes</h3>
+<p>The formatter reads your YAML and writes it back with even indentation and a consistent style. Comments are not kept, because YAML parsers drop them; keep your original if comments matter.</p>
+<h3>Several documents</h3>
+<p>Files with several documents separated by <code>---</code> are supported. Converted to JSON they become an array.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Why does it say my YAML is invalid?</summary><p>The message names the line and column where the parser gave up. Look for a tab, a line indented differently from its neighbours, or an unquoted value containing ": ".</p></details><details><summary>Are anchors and aliases supported?</summary><p>Yes. They are read and expanded in the output.</p></details><details><summary>Is my file uploaded?</summary><p>No. It is read and converted in your browser.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/sql-formatter">SQL formatter</a></li><li><a href="/xml-formatter">XML formatter and validator</a></li><li><a href="/html-formatter">HTML formatter and minifier</a></li><li><a href="/css-formatter">CSS formatter</a></li><li><a href="/json">JSON formatter and validator</a></li><li><a href="/minify-css">CSS minifier</a></li><li><a href="/minify-json">JSON minifier</a></li><li><a href="/markdown-to-html">Markdown to HTML</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/vendor/js-yaml-4.1.0.min.js" defer></script>
+<script src="/assets/dev-core.js?v=1" defer></script>
+<script src="/assets/dev/yaml-formatter.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

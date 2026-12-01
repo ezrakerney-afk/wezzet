@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flatten JSON to Dot Notation (and Unflatten) | Wezzet</title>
+<meta name="description" content="Flatten nested JSON into one level of dot-path keys like user.address.city, or rebuild nested JSON from flat keys. Free, in your browser.">
+<link rel="canonical" href="https://wezzet.com/json-flatten">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Flatten JSON to Dot Notation (and Unflatten)">
+<meta property="og:description" content="Flatten nested JSON into one level of dot-path keys like user.address.city, or rebuild nested JSON from flat keys. Free, in your browser.">
+<meta property="og:url" content="https://wezzet.com/json-flatten">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"JSON flatten and unflatten","url":"https://wezzet.com/json-flatten","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Flatten nested JSON into one level of dot-path keys like user.address.city, or rebuild nested JSON from flat keys. Free, in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if a key already contains a dot?","acceptedAnswer":{"@type":"Answer","text":"Pick a different separator, like / or __, before flattening, so the path can be split back correctly."}},{"@type":"Question","name":"Does unflatten rebuild arrays?","acceptedAnswer":{"@type":"Answer","text":"Yes. Keys with [0] style indexes (or plain numbers when you choose items.0) become arrays."}},{"@type":"Question","name":"Is my JSON uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. It is converted in your browser."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>JSON flatten and unflatten</h1>
+      <p class="lede">Turn nested JSON into flat <code>a.b.c</code> keys for spreadsheets, env files and translations, or turn flat keys back into nested JSON.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="flatten">
+<div class="dv-bar"><div class="segmented" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="flatten" checked><span>Flatten</span></label><label><input type="radio" name="mode" value="unflatten"><span>Unflatten</span></label></div><div class="field"><label for="o-sep">Separator</label><input type="text" id="o-sep" data-opt="sep" value="." style="width:70px"></div><div class="field"><label for="o-arr">Arrays</label><select id="o-arr" data-opt="arrays"><option value="brackets">items[0]</option><option value="dot">items.0</option></select></div><div class="field"><label for="o-ind">Indent</label><select id="o-ind" data-opt="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option><option value="0">None (one line)</option></select></div></div>
+<div class="dv-io">
+  <div class="field"><label for="in">JSON</label><textarea id="in" spellcheck="false" autocomplete="off" placeholder="{&quot;a&quot;:{&quot;b&quot;:1}}"></textarea></div>
+  <div class="field"><label for="out">Result</label><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="swap">Use result as input</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">When flat keys help</h2>
+<p>Flat keys are easier to put in a spreadsheet column, a .env file, a translation file or a search index, where nesting isn't allowed. Flattening <code>{"user":{"name":"Ada"}}</code> gives <code>{"user.name":"Ada"}</code>.</p>
+<h3>Arrays</h3>
+<p>Array items become <code>tags[0]</code> or <code>tags.0</code>, depending on the option. Unflatten understands the same style, so you can go back and forth.</p>
+<h3>Empty objects</h3>
+<p>Empty objects and arrays are kept as values, so nothing is lost on the round trip.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>What if a key already contains a dot?</summary><p>Pick a different separator, like / or __, before flattening, so the path can be split back correctly.</p></details><details><summary>Does unflatten rebuild arrays?</summary><p>Yes. Keys with [0] style indexes (or plain numbers when you choose items.0) become arrays.</p></details><details><summary>Is my JSON uploaded?</summary><p>No. It is converted in your browser.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/json-viewer">JSON viewer</a></li><li><a href="/jsonpath">JSONPath tester</a></li><li><a href="/json-sort-keys">JSON sort keys</a></li><li><a href="/json-escape">JSON escape and unescape</a></li><li><a href="/json-schema-generator">JSON Schema generator</a></li><li><a href="/json-diff">JSON diff</a></li><li><a href="/json-to-typescript">JSON to TypeScript</a></li><li><a href="/json-to-yaml">JSON to YAML</a></li><li><a href="/json-to-csv">JSON to CSV</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=1" defer></script>
+<script src="/assets/dev/json-tools.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTM Builder: Campaign URL Generator | Wezzet</title>
+<meta name="description" content="Build campaign links with utm_source, utm_medium, utm_campaign, utm_term and utm_content for Google Analytics and other tools. Free, no sign-up.">
+<link rel="canonical" href="https://wezzet.com/utm-builder">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="UTM Builder: Campaign URL Generator">
+<meta property="og:description" content="Build campaign links with utm_source, utm_medium, utm_campaign, utm_term and utm_content for Google Analytics and other tools. Free, no sign-up.">
+<meta property="og:url" content="https://wezzet.com/utm-builder">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"UTM link builder","url":"https://wezzet.com/utm-builder","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Build campaign links with utm_source, utm_medium, utm_campaign, utm_term and utm_content for Google Analytics and other tools. Free, no sign-up."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do UTM tags affect SEO?","acceptedAnswer":{"@type":"Answer","text":"No, as long as you use them on links you share elsewhere, not on links between your own pages."}},{"@type":"Question","name":"Which tags are required?","acceptedAnswer":{"@type":"Answer","text":"Google Analytics needs source, medium and campaign to group visits properly. The others are optional."}},{"@type":"Question","name":"Can I strip UTM tags from a link?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the URL cleaner."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>UTM link builder</h1>
+      <p class="lede">Tag your links so analytics can tell which newsletter, post or ad brought each visitor.</p>
+    </div>
+    <div id="app" class="tight dv">
+<div class="field"><label for="url">Page address</label><input type="text" id="url" class="mono" value="https://wezzet.com/" style="width:100%" spellcheck="false"></div>
+<div class="dv-row" style="margin:12px 0"><span class="soft" style="font-size:.85rem;font-weight:600">Quick fill:</span><button class="btn btn-quiet" type="button" data-preset="newsletter">Newsletter</button><button class="btn btn-quiet" type="button" data-preset="x">X</button><button class="btn btn-quiet" type="button" data-preset="instagram">Instagram</button><button class="btn btn-quiet" type="button" data-preset="facebook">Facebook</button><button class="btn btn-quiet" type="button" data-preset="linkedin">LinkedIn</button><button class="btn btn-quiet" type="button" data-preset="tiktok">TikTok</button><button class="btn btn-quiet" type="button" data-preset="google">Google Ads</button><button class="btn btn-quiet" type="button" data-preset="qr">QR / print</button></div>
+<div class="dv-grid"><div class="field"><label for="utm_source">Source</label><input type="text" id="utm_source" placeholder="newsletter, google, x" autocomplete="off"></div><div class="field"><label for="utm_medium">Medium</label><input type="text" id="utm_medium" placeholder="email, social, cpc" autocomplete="off"></div><div class="field"><label for="utm_campaign">Campaign</label><input type="text" id="utm_campaign" placeholder="spring_sale" autocomplete="off"></div><div class="field"><label for="utm_term">Term (optional)</label><input type="text" id="utm_term" placeholder="paid keyword" autocomplete="off"></div><div class="field"><label for="utm_content">Content (optional)</label><input type="text" id="utm_content" placeholder="header_button" autocomplete="off"></div><div class="field"><label for="utm_id">Campaign ID (optional)</label><input type="text" id="utm_id" placeholder="abc123" autocomplete="off"></div></div>
+<div class="dv-bar" style="margin-top:12px"><label class="check"><input type="checkbox" id="lower" checked> Lowercase</label><div class="field"><label for="spaces">Spaces become</label><select id="spaces"><option value="_">_</option><option value="-">-</option><option value="keep">Keep (%20)</option></select></div></div>
+<div class="field" style="margin-top:12px"><label for="out">Campaign link</label><textarea id="out" class="big short mono" readonly></textarea></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="btn-row"><button class="btn" type="button" id="copy">Copy link</button><a class="btn btn-quiet" href="/qr">Make a QR code</a></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">The five UTM tags</h2>
+<p><b>utm_source</b> is where the visitor came from (newsletter, google, x). <b>utm_medium</b> is the kind of channel (email, social, cpc). <b>utm_campaign</b> names the campaign. <b>utm_term</b> is for paid search keywords and <b>utm_content</b> tells apart links in the same message, like a header button and a footer link.</p>
+<h3>Keep names consistent</h3>
+<p>Analytics treats "Email" and "email" as different sources, so pick a naming style and stick to it. Lowercase with underscores is the safest.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Do UTM tags affect SEO?</summary><p>No, as long as you use them on links you share elsewhere, not on links between your own pages.</p></details><details><summary>Which tags are required?</summary><p>Google Analytics needs source, medium and campaign to group visits properly. The others are optional.</p></details><details><summary>Can I strip UTM tags from a link?</summary><p>Yes, with the <a href="/url-cleaner">URL cleaner</a>.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/http-client">HTTP client</a></li><li><a href="/curl-converter">cURL converter</a></li><li><a href="/curl-builder">cURL command builder</a></li><li><a href="/query-string">Query string parser and builder</a></li><li><a href="/url-cleaner">URL cleaner</a></li><li><a href="/url-parser">URL parser</a></li><li><a href="/url-encode">URL encode and decode</a></li><li><a href="/status">URL status checker</a></li><li><a href="/dns">DNS lookup</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=1" defer></script>
+<script src="/assets/dev/utm-builder.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "count": 771,
+  "count": 793,
   "pages": [
     {
       "url": "/agents",
@@ -3034,8 +3034,96 @@
       "name": "wezzet for claude and chatgpt"
     },
     {
+      "url": "/developer",
+      "name": "developer tools (all)"
+    },
+    {
+      "url": "/sql-formatter",
+      "name": "sql formatter"
+    },
+    {
+      "url": "/yaml-formatter",
+      "name": "yaml formatter and validator"
+    },
+    {
+      "url": "/xml-formatter",
+      "name": "xml formatter and validator"
+    },
+    {
+      "url": "/html-formatter",
+      "name": "html formatter and minifier"
+    },
+    {
+      "url": "/css-formatter",
+      "name": "css formatter"
+    },
+    {
+      "url": "/json-viewer",
+      "name": "json viewer"
+    },
+    {
+      "url": "/jsonpath",
+      "name": "jsonpath tester"
+    },
+    {
+      "url": "/json-flatten",
+      "name": "json flatten and unflatten"
+    },
+    {
+      "url": "/json-sort-keys",
+      "name": "json sort keys"
+    },
+    {
+      "url": "/json-escape",
+      "name": "json escape and unescape"
+    },
+    {
+      "url": "/json-schema-generator",
+      "name": "json schema generator"
+    },
+    {
+      "url": "/json-diff",
+      "name": "json diff"
+    },
+    {
+      "url": "/json-to-sql",
+      "name": "json to sql insert"
+    },
+    {
+      "url": "/http-client",
+      "name": "http client"
+    },
+    {
+      "url": "/curl-converter",
+      "name": "curl converter"
+    },
+    {
+      "url": "/curl-builder",
+      "name": "curl command builder"
+    },
+    {
+      "url": "/query-string",
+      "name": "query string parser and builder"
+    },
+    {
+      "url": "/url-cleaner",
+      "name": "url cleaner"
+    },
+    {
+      "url": "/utm-builder",
+      "name": "utm link builder"
+    },
+    {
+      "url": "/github-url-parser",
+      "name": "github url parser"
+    },
+    {
       "url": "/extension",
       "name": "Wezzet Extension: Help and Support"
+    },
+    {
+      "url": "/guides",
+      "name": "Guides: file formats, PDFs and converting safely"
     },
     {
       "url": "/pro",

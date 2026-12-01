@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online HTTP Client: Test API Requests in Your Browser | Wezzet</title>
+<meta name="description" content="Send GET, POST, PUT, PATCH and DELETE requests with custom headers and a body, and see the status, timing, headers and response. Runs in your browser.">
+<link rel="canonical" href="https://wezzet.com/http-client">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Online HTTP Client: Test API Requests in Your Browser">
+<meta property="og:description" content="Send GET, POST, PUT, PATCH and DELETE requests with custom headers and a body, and see the status, timing, headers and response. Runs in your browser.">
+<meta property="og:url" content="https://wezzet.com/http-client">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"HTTP client","url":"https://wezzet.com/http-client","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Send GET, POST, PUT, PATCH and DELETE requests with custom headers and a body, and see the status, timing, headers and response. Runs in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my API key sent to Wezzet?","acceptedAnswer":{"@type":"Answer","text":"No. The request goes directly from your browser to the URL you typed. Your recent requests are saved only in this browser, and you can clear them."}},{"@type":"Question","name":"Why do I see \"blocked\" when the API works in Postman?","acceptedAnswer":{"@type":"Answer","text":"Postman and cURL don't enforce CORS; browsers do. The server must send Access-Control-Allow-Origin for a web page to read its response."}},{"@type":"Question","name":"Can I call localhost?","acceptedAnswer":{"@type":"Answer","text":"Yes, if your local server allows it with CORS. Chrome may ask for permission to reach local network addresses."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>HTTP client</h1>
+      <p class="lede">Try an API without installing anything. Requests go straight from your browser to the address you enter, never through Wezzet.</p>
+    </div>
+    <div id="app" class="tight dv">
+<form id="form">
+<div class="dv-row"><select id="m" aria-label="Method" style="flex:0 0 auto"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option></select><input type="text" id="url" class="mono" value="https://httpbin.org/anything?hello=world" placeholder="https://api.example.com/items" aria-label="URL" spellcheck="false" autocomplete="off"><button class="btn" type="submit" id="send">Send</button></div>
+<div class="dv-split" style="margin-top:14px"><div class="field"><label for="h">Headers, one per line</label><textarea id="h" class="big short mono" spellcheck="false" placeholder="Authorization: Bearer …">Accept: application/json</textarea></div>
+<div class="field" id="bwrap"><label for="b">Body</label><textarea id="b" class="big short mono" spellcheck="false" placeholder='{"name": "Ada"}'></textarea></div></div>
+<div class="dv-bar" style="margin-top:10px"><label class="check"><input type="checkbox" id="cred"> Send cookies for that site</label><button class="btn btn-quiet" type="button" id="ascurl">Copy as cURL</button><button class="btn btn-quiet" type="button" id="asfetch">Copy as fetch</button></div>
+</form>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div id="res" hidden style="margin-top:14px"><div class="dv-row" style="margin-bottom:10px"><span id="status" class="dv-tag"></span><span id="meta" class="soft" style="font-size:.9rem"></span><button class="btn btn-quiet" type="button" id="copybody" style="margin-left:auto">Copy body</button></div>
+<pre class="dv-out" id="rbody"></pre>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Response headers</summary><div class="dv-tablewrap" style="margin-top:8px"><table class="dv-table"><tbody id="rheaders"></tbody></table></div></details></div>
+<div id="histwrap" hidden style="margin-top:18px"><div class="dv-row" style="justify-content:space-between"><b>Recent requests</b><button class="btn btn-quiet" type="button" id="clearhist">Clear</button></div><ul class="dv-list" id="hist" style="margin-top:8px"></ul></div>
+    </div>
+<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Enter the URL</b><span>Pick a method and add headers or a body.</span></li><li><b>Send</b><span>The request goes from your browser.</span></li><li><b>Read the response</b><span>Status, time, size, headers and body.</span></li></ol></section>
+<section class="guide" aria-labelledby="how"><h2 id="how">What a browser HTTP client can and can't do</h2>
+<p>Because the request is made by your browser, it follows the browser's security rules. The server must allow cross-site requests (CORS) for you to read the response. Public APIs built for web apps usually do; many private or server-to-server APIs don't.</p>
+<h3>When a request is blocked</h3>
+<p>A blocked request doesn't mean the server is down. Copy it as cURL and run it in a terminal, or check the address with the <a href="/status">URL status checker</a>, which looks from our server instead.</p>
+<h3>Headers you can't set</h3>
+<p>Browsers control some headers themselves, like Host, Cookie, Origin and Content-Length, and ignore attempts to change them. Only headers the server exposes appear in the response headers list.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is my API key sent to Wezzet?</summary><p>No. The request goes directly from your browser to the URL you typed. Your recent requests are saved only in this browser, and you can clear them.</p></details><details><summary>Why do I see &quot;blocked&quot; when the API works in Postman?</summary><p>Postman and cURL don't enforce CORS; browsers do. The server must send Access-Control-Allow-Origin for a web page to read its response.</p></details><details><summary>Can I call localhost?</summary><p>Yes, if your local server allows it with CORS. Chrome may ask for permission to reach local network addresses.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/curl-converter">cURL converter</a></li><li><a href="/curl-builder">cURL command builder</a></li><li><a href="/query-string">Query string parser and builder</a></li><li><a href="/url-cleaner">URL cleaner</a></li><li><a href="/utm-builder">UTM link builder</a></li><li><a href="/url-parser">URL parser</a></li><li><a href="/url-encode">URL encode and decode</a></li><li><a href="/status">URL status checker</a></li><li><a href="/dns">DNS lookup</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=1" defer></script>
+<script src="/assets/dev/req-code.js?v=1" defer></script>
+<script src="/assets/dev/http-client.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

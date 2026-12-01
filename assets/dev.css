@@ -1,0 +1,93 @@
+/* Wezzet developer tools: shared layout on top of site.css + skin.css */
+.dv-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 14px; }
+.dv-bar .field { margin: 0; }
+.dv-bar label.check { align-self: center; }
+.dv-bar select, .dv-bar input[type="text"], .dv-bar input[type="number"] { min-width: 0; }
+.dv-io { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dv-io.stack { grid-template-columns: 1fr; }
+@media (max-width: 760px) { .dv-io { grid-template-columns: 1fr; } }
+.dv-io .field { margin: 0; min-width: 0; }
+.dv-io textarea, .dv textarea.big { width: 100%; min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.5; tab-size: 2; }
+.dv textarea.short { min-height: 110px; }
+.dv-st { min-height: 1.4em; margin: 10px 0 0; font-size: .9rem; color: var(--ink-soft); }
+.dv-st.bad { color: var(--bad); }
+.dv-st.good { color: var(--good); }
+.dv .btn-row { margin: 14px 0 0; }
+.dv .segmented { flex-wrap: wrap; max-width: 100%; }
+.dv .segmented label { padding: 7px 13px; font-size: .88rem; }
+.dv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dv-grid .field { margin: 0; }
+.dv-grid input, .dv-grid select { width: 100%; }
+.dv pre.dv-out, .dv-out { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 70vh; }
+.dv-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+.dv-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); min-width: 0; }
+.dv-card span { display: block; font-size: .76rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+.dv-card b { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; margin-top: 2px; cursor: copy; }
+.dv-tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); max-height: 70vh; }
+.dv-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dv-table th, .dv-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dv-table th { position: sticky; top: 0; background: var(--surface); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); z-index: 1; }
+.dv-table td code, .dv-table td.m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; }
+.dv-table tr:last-child td { border-bottom: 0; }
+.dv-table tr.dv-hit td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.dv-search { width: 100%; margin-bottom: 12px; }
+.dv-tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .74rem; font-weight: 600; background: var(--line); color: var(--ink); white-space: nowrap; }
+.dv-tag.c2 { background: var(--good-bg); color: var(--good); }
+.dv-tag.c3 { background: var(--maybe-bg); color: var(--maybe); }
+.dv-tag.c4, .dv-tag.c5 { background: var(--bad-bg); color: var(--bad); }
+.dv-copy { cursor: copy; }
+.dv-tree { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88rem; line-height: 1.6; }
+.dv-tree ul { list-style: none; margin: 0; padding-left: 18px; border-left: 1px dashed var(--line); }
+.dv-tree > ul { padding-left: 0; border: 0; }
+.dv-tree summary { cursor: pointer; list-style: none; }
+.dv-tree summary::-webkit-details-marker { display: none; }
+.dv-tree summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--ink-soft); transition: transform .12s; }
+.dv-tree details[open] > summary::before { transform: rotate(90deg); }
+.dv-tree .k { color: var(--accent); cursor: pointer; }
+.dv-tree .s { color: var(--good); }
+.dv-tree .n { color: var(--maybe); }
+.dv-tree .b, .dv-tree .z { color: var(--bad); }
+.dv-tree .soft { color: var(--ink-soft); }
+.dv-tree .leaf { padding-left: 1em; }
+.dv-diff .add { color: var(--good); background: var(--good-bg); }
+.dv-diff .del { color: var(--bad); background: var(--bad-bg); }
+.dv-diff .chg { color: var(--maybe); background: var(--maybe-bg); }
+.dv-diff div { padding: 2px 8px; border-radius: 6px; margin: 2px 0; }
+.dv-big { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(2rem, 7vw, 3.4rem); font-weight: 700; letter-spacing: .08em; cursor: copy; }
+.dv-canvas { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: repeating-conic-gradient(var(--line) 0% 25%, transparent 0% 50%) 50% / 18px 18px; }
+.dv-frame { width: 100%; min-height: 360px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.dv-console { min-height: 90px; max-height: 260px; }
+.dv-console .err { color: var(--bad); }
+.dv-console .warn { color: var(--maybe); }
+.dv-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .dv-split { grid-template-columns: 1fr; } }
+.dv-perm { border-collapse: collapse; }
+.dv-perm th, .dv-perm td { padding: 8px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+.dv-perm th:first-child, .dv-perm td:first-child { text-align: left; }
+.dv-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dv-list li { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-wrap: anywhere; }
+.dv-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.dv-steps li { counter-increment: s; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.dv-steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: .85rem; margin-bottom: 8px; }
+.dv-steps b { display: block; }
+.dv-steps span { color: var(--ink-soft); font-size: .92rem; }
+.dv-hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dv-hub a { display: block; height: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: inherit; text-decoration: none; background: var(--surface); transition: border-color .15s, transform .15s; }
+.dv-hub a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.dv-hub b { display: block; font-size: .98rem; }
+.dv-hub span { display: block; color: var(--ink-soft); font-size: .86rem; margin-top: 2px; }
+.dv-hub-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.dv-hub-nav a { border: 1px solid var(--line-strong); border-radius: 99px; padding: 5px 12px; font-size: .88rem; font-weight: 600; text-decoration: none; color: var(--ink); }
+.dv-hub-nav a:hover { border-color: var(--accent); color: var(--accent); }
+.dv-hub-sec { margin-top: 36px; scroll-margin-top: 80px; }
+.dv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dv-row > input[type="text"] { flex: 1 1 260px; }
+.dv-color { width: 46px; height: 42px; padding: 2px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); }
+/* wider canvas for code tools; text sections keep their own reading width */
+body:not(.dashboard) main[data-dev] > .wrap { max-width: 1120px; }
+body:not(.dashboard) #app.tight.dv { max-width: none; }
+body:not(.dashboard) .dv textarea, body:not(.dashboard) .dv input.mono, body:not(.dashboard) .dv .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.5; }
+body:not(.dashboard) .dv-io textarea, body:not(.dashboard) .dv textarea.big { white-space: pre; overflow-wrap: normal; overflow: auto; }
+body:not(.dashboard) .dv textarea.wrap { white-space: pre-wrap; }
+main[data-dev] .section, main[data-dev] .faq { max-width: 860px; }
+body:not(.dashboard) .dv-io #in { white-space: pre-wrap; overflow-wrap: anywhere; }
