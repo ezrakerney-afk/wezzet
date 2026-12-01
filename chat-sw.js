@@ -7,9 +7,9 @@ self.addEventListener("push", (e) => e.waitUntil((async () => {
   try { notes = (await (await fetch("/api/chat/notes", { credentials: "include", cache: "no-store" })).json()).notes || []; } catch {}
   // The open, focused chat page already alerts in-page.
   if (wins.some((w) => w.focused && new URL(w.url).pathname.startsWith("/chat"))) return;
-  if (!notes.length) return self.registration.showNotification("Wezzet Chat", { body: "You have something new.", tag: "wz-chat", icon: "/assets/icon-192.png?v=2" });
+  if (!notes.length) return self.registration.showNotification("Wezzet Chat", { body: "You have something new.", tag: "wz-chat", icon: "/assets/icon-192.png?v=3" });
   for (const n of notes.slice(0, 3).reverse()) {
-    await self.registration.showNotification(n.title, { body: n.body, tag: n.room || n.kind, renotify: true, icon: "/assets/icon-192.png?v=2", data: { url: "/chat" + (n.room ? "#" + n.room : "") } });
+    await self.registration.showNotification(n.title, { body: n.body, tag: n.room || n.kind, renotify: true, icon: "/assets/icon-192.png?v=3", data: { url: "/chat" + (n.room ? "#" + n.room : "") } });
   }
 })()));
 self.addEventListener("notificationclick", (e) => {
