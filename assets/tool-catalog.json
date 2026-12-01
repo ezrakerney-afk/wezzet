@@ -1,6 +1,54 @@
 {
-  "count": 755,
+  "count": 771,
   "pages": [
+    {
+      "url": "/agents",
+      "name": "agent kit: tools for ai agents"
+    },
+    {
+      "url": "/webhook",
+      "name": "webhook inbox (webhook tester)"
+    },
+    {
+      "url": "/share",
+      "name": "share link (markdown, html, csv)"
+    },
+    {
+      "url": "/approve",
+      "name": "ask a human (approval link)"
+    },
+    {
+      "url": "/mcp-tester",
+      "name": "mcp tester (mcp server inspector)"
+    },
+    {
+      "url": "/secret",
+      "name": "secret drop (one-time link)"
+    },
+    {
+      "url": "/mock-api",
+      "name": "mock api (fake json api)"
+    },
+    {
+      "url": "/kv",
+      "name": "key-value store (tiny database)"
+    },
+    {
+      "url": "/forms",
+      "name": "forms (form builder)"
+    },
+    {
+      "url": "/watch",
+      "name": "page watcher (change & uptime monitor)"
+    },
+    {
+      "url": "/schedule",
+      "name": "scheduled pings (online cron jobs)"
+    },
+    {
+      "url": "/tokens",
+      "name": "token counter & claude cost calculator"
+    },
     {
       "url": "/art-studio",
       "name": "art studio"
@@ -27,7 +75,23 @@
     },
     {
       "url": "/transcribe",
-      "name": "transcription & subtitles"
+      "name": "transcribe audio & video to text"
+    },
+    {
+      "url": "/image-to-text",
+      "name": "image to text (OCR)"
+    },
+    {
+      "url": "/upscale",
+      "name": "image upscaler"
+    },
+    {
+      "url": "/text-to-speech",
+      "name": "text to speech"
+    },
+    {
+      "url": "/describe-image",
+      "name": "describe image (alt text)"
     },
     {
       "url": "/study-helper",

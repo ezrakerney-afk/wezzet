@@ -9,7 +9,7 @@ source = (root / 'assets/home.js').read_text()
 rows = json.loads('[' + source.split('const TOOLS = [', 1)[1].split('].map', 1)[0].rstrip().rstrip(',') + ']')
 (root / 'assets/tool-search-keywords.json').write_text(json.dumps({url: kw for _, url, kw in rows}, ensure_ascii=False, separators=(',', ':')) + '\n')
 entries = {url: {'url': url, 'name': name} for name, url, _ in rows}
-excluded = {'index', '404', 'about', 'contact', 'privacy', 'signin'}
+excluded = {'index', '404', 'about', 'contact', 'privacy', 'signin', 'view'}
 for page in sorted(root.glob('*.html')):
     if page.stem in excluded: continue
     url = '/' + page.stem

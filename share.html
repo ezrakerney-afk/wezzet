@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Link: Turn Markdown, HTML or CSV into a Web Page</title>
+<meta name="description" content="Paste a markdown report, an HTML page, a CSV table, JSON, code or an image and get a clean public link to send anyone. Free, no account. Works from AI agents too.">
+<link rel="canonical" href="https://wezzet.com/share">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Share Link: Turn Markdown, HTML or CSV into a Web Page">
+<meta property="og:description" content="Paste a markdown report, an HTML page, a CSV table, JSON, code or an image and get a clean public link to send anyone. Free, no account. Works from AI agents too.">
+<meta property="og:url" content="https://wezzet.com/share">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/workspace-motion.css?v=1">
+<link rel="stylesheet" href="/assets/dashboard.css?v=11">
+<link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
+<link rel="stylesheet" href="/assets/workspace.css?v=2">
+<link rel="stylesheet" href="/assets/sidepanel.css?v=2">
+<link rel="stylesheet" href="/assets/kit.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Share link","url":"https://wezzet.com/share","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste a markdown report, an HTML page, a CSV table, JSON, code or an image and get a clean public link to send anyone. Free, no account. Works from AI agents too."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who can see a shared link?","acceptedAnswer":{"@type":"Answer","text":"Anyone who has the link. Shares are not listed anywhere and search engines are told not to index them."}},{"@type":"Question","name":"Is HTML safe to share?","acceptedAnswer":{"@type":"Answer","text":"HTML pages run in a locked sandbox with no access to Wezzet or the viewer's accounts. Password fields are not allowed."}},{"@type":"Question","name":"How big can it be?","acceptedAnswer":{"@type":"Answer","text":"Up to 300,000 characters of text, or an image up to 1.5 MB."}},{"@type":"Question","name":"Can I change it later?","acceptedAnswer":{"@type":"Answer","text":"Yes. Keep the edit key. On this device your shares are listed on the right."}}]}]}</script>
+</head>
+<body class="dashboard comms-page kit-page" data-kit="share">
+<a class="skip-link" href="#main">Skip to Share link</a>
+<header class="dash-header">
+  <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="32" height="32" alt="">wezzet<span class="brand-dot">.</span></a>
+  <span class="comms-header-label">Agent kit</span>
+  <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button></nav>
+</header>
+<aside class="sidebar comms-sidebar">
+  <p class="nav-caption">WORKSPACE</p>
+  <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/aicomms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>AI Comms</a><a href="/host"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></svg>Host</a></nav>
+  <p class="nav-caption">AGENT KIT</p>
+  <nav class="ac-nav" aria-label="Agent kit">
+    <a href="/agents"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>All agent tools</a>
+    <a href="/webhook"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z"/></svg>Webhook inbox</a>
+    <a href="/share" aria-current="page"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Share link</a>
+    <a href="/approve"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Ask a human</a>
+    <a href="/mcp-tester"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/></svg>MCP tester</a>
+    <a href="/secret"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2"/></svg>Secret drop</a>
+    <a href="/mock-api"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg>Mock API</a>
+    <a href="/kv"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Key-value store</a>
+    <a href="/forms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>Forms</a>
+    <a href="/watch"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>Page watcher</a>
+    <a href="/schedule"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
+    <a href="/tokens"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
+</aside>
+<main id="main" class="dash-main">
+  <div class="comms-content">
+    <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>Share link</span></div>
+    <div class="page-heading">
+      <div><p class="eyebrow">SHARE LINK</p><h1>Paste it. Send a link.</h1><p>AI reports, tables and quick pages, shown cleanly to anyone with the link. Markdown is formatted, CSV becomes a table, and HTML runs in a safe sandbox.</p></div>
+      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="kit-steps"><div><span>01</span><strong>Paste or drop</strong><p>Markdown, HTML, CSV, JSON, code or an image.</p></div><div><span>02</span><strong>Get a link</strong><p>Public for up to 30 days.</p></div><div><span>03</span><strong>Update or delete</strong><p>With the edit key, any time.</p></div></div>
+    <div class="kit-grid">
+      <div>
+      <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">New share</h2></div><div class="ac-card-b">
+      <form id="k-form"><div class="k-row"><label>Title<input type="text" id="k-title" maxlength="120" placeholder="Optional"></label><label>Type<select id="k-kind"><option value="md">Markdown</option><option value="text">Plain text</option><option value="html">HTML page</option><option value="csv">CSV table</option><option value="json">JSON</option><option value="code">Code</option><option value="image">Image</option></select></label><label>Keep for<select id="k-days" name="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label></div>
+      <label class="k-full" id="k-textwrap">Content<textarea id="k-text" rows="14" spellcheck="false" placeholder="# My report&#10;&#10;Paste markdown, HTML, CSV, JSON or code here."></textarea></label>
+      <div id="k-filewrap" hidden><label class="btn btn-quiet">Choose an image<input type="file" id="k-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label><div id="k-preview" class="k-share-image" style="margin-top:12px"></div></div>
+      <div class="btn-row"><button class="btn" type="submit">Create link</button></div></form>
+      <p class="k-msg" id="k-msg" role="status" hidden></p><div class="k-result" id="k-result" hidden></div></div></section>
+      </div>
+      <section class="ac-card kit-side" aria-labelledby="mine-h"><div class="ac-card-h"><h2 id="mine-h">On this device</h2><span class="soft" id="k-mine-n"></span></div><ul class="ac-list" id="k-mine"></ul></section>
+    </div>
+    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+      <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/share/new?text=...&amp;kind=md&amp;title=Report</code></li><li><code>POST https://wezzet.com/api/share/new {&quot;text&quot;:&quot;...&quot;,&quot;kind&quot;:&quot;csv&quot;}</code></li><li><code>https://wezzet.com/api/share/ID (raw)</code></li></ul></div>
+      <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>share_link</code>.</p><p>Tell your AI: “Use share link from wezzet.com/tools.txt”.</p></div>
+    </div></section>
+    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
+      <details><summary>Who can see a shared link?</summary><p>Anyone who has the link. Shares are not listed anywhere and search engines are told not to index them.</p></details>
+      <details><summary>Is HTML safe to share?</summary><p>HTML pages run in a locked sandbox with no access to Wezzet or the viewer's accounts. Password fields are not allowed.</p></details>
+      <details><summary>How big can it be?</summary><p>Up to 300,000 characters of text, or an image up to 1.5 MB.</p></details>
+      <details><summary>Can I change it later?</summary><p>Yes. Keep the edit key. On this device your shares are listed on the right.</p></details>
+    </section>
+    <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/paste">Notes (paste bin)</a></li><li><a href="/host">Wezzet Host</a></li><li><a href="/markdown-to-html">Markdown to HTML</a></li><li><a href="/csv-to-html-table">CSV to HTML table</a></li><li><a href="/secret">Secret drop</a></li></ul></section>
+  </div>
+</main>
+<footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
+<script src="/assets/kit.js?v=1" defer></script>
+<script src="/assets/sidebar.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -1,6 +1,18 @@
 /* Home page tool search. Keywords cover the words people actually type. */
 (() => {
   const TOOLS = [
+    ["agent kit: tools for ai agents", "/agents", "ai agent tools claude chatgpt mcp agents kit developer tools webhook share approval secret mock api database forms monitor cron"],
+    ["webhook inbox (webhook tester)", "/webhook", "webhook tester inbox request catcher requestbin callback url receive webhooks inspect http requests stripe github slack"],
+    ["share link (markdown, html, csv)", "/share", "share link publish markdown html page csv table json report paste public link pastebin share ai report"],
+    ["ask a human (approval link)", "/approve", "human in the loop approval link approve reject yes no question ai agent ask permission confirm"],
+    ["mcp tester (mcp server inspector)", "/mcp-tester", "mcp tester inspector model context protocol server test tools list check mcp url claude connector debug"],
+    ["secret drop (one-time link)", "/secret", "one time secret link self destructing password share api key securely onetimesecret encrypted burn after reading"],
+    ["mock api (fake json api)", "/mock-api", "mock api fake rest json api server endpoint testing mock server cors stub"],
+    ["key-value store (tiny database)", "/kv", "key value store kv database json storage counter agents memory api simple db"],
+    ["forms (form builder)", "/forms", "form builder survey questionnaire signup form csv results google forms alternative free online form"],
+    ["page watcher (change & uptime monitor)", "/watch", "website change detection monitor page changes alert uptime monitor site down checker watch page"],
+    ["scheduled pings (online cron jobs)", "/schedule", "cron job online scheduler webhook timer ping url every minutes reminder schedule http request"],
+    ["token counter & claude cost calculator", "/tokens", "token counter tokens count prompt claude api cost calculator price llm tokenizer estimate opus sonnet haiku fable"],
     ["art studio", "/art-studio", "draw drawing paint painting sketch canvas brushes layers ipad apple pencil free art studio"],
     ["video editor", "/video-editor", "multitrack video audio split trim duplicate arrange edit mp4"],
     ["image editor", "/image-editor", "crop, resize, rotate and adjust images"],

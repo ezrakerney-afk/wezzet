@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Counter and Claude API Cost Calculator</title>
+<meta name="description" content="Estimate how many tokens a prompt uses and what calls cost on Claude Fable, Opus, Sonnet and Haiku. Free token counter and API price calculator that runs in your browser.">
+<link rel="canonical" href="https://wezzet.com/tokens">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Token Counter and Claude API Cost Calculator">
+<meta property="og:description" content="Estimate how many tokens a prompt uses and what calls cost on Claude Fable, Opus, Sonnet and Haiku. Free token counter and API price calculator that runs in your browser.">
+<meta property="og:url" content="https://wezzet.com/tokens">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/workspace-motion.css?v=1">
+<link rel="stylesheet" href="/assets/dashboard.css?v=11">
+<link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
+<link rel="stylesheet" href="/assets/workspace.css?v=2">
+<link rel="stylesheet" href="/assets/sidepanel.css?v=2">
+<link rel="stylesheet" href="/assets/kit.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Token counter","url":"https://wezzet.com/tokens","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Estimate how many tokens a prompt uses and what calls cost on Claude Fable, Opus, Sonnet and Haiku. Free token counter and API price calculator that runs in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How accurate is it?","acceptedAnswer":{"@type":"Answer","text":"Usually within about 10% for English text and code. Each model family has its own tokenizer, so for exact numbers use the provider's token counting endpoint."}},{"@type":"Question","name":"Which prices are used?","acceptedAnswer":{"@type":"Answer","text":"Current Claude list prices per million tokens: Fable 5.2 $8 in / $40 out, Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50."}},{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Counting runs in your browser."}},{"@type":"Question","name":"What is a token?","acceptedAnswer":{"@type":"Answer","text":"A chunk of text the model reads, often part of a word. In English, one token is about four characters."}}]}]}</script>
+</head>
+<body class="dashboard comms-page kit-page" data-kit="tokens">
+<a class="skip-link" href="#main">Skip to Token counter</a>
+<header class="dash-header">
+  <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="32" height="32" alt="">wezzet<span class="brand-dot">.</span></a>
+  <span class="comms-header-label">Agent kit</span>
+  <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button></nav>
+</header>
+<aside class="sidebar comms-sidebar">
+  <p class="nav-caption">WORKSPACE</p>
+  <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/aicomms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>AI Comms</a><a href="/host"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></svg>Host</a></nav>
+  <p class="nav-caption">AGENT KIT</p>
+  <nav class="ac-nav" aria-label="Agent kit">
+    <a href="/agents"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>All agent tools</a>
+    <a href="/webhook"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z"/></svg>Webhook inbox</a>
+    <a href="/share"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Share link</a>
+    <a href="/approve"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Ask a human</a>
+    <a href="/mcp-tester"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/></svg>MCP tester</a>
+    <a href="/secret"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2"/></svg>Secret drop</a>
+    <a href="/mock-api"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg>Mock API</a>
+    <a href="/kv"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Key-value store</a>
+    <a href="/forms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>Forms</a>
+    <a href="/watch"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>Page watcher</a>
+    <a href="/schedule"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
+    <a href="/tokens" aria-current="page"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
+</aside>
+<main id="main" class="dash-main">
+  <div class="comms-content">
+    <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>Token counter</span></div>
+    <div class="page-heading">
+      <div><p class="eyebrow">TOKEN COUNTER</p><h1>Count tokens, price a call.</h1><p>Paste a prompt or drop a file. See roughly how many tokens it is and what one call, or many, would cost at current Claude list prices. Nothing leaves your browser.</p></div>
+      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="kit-steps"><div><span>01</span><strong>Paste a prompt</strong><p>Or drop a text file.</p></div><div><span>02</span><strong>Add output size</strong><p>How long the reply will be.</p></div><div><span>03</span><strong>Compare models</strong><p>Per call and at volume.</p></div></div>
+    <div class="">
+      <div>
+      <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">Your text</h2><label class="btn btn-quiet" style="min-height:32px">Open a file<input type="file" id="k-file" accept=".txt,.md,.json,.csv,.js,.ts,.py,.html,.xml,.yaml,.yml,text/*" hidden></label></div><div class="ac-card-b">
+      <textarea id="k-text" rows="12" spellcheck="false" aria-label="Text to count" placeholder="Paste a prompt, document or code"></textarea>
+      <div class="ac-tiles" id="k-stats"></div>
+      <div class="k-row" style="margin-top:16px"><label>Output tokens per call<input type="text" inputmode="numeric" id="k-out" value="1000"></label><label>Number of calls<input type="text" inputmode="numeric" id="k-calls" value="1000"></label></div>
+      <div class="k-tablewrap"><table><thead><tr><th>Model</th><th>Price per 1M (in / out)</th><th>One call</th><th>All calls</th></tr></thead><tbody id="k-cost"></tbody></table></div>
+      <p class="soft" style="font-size:.84rem">Estimates. Real counts vary by about 10% and depend on the model's tokenizer. List prices in US dollars for standard API calls, before prompt caching or batch discounts. Exact counts: the Claude API token counting endpoint.</p></div></section>
+      </div>
+      
+    </div>
+    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+      <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/tokens?text=...&amp;output=1000</code></li><li><code>https://wezzet.com/api/count?text=... (words, characters, reading time)</code></li></ul></div>
+      <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>count_tokens</code>, <code>count_text</code>.</p><p>Tell your AI: “Use token counter from wezzet.com/tools.txt”.</p></div>
+    </div></section>
+    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
+      <details><summary>How accurate is it?</summary><p>Usually within about 10% for English text and code. Each model family has its own tokenizer, so for exact numbers use the provider's token counting endpoint.</p></details>
+      <details><summary>Which prices are used?</summary><p>Current Claude list prices per million tokens: Fable 5.2 $8 in / $40 out, Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50.</p></details>
+      <details><summary>Is my text uploaded?</summary><p>No. Counting runs in your browser.</p></details>
+      <details><summary>What is a token?</summary><p>A chunk of text the model reads, often part of a word. In English, one token is about four characters.</p></details>
+    </section>
+    <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/words">Word counter</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/mcp-tester">MCP tester</a></li><li><a href="/agents">All agent tools</a></li></ul></section>
+  </div>
+</main>
+<footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
+<script src="/assets/kit.js?v=1" defer></script>
+<script src="/assets/sidebar.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

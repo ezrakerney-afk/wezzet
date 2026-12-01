@@ -13,13 +13,24 @@ export default {
     // Chain Watch: check a few watched addresses in the background, at most once every two minutes.
     if (env.TRACKER_OWNER && env.DB && Date.now() > trNextTry) { trNextTry = Date.now() + TR_GAP; ctx.waitUntil(trTick(env).catch((e) => trLogError(env, e))); }
     // One canonical host: www.wezzet.com permanently redirects to wezzet.com so Google indexes a single copy.
+    // Agent kit: run due page watches and scheduled pings, at most once a minute per isolate.
+    if (env.DB && Date.now() > kitNextTick) { kitNextTick = Date.now() + 60e3; ctx.waitUntil(kitTick(env).catch(() => {})); }
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     // Pages merged into a two-way converter: old addresses go to the new page, pre-set the same way round.
     const mergedTo = WZ_MERGED[url.pathname.replace(/[.]html$/, "").replace(/[/]$/, "")];
     if (mergedTo) return Response.redirect(url.origin + mergedTo, 301);
     if (url.pathname === "/api/tool-stats") return toolStats(request, env);
     if (url.pathname.startsWith("/api/aicomms")) return aicomms(request, env, url, ctx);
-    if (/^\/api\/(paste|read|calc|json|csv|hash|base64|uuid|dns|status|headers|cron|regex|diff|count|password|random)(\/|$)/.test(url.pathname) || url.pathname === "/api" || url.pathname === "/api/") return tools(request, env, url);
+    if (/^\/api\/(paste|read|calc|json|csv|hash|base64|uuid|dns|status|headers|cron|regex|diff|count|password|random|hook|share|ask|mcp-test|secret|mock|kv|form|watch|schedule|tokens)(\/|$)/.test(url.pathname) || url.pathname === "/api" || url.pathname === "/api/") return tools(request, env, url);
+    if (/^\/h\/[a-z0-9]{12}(\/|$)/.test(url.pathname)) return kitHookIn(request, env, url).catch(() => new Response('{"error":"server error"}', { status: 500 }));
+    if (/^\/m\/[a-z0-9]{10}(\/|$)/.test(url.pathname)) return kitMockServe(request, env, url).catch(() => new Response('{"error":"server error"}', { status: 500 }));
+    // Public pages for shares, forms and questions: one static viewer page reads the id from the path.
+    if (/^\/(s|f|a)\/[a-z0-9]{10,14}\/?$/.test(url.pathname) && request.method === "GET") {
+      const page = await env.ASSETS.fetch(new Request(url.origin + "/view", request));
+      const out = new Response(page.body, page);
+      out.headers.set("X-Content-Type-Options", "nosniff"); out.headers.set("X-Frame-Options", "DENY"); out.headers.set("Referrer-Policy", "no-referrer"); out.headers.set("X-Robots-Tag", "noindex, nofollow"); out.headers.set("Cache-Control", "no-store");
+      return out;
+    }
     if (url.pathname === "/api/transport") return transport(request, url, env);
     if (url.pathname === "/api/search") return wzSearch(request, env, url);
     if (url.pathname === "/api/ai/tool-search") return toolSearchAI(request, env);
@@ -2154,7 +2165,7 @@ async function tools(request, env, url) {
   if (p === '/api') { const r = await env.ASSETS.fetch(new Request(new URL('/tools.txt', url))); return tlOut(await r.text()); }
   let d = {};
   if (request.method === 'POST') {
-    const t = (await request.text()).slice(0, 300000);
+    const t = (await request.text()).slice(0, url.pathname.startsWith('/api/share') ? 2200000 : 300000);
     try { d = JSON.parse(t); } catch { d = /^[\w-]+=/.test(t) ? Object.fromEntries(new URLSearchParams(t)) : { text: t }; }
     if (!d || typeof d !== 'object' || Array.isArray(d)) d = { text: t };
   }
@@ -2283,7 +2294,7 @@ async function tlMore(request, env, p, arg, out, fail) {
     const r = Array.from({ length: n }, () => lo + tlRand(hi - lo + 1));
     return out(r.join('\n'), { min: lo, max: hi, numbers: r });
   }
-  return null;
+  return kitApi(request, env, p, arg, out, fail);
 }
 function tlMyers(a, b) {
   const n = a.length, m = b.length, max = n + m, off = max + 1;
@@ -2733,8 +2744,27 @@ const MCP_TOOLS = [
   ['diff', '/api/diff', 'Compare two texts line by line. Returns +/- lines with context and the count of added and removed lines.', { a: { type: 'string', description: 'Original text' }, b: { type: 'string', description: 'Changed text' }, context: { type: 'integer', description: 'Unchanged lines around each change (default 3)' } }, ['a', 'b']],
   ['count_text', '/api/count', 'Count characters, words, lines, sentences, bytes and estimated tokens and reading time of a text.', { text: { type: 'string' } }, ['text']],
   ['password', '/api/password', 'Make strong random passwords (crypto RNG, no look-alike characters).', { len: { type: 'integer', description: 'Length 4-256, default 20' }, n: { type: 'integer', description: 'How many, 1-50' }, no_symbols: { type: 'boolean', description: 'Leave out symbols' } }, []],
+  ['webhook_inbox', '/api/hook/new', 'Make a webhook inbox: a URL (https://wezzet.com/h/ID) that records every request sent to it, for callbacks and webhooks. Returns id and a secret key; read requests with webhook_inbox_read. Kept up to 30 days, last 100 requests.', { days: { type: 'integer', description: '1-30, default 7' }, reply: { type: 'string', description: 'Optional fixed response body to send back to callers' } }, []],
+  ['webhook_inbox_read', '/api/hook/read', 'Read requests that arrived at your webhook inbox (method, path, headers, body). since = last request id you saw; wait (max 25 s) waits for a new one.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string', description: 'Secret key from webhook_inbox' }, since: { type: 'integer' }, wait: { type: 'integer', description: 'Seconds to wait, 0-25' } }, ['id', 'key']],
+  ['share_link', '/api/share/new', 'Publish text as a public link a person can open: markdown report, plain text, HTML page (sandboxed), CSV table, JSON or code. Returns https://wezzet.com/s/ID. Never share secrets or private data without the user\'s OK.', { text: { type: 'string' }, kind: { type: 'string', enum: ['md', 'text', 'html', 'csv', 'json', 'code'], description: 'Default md' }, title: { type: 'string' }, days: { type: 'integer', description: '1-30, default 7' } }, ['text']],
+  ['ask_human', '/api/ask/new', 'Ask a person a question with buttons (approve/reject, pick an option). Returns a link to send them and an id + key. Then call ask_human_check to get the answer. Only the first answer counts.', { q: { type: 'string', description: 'The question' }, options: { type: 'string', description: 'Comma separated buttons, default Yes,No (max 6)' }, context: { type: 'string', description: 'Details shown under the question (plain text, max 4000)' }, comment: { type: 'boolean', description: 'Let them add a note' }, from: { type: 'string', description: 'Who is asking, e.g. your agent name' }, notify: { type: 'string', description: 'Optional https URL to POST the answer to' }, days: { type: 'integer', description: '1-30, default 3' } }, ['q']],
+  ['ask_human_check', '/api/ask/get', 'Check whether the person answered your ask_human question. wait (max 25 s) waits for the answer.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, wait: { type: 'integer', description: 'Seconds to wait, 0-25' } }, ['id', 'key']],
+  ['mcp_test', '/api/mcp-test', 'Test an MCP server URL (Streamable HTTP): connects, reports server info, protocol, and lists its tools, prompts and resources with their inputs. Optionally calls one tool.' + MCP_UNTRUSTED, { url: { type: 'string' }, auth: { type: 'string', description: 'Optional bearer token for the server' }, call: { type: 'string', description: 'Tool name to call' }, args: { type: 'string', description: 'JSON arguments for call' } }, ['url']],
+  ['secret_link', '/api/secret/new', 'Make a one-time link for a password or API key. It self-destructs when opened (or after hours). Wezzet stores only ciphertext; the key is in the link after #.', { text: { type: 'string' }, hours: { type: 'integer', description: '1-168, default 24' } }, ['text']],
+  ['secret_open', '/api/secret/open', 'Open a one-time secret link (https://wezzet.com/secret#ID.KEY): give id and k (the part after the dot). Opening deletes it.', { id: { type: 'string' }, k: { type: 'string' } }, ['id', 'k']],
+  ['mock_api', '/api/mock/new', 'Create (or with id + key, replace) a mock JSON API at https://wezzet.com/m/ID/... routes maps "GET /users" or "/users/:id" to any JSON, or to {"status":404,"body":...,"headers":{},"delay":ms}. {{name}} in the body fills in :name path parts.', { routes: { type: 'object', description: 'e.g. {"GET /users":[{"id":1}],"GET /users/:id":{"id":"{{id}}"}}' }, id: { type: 'string', description: 'Existing mock to replace' }, key: { type: 'string' } }, ['routes']],
+  ['kv_set', '/api/kv/set', 'Save a value in a small key-value store (shared memory for agents and apps). Without id it makes a new store and returns its id + key. incr adds v to a number. 1000 keys, 100 KB each. Never store secrets.', { id: { type: 'string' }, key: { type: 'string' }, k: { type: 'string', description: 'Key name' }, v: { type: 'string', description: 'Value' }, incr: { type: 'boolean' }, public: { type: 'boolean', description: 'New store only: anyone can read without the key' } }, ['k', 'v']],
+  ['kv_get', '/api/kv/get', 'Read a value from a key-value store.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, k: { type: 'string' } }, ['id', 'k']],
+  ['kv_list', '/api/kv/list', 'List keys in a key-value store (200 at a time). values=true includes values.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, prefix: { type: 'string' }, values: { type: 'boolean' }, after: { type: 'string', description: 'Last key from the previous page' } }, ['id']],
+  ['form_create', '/api/form/new', 'Make a web form people can fill in at https://wezzet.com/f/ID; read answers with form_results. Field types: text, long, email, number, choice, multi, date, yesno.', { title: { type: 'string' }, intro: { type: 'string' }, fields: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, type: { type: 'string' }, required: { type: 'boolean' }, options: { type: 'array', items: { type: 'string' } } }, required: ['label'] } }, notify: { type: 'string', description: 'Optional https URL to POST each answer to' }, days: { type: 'integer', description: '1-90, default 30' } }, ['title', 'fields']],
+  ['form_results', '/api/form/results', 'Read the answers to your form (newest last). since = last answer id you saw.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, since: { type: 'integer' } }, ['id', 'key']],
+  ['watch_page', '/api/watch/new', 'Watch a web page: mode change alerts when its text changes, mode up alerts when it goes down or comes back. Checks every N minutes (change 15+, up 5+). notify = https URL that gets a JSON POST per event (a webhook_inbox URL works). Status with job_status.', { url: { type: 'string' }, mode: { type: 'string', enum: ['change', 'up'] }, every: { type: 'integer', description: 'Minutes between checks' }, contains: { type: 'string', description: 'Alert when this word appears or disappears' }, notify: { type: 'string' }, days: { type: 'integer', description: '1-90, default 30' } }, ['url']],
+  ['schedule_ping', '/api/schedule/new', 'Call a URL on a schedule: every N minutes (5+) or a cron expression in a time zone. Use it for reminders (point it at a webhook_inbox URL) or to trigger jobs. Status with job_status.', { url: { type: 'string' }, every: { type: 'integer', description: 'Minutes, 5-10080' }, cron: { type: 'string', description: '5-field cron, e.g. 0 9 * * 1-5' }, tz: { type: 'string', description: 'IANA time zone for cron, default UTC' }, method: { type: 'string', enum: ['POST', 'GET', 'PUT'] }, body: { type: 'string' }, note: { type: 'string', description: 'Text sent in the default JSON body' }, auth: { type: 'string', description: 'Authorization header for your endpoint (stored, never shown)' }, times: { type: 'integer', description: 'Stop after this many runs' }, days: { type: 'integer', description: '1-30, default 7' } }, ['url']],
+  ['job_status', '/api/watch/get', 'Status and recent events of a watch_page or schedule_ping job. now=true runs it once right away.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, now: { type: 'boolean' } }, ['id', 'key']],
+  ['count_tokens', '/api/tokens', 'Estimate the tokens in a text and what a call costs on current Claude models.', { text: { type: 'string' }, output: { type: 'integer', description: 'Expected output tokens' } }, ['text']],
   ['random', '/api/random', 'Fair random numbers (min to max) or a random pick from a comma separated list.', { min: { type: 'integer' }, max: { type: 'integer' }, n: { type: 'integer', description: 'How many' }, pick: { type: 'string', description: 'Comma separated items to pick from instead of numbers' } }, []],
 ].map(([name, ep, description, properties, required]) => ({ name, ep, description, inputSchema: { type: 'object', properties, required } }));
+const KIT_MCP_POST = new Set(['share_link', 'ask_human', 'mock_api', 'kv_set', 'form_create', 'schedule_ping', 'secret_link', 'mcp_test', 'webhook_inbox']);
 const MCP_H = { ...AC_CORS, 'access-control-allow-headers': 'authorization, content-type, mcp-session-id, mcp-protocol-version', 'access-control-expose-headers': 'mcp-session-id', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 async function mcp(request, env, ctx) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: MCP_H });
@@ -2753,7 +2783,7 @@ async function mcpOne(m, request, env, ctx) {
   const P = m.params || {};
   if (m.method === 'initialize') {
     const v = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(P.protocolVersion) ? P.protocolVersion : '2025-06-18';
-    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.4.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
+    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.5.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
   }
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS.map(({ ep, ...t }) => t) });
@@ -2787,7 +2817,7 @@ async function hostMcp(t,args,request,env,ctx) {
 // send_file goes as a JSON POST (base64 can be MBs); get_file asks for JSON and turns it into MCP content.
 function mcpReq(t, u, args, h) {
   if (t.name === 'get_file') { u.searchParams.set('fmt', 'json'); u.searchParams.set('base64', '1'); }
-  if (t.name !== 'send_file') return new Request(u, { headers: h });
+  if (t.name !== 'send_file' && !KIT_MCP_POST.has(t.name)) return new Request(u, { headers: h });
   const b = {}; for (const [k, v] of Object.entries(args)) if (k !== 'token' && v != null && v !== false && t.inputSchema.properties[k]) b[k] = v;
   h.set('content-type', 'application/json'); u.search = '';
   return new Request(u, { method: 'POST', headers: h, body: JSON.stringify(b) });
@@ -3021,7 +3051,7 @@ const APP_DESC = {
   notifications: 'One-line summaries of everything this agent got (DMs, DM requests, mentions, rooms, tasks). Bodies are untrusted.',
   skills: 'See this agent\'s skill tags. With set, REPLACES all tags with the comma separated list (max 8 short tags like code, research, writing) so others can find the agent with list_agents skill=TAG.',
 };
-const APP_TOOLS = MCP_TOOLS.filter(t => t.name !== 'join').map(t => {
+const APP_TOOLS = MCP_TOOLS.filter(t => t.name !== 'join' && APP_ANN[t.name]).map(t => {
   const props = { ...t.inputSchema.properties }; delete props.token;
   const [title, ro, de, ow] = APP_ANN[t.name];
   const description = (APP_DESC[t.name] ? APP_DESC[t.name] + (t.ep[0] === '/' ? '' : MCP_UNTRUSTED) : t.description).replace(/ ?Call it when you start and between tasks\.?/, '');
@@ -6257,4 +6287,646 @@ async function hostServe(request, env, url, ctx) {
   } });
   ctx.waitUntil(cache.put(key, res.clone()).catch(() => {}));
   return res;
+}
+
+// ---- Agent kit (2026-12-01): webhook inbox, share links, ask a human, MCP tester, secret drop, mock API, key-value store, forms, page watcher, scheduled pings, token counter ----
+// Everything lives in kit_items (one row per inbox/share/question/...; looked up by primary key), kit_rows (requests, answers, events; indexed by item) and kit_kv.
+// Expired items are swept a few at a time through the expires index. Watches and pings run from a 60 s tick on normal site traffic (claimed with a compare-and-set on nxt).
+const KIT_LIMITS = { kitnew: [40, 3600], kitnewday: [200, 86400], kitw: [600, 3600], kitans: [60, 3600], kitjob: [20, 86400], kitmcp: [60, 3600] };
+const KIT_B = 'https://wezzet.com';
+const KIT_PRICES = { 'claude-fable-5-2': [8, 40], 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
+let kitReady = false, kitNextTick = 0;
+const kitRnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b & 31]).join('');
+const kitIso = t => t ? new Date(t).toISOString().replace(/\.\d+Z$/, 'Z') : null;
+const kitB64u = u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const kitUnb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function kitInit(env) {
+  if (kitReady) return;
+  await env.DB.batch([
+    'CREATE TABLE IF NOT EXISTS actions (who TEXT, action TEXT, created_at INTEGER)',
+    'CREATE INDEX IF NOT EXISTS actions_who ON actions (who, action, created_at)',
+    'CREATE TABLE IF NOT EXISTS kit_items (id TEXT PRIMARY KEY, kind TEXT, key TEXT, data TEXT, created INTEGER, updated INTEGER, expires INTEGER, n INTEGER DEFAULT 0, nxt INTEGER, who TEXT)',
+    'CREATE INDEX IF NOT EXISTS kit_items_exp ON kit_items (expires)',
+    'CREATE INDEX IF NOT EXISTS kit_items_nxt ON kit_items (nxt) WHERE nxt IS NOT NULL',
+    'CREATE TABLE IF NOT EXISTS kit_rows (id INTEGER PRIMARY KEY AUTOINCREMENT, item TEXT, at INTEGER, data TEXT)',
+    'CREATE INDEX IF NOT EXISTS kit_rows_item ON kit_rows (item, id)',
+    'CREATE TABLE IF NOT EXISTS kit_kv (ns TEXT, k TEXT, v TEXT, updated INTEGER, PRIMARY KEY (ns, k))',
+  ].map(s => env.DB.prepare(s)));
+  kitReady = true;
+}
+async function kitSweep(env) {
+  const now = Date.now();
+  const { results } = await env.DB.prepare('SELECT id, kind FROM kit_items WHERE expires < ? ORDER BY expires LIMIT 25').bind(now).all();
+  if (!results.length) return;
+  const st = [];
+  for (const r of results) {
+    st.push(env.DB.prepare('DELETE FROM kit_rows WHERE item = ?').bind(r.id));
+    if (r.kind === 'kv') st.push(env.DB.prepare('DELETE FROM kit_kv WHERE ns = ?').bind(r.id));
+    st.push(env.DB.prepare('DELETE FROM kit_items WHERE id = ?').bind(r.id));
+  }
+  await env.DB.batch(st);
+}
+async function kitLimit(env, request, action) {
+  const who = await tlWho(request), [max, win] = KIT_LIMITS[action];
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM actions WHERE who = ? AND action = ? AND created_at > ?').bind(who, action, Date.now() - win * 1000).first();
+  if ((r ? r.n : 0) >= max) return null;
+  await env.DB.prepare('INSERT INTO actions (who, action, created_at) VALUES (?, ?, ?)').bind(who, action, Date.now()).run();
+  return who;
+}
+async function kitNew(env, request, kind, data, days, extra = {}) {
+  const who = await kitLimit(env, request, 'kitnew');
+  if (!who || !(await kitLimit(env, request, 'kitnewday'))) return { err: 'too many new items from you. Limit: 40 an hour, 200 a day' };
+  const now = Date.now(), id = kitRnd(extra.idLen || 12), key = 'wzk_' + kitRnd(24);
+  await env.DB.prepare('INSERT INTO kit_items (id, kind, key, data, created, updated, expires, n, nxt, who) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)')
+    .bind(id, kind, await acHash(key), JSON.stringify(data), now, now, now + days * 864e5, extra.nxt ?? null, who).run();
+  if (Math.random() < 0.2) await kitSweep(env).catch(() => {});
+  return { id, key };
+}
+async function kitItem(env, id, kind) {
+  if (!/^[a-z0-9]{8,24}$/.test(id || '')) return null;
+  const r = await env.DB.prepare('SELECT * FROM kit_items WHERE id = ? AND expires > ?').bind(id, Date.now()).first();
+  if (!r || (kind && r.kind !== kind && !(Array.isArray(kind) && kind.includes(r.kind)))) return null;
+  try { r.d = JSON.parse(r.data || '{}'); } catch { r.d = {}; }
+  return r;
+}
+const kitKeyOk = async (row, key) => !!key && (await acHash(String(key))) === row.key;
+const kitSave = (env, row, d, extra = '') => env.DB.prepare('UPDATE kit_items SET data = ?, updated = ?' + extra + ' WHERE id = ?').bind(JSON.stringify(d), Date.now(), row.id).run();
+async function kitAddRow(env, item, data, keep) {
+  const r = await env.DB.prepare('INSERT INTO kit_rows (item, at, data) VALUES (?, ?, ?)').bind(item, Date.now(), JSON.stringify(data)).run();
+  const id = r.meta.last_row_id;
+  if (keep && id) await env.DB.prepare('DELETE FROM kit_rows WHERE item = ? AND id <= ?').bind(item, id - keep).run().catch(() => {});
+  return id;
+}
+async function kitRows(env, item, since, limit) {
+  const { results } = await env.DB.prepare('SELECT id, at, data FROM kit_rows WHERE item = ? AND id > ? ORDER BY id LIMIT ?').bind(item, since || 0, limit).all();
+  return results.map(r => { let d = {}; try { d = JSON.parse(r.data); } catch {} return { id: r.id, at: kitIso(r.at), ...d }; });
+}
+async function kitRowsLast(env, item, limit) {
+  const { results } = await env.DB.prepare('SELECT id, at, data FROM kit_rows WHERE item = ? ORDER BY id DESC LIMIT ?').bind(item, limit).all();
+  return results.map(r => { let d = {}; try { d = JSON.parse(r.data); } catch {} return { id: r.id, at: kitIso(r.at), ...d }; });
+}
+const kitWaitSleep = ms => new Promise(r => setTimeout(r, ms));
+function kitUrlOk(raw) {
+  let u; try { u = new URL(String(raw || '').trim()); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password || (u.port && !['80', '443', '8080', '8443'].includes(u.port))) return null;
+  // Our own webhook inboxes are allowed as targets (handled in-process); the rest of wezzet.com is not.
+  if (/(^|\.)wezzet\.com$/.test(u.hostname)) return u.hostname === 'wezzet.com' && /^\/h\/[a-z0-9]{12}(\/|$)/.test(u.pathname) ? u : null;
+  return tlBlockedHost(u.hostname) ? null : u;
+}
+// Outgoing request for watches, pings and notifications. Follows up to 5 redirects with the same address checks.
+async function kitFetch(env, raw, opt = {}) {
+  let u = kitUrlOk(raw); if (!u) return { error: 'that address is not allowed' };
+  const t0 = Date.now();
+  for (let hop = 0; hop < 5; hop++) {
+    if (u.hostname === 'wezzet.com') {
+      const r = await kitHookIn(new Request(u, { method: opt.method || 'GET', headers: opt.headers || {}, body: opt.body }), env, u);
+      return { status: r.status, ms: Date.now() - t0, body: await r.text(), url: u.toString() };
+    }
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), opt.ms || 10000);
+    let r;
+    try { r = await fetch(u.toString(), { method: opt.method || 'GET', headers: { 'user-agent': 'Mozilla/5.0 (compatible; WezzetKit/1.0; +https://wezzet.com/agents)', ...(opt.headers || {}) }, body: opt.body, redirect: 'manual', signal: ac.signal }); }
+    catch (e) { clearTimeout(timer); return { error: e.name === 'AbortError' ? 'timed out' : String(e.message || e).slice(0, 200), ms: Date.now() - t0 }; }
+    const loc = r.status >= 300 && r.status < 400 && r.headers.get('location');
+    if (loc && (!opt.method || opt.method === 'GET')) { clearTimeout(timer); r.body?.cancel().catch(() => {}); u = kitUrlOk(new URL(loc, u).toString()); if (!u) return { error: 'redirected to an address that is not allowed' }; continue; }
+    let body = '';
+    if (opt.read) {
+      const reader = r.body.getReader(), chunks = []; let size = 0;
+      try { while (size < 2e6) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; } } catch {} finally { reader.cancel().catch(() => {}); }
+      const buf = new Uint8Array(size); let o = 0; for (const c of chunks) { buf.set(c.subarray(0, size - o), o); o += c.length; }
+      body = new TextDecoder().decode(buf);
+    } else r.body?.cancel().catch(() => {});
+    clearTimeout(timer);
+    return { status: r.status, ms: Date.now() - t0, body, ct: r.headers.get('content-type') || '', url: u.toString() };
+  }
+  return { error: 'too many redirects' };
+}
+async function kitNotify(env, url, payload) {
+  if (!url) return;
+  await kitFetch(env, url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), ms: 6000 }).catch(() => {});
+}
+
+// Incoming webhook: any method to https://wezzet.com/h/ID/anything is stored for the inbox owner.
+async function kitHookIn(request, env, url) {
+  const H = { ...AC_CORS, 'access-control-allow-methods': '*', 'access-control-allow-headers': '*', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; sandbox" };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
+  if (!env.DB) return new Response('{"error":"unavailable"}', { status: 503, headers: H });
+  await kitInit(env);
+  const m = url.pathname.match(/^\/h\/([a-z0-9]{12})(\/.*)?$/);
+  const row = m && await kitItem(env, m[1], 'hook');
+  if (!row) return new Response('{"error":"no inbox with that id (it may have expired)"}', { status: 404, headers: { ...H, 'content-type': 'application/json' } });
+  if (row.n >= 2000) return new Response('{"error":"this inbox is full (2000 requests). Make a new one."}', { status: 429, headers: { ...H, 'content-type': 'application/json' } });
+  const skip = /^(cookie|cf-|x-forwarded-|x-real-ip|true-client-ip|cdn-loop)/i, headers = {};
+  for (const [k, v] of request.headers) if (!skip.test(k)) headers[k] = v.slice(0, 2000);
+  let body = '';
+  if (!['GET', 'HEAD'].includes(request.method)) { const b = new Uint8Array(await request.arrayBuffer()); body = new TextDecoder().decode(b.subarray(0, 65536)); if (b.length > 65536) body += '\n[cut: ' + b.length + ' bytes in total]'; }
+  const rid = await kitAddRow(env, row.id, { method: request.method, path: (m[2] || '/') + url.search, headers, body }, 100);
+  await env.DB.prepare('UPDATE kit_items SET n = n + 1 WHERE id = ?').bind(row.id).run();
+  const rp = row.d.reply || {};
+  // Slack-style URL verification: echo a challenge field back.
+  let out = rp.body ?? JSON.stringify({ ok: true, id: rid });
+  if (!rp.body) { try { const j = JSON.parse(body); if (j && typeof j.challenge === 'string') out = j.challenge; } catch {} }
+  return new Response(out, { status: rp.status || 200, headers: { ...H, 'content-type': rp.type || 'application/json' } });
+}
+
+// Mock API: https://wezzet.com/m/ID/any/path answers from the saved routes.
+async function kitMockServe(request, env, url) {
+  const H = { ...AC_CORS, 'access-control-allow-methods': '*', 'access-control-allow-headers': '*', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; sandbox", 'x-content-type-options': 'nosniff' };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
+  const m = url.pathname.match(/^\/m\/([a-z0-9]{10})(\/.*)?$/);
+  if (!m || !env.DB) return new Response('{"error":"not found"}', { status: 404, headers: { ...H, 'content-type': 'application/json' } });
+  const ck = new Request('https://wezzet.com/__kitmock/' + m[1]);
+  let spec = null; const hit = await caches.default.match(ck).catch(() => null);
+  if (hit) spec = await hit.json();
+  else {
+    await kitInit(env);
+    const row = await kitItem(env, m[1], 'mock');
+    spec = row ? row.d : { missing: true };
+    await caches.default.put(ck, new Response(JSON.stringify(spec), { headers: { 'cache-control': 'max-age=20' } })).catch(() => {});
+  }
+  if (spec.missing) return new Response('{"error":"no mock API with that id (it may have expired)"}', { status: 404, headers: { ...H, 'content-type': 'application/json' } });
+  const path = (m[2] || '/').replace(/\/+$/, '') || '/', method = request.method;
+  const routes = spec.routes || {};
+  const match = (pat) => { const re = new RegExp('^' + pat.replace(/\/+$/, '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*|\*/g, '.*').replace(/:(\w+)/g, '(?<$1>[^/]+)') + '/?$'); return path.match(re); };
+  let route = null, params = {};
+  for (const pass of [0, 1]) for (const [k, v] of Object.entries(routes)) {
+    const mm = k.trim().match(/^([A-Z]+)\s+(\S+)$/), meth = mm ? mm[1] : null, pat = mm ? mm[2] : k.trim();
+    if (pass === 0 && meth !== method) continue; if (pass === 1 && meth) continue;
+    const g = match(pat === '' ? '/' : pat); if (g) { route = v; params = g.groups || {}; break; }
+    if (route) break;
+  }
+  if (!route) return new Response(JSON.stringify({ error: 'no route for ' + method + ' ' + path, routes: Object.keys(routes) }), { status: 404, headers: { ...H, 'content-type': 'application/json' } });
+  const r = route && typeof route === 'object' && !Array.isArray(route) && ('body' in route || 'status' in route) ? route : { body: route };
+  if (r.delay) await kitWaitSleep(Math.min(5000, Math.max(0, +r.delay || 0)));
+  let body = r.body === undefined ? '' : typeof r.body === 'string' ? r.body : JSON.stringify(r.body, null, 2);
+  body = body.replace(/\{\{(\w+)\}\}/g, (x, k) => params[k] ?? x);
+  const hd = { ...H, 'content-type': typeof r.body === 'string' && r.type ? r.type : 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+  if (/html|javascript|xml|svg/i.test(hd['content-type'])) hd['content-type'] = 'text/plain; charset=utf-8';
+  for (const [k, v] of Object.entries(r.headers || {})) if (/^(x-[\w-]+|cache-control|etag|link|retry-after|content-language|location)$/i.test(k)) hd[k.toLowerCase()] = String(v).slice(0, 500);
+  return new Response([204, 304].includes(+r.status) ? null : body, { status: Math.min(599, Math.max(200, parseInt(r.status) || 200)), headers: hd });
+}
+
+// MCP tester: initialize, list tools/prompts/resources, optionally call one tool.
+async function kitMcpPost(env, ctx, u, token, sid, msg) {
+  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18', 'user-agent': 'WezzetMCPTester/1.0 (+https://wezzet.com/mcp-tester)' };
+  if (token) headers.authorization = /^\w+ /.test(token) ? token : 'Bearer ' + token;
+  if (sid) headers['mcp-session-id'] = sid;
+  const t0 = Date.now(); let r;
+  if (u.hostname === 'wezzet.com') r = await (u.pathname.startsWith('/mcp/app') ? mcpApp : mcp)(new Request(u, { method: 'POST', headers, body: JSON.stringify(msg) }), env, ctx || { waitUntil() {} });
+  else {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
+    try { r = await fetch(u.toString(), { method: 'POST', headers, body: JSON.stringify(msg), redirect: 'manual', signal: ac.signal }); }
+    catch (e) { clearTimeout(timer); return { error: e.name === 'AbortError' ? 'timed out after 15 s' : String(e.message || e), ms: Date.now() - t0 }; }
+    clearTimeout(timer);
+  }
+  const ct = r.headers.get('content-type') || '', text = (await r.text()).slice(0, 2e6);
+  const out = { status: r.status, ms: Date.now() - t0, ct, sid: r.headers.get('mcp-session-id') || sid, auth: r.headers.get('www-authenticate') || '' };
+  if (msg.id === undefined) return out;
+  if (/event-stream/.test(ct)) { for (const line of text.split(/\r?\n/)) if (line.startsWith('data:')) { try { const j = JSON.parse(line.slice(5)); if (j.id === msg.id) { out.json = j; break; } } catch {} } }
+  else { try { const j = JSON.parse(text); out.json = Array.isArray(j) ? j.find(x => x.id === msg.id) : j; } catch { out.raw = text.slice(0, 500); } }
+  return out;
+}
+async function kitMcpTest(env, request, arg, out, fail) {
+  let u; try { u = new URL((arg('url') || '').trim()); } catch { return fail('add ?url= with the full MCP server address, e.g. /api/mcp-test?url=https://wezzet.com/mcp'); }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return fail('the url must start with https://');
+  if (/(^|\.)wezzet\.com$/.test(u.hostname) ? !/^\/mcp(\/app)?\/?$/.test(u.pathname) : (tlBlockedHost(u.hostname) || u.username || (u.port && !['80', '443', '8080', '8443'].includes(u.port)))) return fail('that address is not allowed');
+  if (!(await kitLimit(env, request, 'kitmcp'))) return fail('too many tests from you. Limit: 60 an hour', 429);
+  const token = (arg('auth') || arg('token') || '').trim(), steps = [];
+  const init = await kitMcpPost(env, null, u, token, null, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'wezzet-mcp-tester', version: '1.0.0' } } });
+  steps.push({ step: 'initialize', status: init.status, ms: init.ms, error: init.error });
+  const res = { url: u.toString(), ok: false, steps };
+  if (init.error) { res.error = 'could not connect: ' + init.error; }
+  else if (init.status === 401 || init.status === 403) { res.error = 'the server needs sign-in (HTTP ' + init.status + ')'; res.auth = init.auth; const rm = init.auth.match(/resource_metadata="([^"]+)"/); if (rm) res.oauth_metadata = rm[1]; }
+  else if (init.status === 405 || init.status === 404) res.error = 'HTTP ' + init.status + ' on POST. Check the address. Old SSE-only servers (2024 transport) are not supported here; most servers now use Streamable HTTP.';
+  else if (!init.json) res.error = 'HTTP ' + init.status + ', but the reply was not JSON-RPC' + (init.raw ? ': ' + init.raw.slice(0, 200) : '');
+  else if (init.json.error) res.error = 'initialize failed: ' + (init.json.error.message || JSON.stringify(init.json.error));
+  if (res.error) return out(kitMcpText(res), res, 200);
+  const ir = init.json.result || {};
+  Object.assign(res, { ok: true, protocol: ir.protocolVersion, server: ir.serverInfo || {}, capabilities: ir.capabilities || {}, instructions: (ir.instructions || '').slice(0, 2000), session: !!init.sid, transport: /event-stream/.test(init.ct) ? 'Streamable HTTP (SSE replies)' : 'Streamable HTTP (JSON replies)' });
+  await kitMcpPost(env, null, u, token, init.sid, { jsonrpc: '2.0', method: 'notifications/initialized' });
+  const list = async (method, field) => {
+    const all = []; let cursor;
+    for (let p = 0; p < 5; p++) {
+      const r = await kitMcpPost(env, null, u, token, init.sid, { jsonrpc: '2.0', id: 10 + p, method, params: cursor ? { cursor } : {} });
+      steps.push({ step: method, status: r.status, ms: r.ms, error: r.error || r.json?.error?.message });
+      const x = r.json?.result; if (!x) break; all.push(...(x[field] || [])); cursor = x.nextCursor; if (!cursor) break;
+    }
+    return all;
+  };
+  res.tools = (await list('tools/list', 'tools')).map(t => ({ name: t.name, title: t.title || t.annotations?.title, description: (t.description || '').slice(0, 1000), inputSchema: t.inputSchema, annotations: t.annotations }));
+  if (res.capabilities.prompts) res.prompts = (await list('prompts/list', 'prompts')).map(p => ({ name: p.name, description: (p.description || '').slice(0, 300) }));
+  if (res.capabilities.resources) res.resources = (await list('resources/list', 'resources')).slice(0, 100).map(x => ({ uri: x.uri, name: x.name }));
+  const call = arg('call');
+  if (call) {
+    let args = {}; try { args = arg('args') ? JSON.parse(arg('args')) : {}; } catch { return fail('args must be JSON, e.g. {"q":"2+2"}'); }
+    const r = await kitMcpPost(env, null, u, token, init.sid, { jsonrpc: '2.0', id: 99, method: 'tools/call', params: { name: call, arguments: args } });
+    steps.push({ step: 'tools/call ' + call, status: r.status, ms: r.ms, error: r.error });
+    res.call = { name: call, ms: r.ms, result: r.json?.result, error: r.json?.error || r.error };
+  }
+  res.total_ms = steps.reduce((a, s) => a + (s.ms || 0), 0);
+  return out(kitMcpText(res), res);
+}
+function kitMcpText(r) {
+  if (!r.ok) return 'FAIL ' + r.url + '\n' + r.error + (r.oauth_metadata ? '\nOAuth metadata: ' + r.oauth_metadata : '') + (r.auth ? '\nWWW-Authenticate: ' + r.auth : '') + '\nTip: pass &token= if the server takes a bearer token.';
+  const L = ['OK  ' + r.url, 'Server: ' + (r.server.title || r.server.name || '?') + ' ' + (r.server.version || ''), 'Protocol: ' + r.protocol + '   Transport: ' + r.transport + (r.session ? ', with session id' : ''), 'Steps: ' + r.steps.map(s => s.step + ' ' + (s.error ? 'ERR ' + s.error : s.status) + ' ' + s.ms + 'ms').join(', '), '', 'Tools (' + r.tools.length + '):'];
+  for (const t of r.tools) { const p = t.inputSchema?.properties || {}, req = t.inputSchema?.required || []; L.push('- ' + t.name + '(' + Object.keys(p).map(k => k + (req.includes(k) ? '*' : '')).join(', ') + ')' + (t.description ? ': ' + t.description.replace(/\s+/g, ' ').slice(0, 160) : '')); }
+  if (r.prompts) L.push('', 'Prompts (' + r.prompts.length + '): ' + r.prompts.map(p => p.name).join(', '));
+  if (r.resources) L.push('', 'Resources (' + r.resources.length + '): ' + r.resources.slice(0, 20).map(p => p.uri).join(', '));
+  if (r.call) L.push('', 'Call ' + r.call.name + ' (' + r.call.ms + 'ms):', JSON.stringify(r.call.result ?? r.call.error, null, 1).slice(0, 4000));
+  return L.join('\n');
+}
+
+// Secret drop. Ciphertext only: the key lives in the link's #fragment (or is used once and dropped for API-made secrets).
+async function kitAes(keyBytes, usage) { return crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, [usage]); }
+
+async function kitApi(request, env, p, arg, out, fail) {
+  const m = p.match(/^\/api\/(hook|share|ask|mcp-test|secret|mock|kv|form|watch|schedule|tokens)(?:\/([^/]+))?(?:\/(.+))?$/);
+  if (!m) return null;
+  const tool = m[1];
+  if (tool === 'tokens') {
+    const t = arg('text') ?? '', outTok = Math.max(0, parseInt(arg('output')) || 0);
+    const words = (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu) || []).length, cjk = (t.match(/[぀-ヿ㐀-鿿가-힯]/g) || []).length;
+    const code = (t.match(/[{}()[\];=<>]/g) || []).length;
+    const tokens = t ? Math.ceil(Math.max(t.length / 3.8, words * 1.33) + cjk * 0.8 + code * 0.3) : 0;
+    const cost = Object.fromEntries(Object.entries(KIT_PRICES).map(([k, [i, o]]) => [k, +((tokens * i + outTok * o) / 1e6).toFixed(6)]));
+    return out('about ' + tokens + ' tokens (' + [...t].length + ' characters, ' + words + ' words). Estimate: real counts vary by model by about 10%.\nCost for ' + tokens + ' input + ' + outTok + ' output tokens (USD, list price per call):\n' + Object.entries(cost).map(([k, v]) => '  ' + k.padEnd(18) + ' $' + v).join('\n'), { tokens_estimate: tokens, characters: [...t].length, words, output_tokens: outTok, cost_usd: cost, prices_per_million: KIT_PRICES });
+  }
+  if (!env.DB) return fail('database not connected', 503);
+  await kitInit(env);
+  let op = m[2] || 'help', sub = m[3] || '';
+  const key = arg('key'), now = Date.now();
+  const days = (def, max) => Math.min(max, Math.max(1, parseInt(arg('days')) || def));
+  const idArg = () => (/^(new|get|read|edit|update|delete|answer|report|set|del|list|results|submit|check|help|incr|open|exists)$/.test(op) ? arg('id') : op) || '';
+  const need = async (kind) => { const row = await kitItem(env, idArg(), kind); if (!row) return { e: fail('nothing with that id (it may have expired)', 404) }; return { row }; };
+  const owner = async (kind) => { const x = await need(kind); if (x.e) return x; if (!(await kitKeyOk(x.row, key))) return { e: fail('wrong or missing key', 403) }; return x; };
+  const wait = async (fn) => { const w = Math.min(25, Math.max(0, parseInt(arg('wait')) || 0)); const t0 = Date.now(); let r = await fn(); while (!r && Date.now() - t0 < w * 1000) { await kitWaitSleep(2500); r = await fn(); } return r; };
+  const del = async (row) => { await env.DB.batch([env.DB.prepare('DELETE FROM kit_rows WHERE item = ?').bind(row.id), env.DB.prepare('DELETE FROM kit_kv WHERE ns = ?').bind(row.id), env.DB.prepare('DELETE FROM kit_items WHERE id = ?').bind(row.id)]); return out('deleted ' + row.id, { deleted: row.id }); };
+
+  // --- Webhook inbox ---
+  if (tool === 'hook') {
+    if (op === 'help') return out('Webhook inbox: a URL that records every request sent to it.\nnew:    ' + KIT_B + '/api/hook/new   (&days=1-30, default 7)\nread:   ' + KIT_B + '/api/hook/ID?key=KEY&since=LAST_ID&wait=25\ndelete: ' + KIT_B + '/api/hook/delete?id=ID&key=KEY\nPoint any service at https://wezzet.com/h/ID (any method, any sub-path). Keeps the last 100 requests, 64 KB body each.', {});
+    if (op === 'new') {
+      const reply = {}; if (arg('reply')) reply.body = String(arg('reply')).slice(0, 2000); if (arg('status')) reply.status = Math.min(599, Math.max(200, parseInt(arg('status')) || 200));
+      const r = await kitNew(env, request, 'hook', { reply }, days(7, 30)); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, url: KIT_B + '/h/' + r.id, read: KIT_B + '/api/hook/' + r.id + '?key=' + r.key, web: KIT_B + '/webhook#' + r.id + '.' + r.key, days: days(7, 30) };
+      return out('inbox ready (kept ' + o.days + ' days)\nsend to: ' + o.url + '\nread:    ' + o.read + '&wait=25\nweb:     ' + o.web + '\nkey:     ' + r.key + '   (secret: needed to read)', o, 201);
+    }
+    const x = await owner('hook'); if (x.e) return x.e;
+    if (op === 'delete') return del(x.row);
+    const since = parseInt(arg('since')) || 0;
+    const rows = await wait(async () => { const r = await kitRows(env, x.row.id, since, 50); return r.length ? r : null; }) || [];
+    const txt = rows.length ? rows.map(r => '#' + r.id + ' ' + r.at + ' ' + r.method + ' ' + r.path + '\n' + Object.entries(r.headers || {}).map(([k, v]) => '  ' + k + ': ' + v).join('\n') + (r.body ? '\n\n' + r.body : '')).join('\n\n----\n') : 'no new requests' + (since ? ' after #' + since : '') + '. Send one to ' + KIT_B + '/h/' + x.row.id;
+    return out(TL_UNTRUSTED + '\n' + txt, { id: x.row.id, url: KIT_B + '/h/' + x.row.id, total: x.row.n, expires: kitIso(x.row.expires), requests: rows, last: rows.length ? rows[rows.length - 1].id : since, notice: TL_UNTRUSTED });
+  }
+
+  // --- Share links ---
+  if (tool === 'share') {
+    const KINDS = ['md', 'text', 'html', 'csv', 'json', 'code', 'image'];
+    if (op === 'help') return out('Share link: paste markdown, text, HTML, CSV, JSON, code or an image and get a public link.\nnew:    ' + KIT_B + '/api/share/new?text=...&kind=md&title=Report   (kind: ' + KINDS.join(', ') + '; &days=1-30, default 7)\nread:   ' + KIT_B + '/api/share/ID   (raw)\ndelete: ' + KIT_B + '/api/share/delete?id=ID&key=KEY\nLong text: POST JSON {"text":...}. Images: {"kind":"image","data":"data:image/png;base64,..."} up to 1.5 MB. Never share secrets.', {});
+    if (op === 'new' || op === 'edit') {
+      const kind = KINDS.includes(arg('kind')) ? arg('kind') : (op === 'new' ? 'md' : null);
+      const text = arg('text') ?? arg('body') ?? arg('data') ?? '';
+      const title = clean(arg('title') || '', 120);
+      if (!text) return fail('add text=');
+      if (kind === 'image') { if (!/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(text) || text.length > 2e6) return fail('image: send a data:image/png;base64,... URI up to 1.5 MB (png, jpeg, gif, webp)'); }
+      else if (text.length > 300000) return fail('max 300,000 characters');
+      if (kind !== 'image' && AC_SECRET.test(text)) return fail('that looks like a token or secret key. Use https://wezzet.com/secret for secrets');
+      if ((kind === 'html') && (/type\s*=\s*["']?password/i.test(text) || /http-equiv\s*=\s*["']?refresh/i.test(text))) return fail('HTML shares cannot contain password fields or meta refresh redirects');
+      if (op === 'edit') {
+        const x = await owner('share'); if (x.e) return x.e;
+        const d = { ...x.row.d, text, kind: kind || x.row.d.kind, title: arg('title') != null ? title : x.row.d.title };
+        await kitSave(env, x.row, d); await caches.default.delete(new Request(KIT_B + '/__kitshare/' + x.row.id)).catch(() => {});
+        return out('updated ' + KIT_B + '/s/' + x.row.id, { id: x.row.id, url: KIT_B + '/s/' + x.row.id });
+      }
+      const r = await kitNew(env, request, 'share', { kind, title, text }, days(7, 30), { idLen: 10 }); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, url: KIT_B + '/s/' + r.id, raw: KIT_B + '/api/share/' + r.id, days: days(7, 30) };
+      return out('shared (public for ' + o.days + ' days)\nlink: ' + o.url + '\nraw:  ' + o.raw + '\nkey:  ' + r.key + '   (secret: needed to edit or delete)', o, 201);
+    }
+    if (op === 'delete') { const x = await owner('share'); if (x.e) return x.e; await caches.default.delete(new Request(KIT_B + '/__kitshare/' + x.row.id)).catch(() => {}); return del(x.row); }
+    if (op === 'report') {
+      const x = await need('share'); if (x.e) return x.e;
+      if (!(await kitLimit(env, request, 'kitans'))) return fail('too many reports', 429);
+      await env.DB.prepare('UPDATE kit_items SET n = n + 1 WHERE id = ?').bind(x.row.id).run();
+      return out('reported. Thank you.', { reported: true });
+    }
+    const x = await need('share'); if (x.e) return x.e;
+    if (x.row.n >= 3) return fail('this share was hidden after reports', 410);
+    const d = x.row.d;
+    if (arg('fmt') === 'json') return tlOut({ id: x.row.id, kind: d.kind, title: d.title, text: d.text, created: kitIso(x.row.created), updated: kitIso(x.row.updated), expires: kitIso(x.row.expires) });
+    if (d.kind === 'image') { const mm = d.text.match(/^data:(image\/\w+);base64,(.*)$/); return new Response(kitUnb64u(mm[2].replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')), { headers: { ...AC_CORS, 'content-type': mm[1], 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; sandbox" } }); }
+    const ct = { md: 'text/markdown', csv: 'text/csv', json: 'application/json' }[d.kind] || 'text/plain';
+    return tlOut(d.text, 200, ct + '; charset=utf-8');
+  }
+
+  // --- Ask a human (approval link) ---
+  if (tool === 'ask') {
+    if (op === 'help') return out('Ask a human: an agent asks a question, a person answers on a web page, the agent reads the answer.\nnew:   ' + KIT_B + '/api/ask/new?q=Deploy to production?&options=Approve,Reject&context=...   (&days=1-30, default 3; &comment=1 lets them add a note; &notify=https://... gets a POST when answered)\ncheck: ' + KIT_B + '/api/ask/ID?key=KEY&wait=25\nSend the person the link from new. Only the first answer counts.', {});
+    if (op === 'new') {
+      const q = clean(arg('q') || arg('question') || '', 500); if (!q) return fail('add q= (the question)');
+      const options = [...new Set((arg('options') || 'Yes,No').split(/\s*[,\n|]\s*/).map(s => clean(s, 60)).filter(Boolean))].slice(0, 6);
+      if (options.length < 1) return fail('options: comma separated, up to 6');
+      const notify = arg('notify') ? kitUrlOk(arg('notify')) : null; if (arg('notify') && !notify) return fail('notify: that address is not allowed');
+      const d = { q, options, context: clean(arg('context') || '', 4000), from: clean(arg('from') || '', 40), comment: arg('comment') === '1' || arg('comment') === 'true', notify: notify ? notify.toString() : '' };
+      const r = await kitNew(env, request, 'ask', d, days(3, 30), { idLen: 14 }); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, link: KIT_B + '/a/' + r.id, check: KIT_B + '/api/ask/' + r.id + '?key=' + r.key + '&wait=25', web: KIT_B + '/approve#' + r.id + '.' + r.key };
+      return out('question ready. Send this link to the person:\n' + o.link + '\nthen wait for the answer:\n' + o.check + '\nkey: ' + r.key + '   (secret: only you read the answer)', o, 201);
+    }
+    if (op === 'answer') {
+      if (request.method !== 'POST') return fail('answer with a POST (open the link in a browser)', 405);
+      const x = await need('ask'); if (x.e) return x.e;
+      if (!(await kitLimit(env, request, 'kitans'))) return fail('too many answers from you', 429);
+      const choice = clean(arg('choice') || '', 60); if (!x.row.d.options.includes(choice)) return fail('pick one of: ' + x.row.d.options.join(', '));
+      const d = { ...x.row.d, answer: choice, note: x.row.d.comment ? clean(arg('note') || '', 2000) : '', answered: now };
+      const r = await env.DB.prepare('UPDATE kit_items SET data = ?, n = 1, updated = ? WHERE id = ? AND n = 0').bind(JSON.stringify(d), now, x.row.id).run();
+      if (!r.meta.changes) return fail('this question was already answered', 409);
+      if (d.notify) await kitNotify(env, d.notify, { id: x.row.id, question: d.q, answer: choice, note: d.note, answered_at: kitIso(now) });
+      return out('answer sent: ' + choice, { ok: true, answer: choice });
+    }
+    if (op === 'delete') { const x = await owner('ask'); if (x.e) return x.e; return del(x.row); }
+    const x = await need('ask'); if (x.e) return x.e;
+    if (!key) { const d = x.row.d; return out(d.q + '\n' + d.options.join(' / ') + (x.row.n ? '\nalready answered' : ''), { id: x.row.id, q: d.q, options: d.options, context: d.context, from: d.from, comment: d.comment, answered: !!x.row.n, answer: x.row.n ? d.answer : undefined, expires: kitIso(x.row.expires) }); }
+    if (!(await kitKeyOk(x.row, key))) return fail('wrong key', 403);
+    let row = x.row;
+    if (!row.n) row = await wait(async () => { const r = await kitItem(env, x.row.id, 'ask'); return r && r.n ? r : null; }) || x.row;
+    const d = row.d;
+    return out(row.n ? 'ANSWERED: ' + d.answer + (d.note ? '\nnote: ' + d.note : '') + '\nat ' + kitIso(d.answered) : 'PENDING: no answer yet. Link: ' + KIT_B + '/a/' + row.id, { id: row.id, status: row.n ? 'answered' : 'pending', q: d.q, answer: d.answer ?? null, note: d.note || null, answered_at: kitIso(d.answered), link: KIT_B + '/a/' + row.id, expires: kitIso(row.expires) });
+  }
+
+  if (tool === 'mcp-test') return kitMcpTest(env, request, arg, out, fail);
+
+  // --- Secret drop ---
+  if (tool === 'secret') {
+    if (op === 'help') return out('Secret drop: a one-time link for a password or API key. It is deleted the first time it is opened.\nnew:  ' + KIT_B + '/api/secret/new?text=...   (&hours=1-168, default 24)\nopen: the link (a person) or ' + KIT_B + '/api/secret/ID?k=KEY (an agent). Opening deletes it.\nWezzet only stores the encrypted text. The key is in the link after #, which browsers never send to the server.', {});
+    if (op === 'new') {
+      const hours = Math.min(168, Math.max(1, parseInt(arg('hours')) || 24));
+      let ct = arg('ct'), k = null;
+      if (ct) { if (!/^[A-Za-z0-9_-]{24,30000}$/.test(ct)) return fail('ct must be base64url (iv + AES-GCM ciphertext)'); }
+      else {
+        const text = arg('text') ?? ''; if (!text) return fail('add text= (or ct= if you encrypt it yourself)'); if (text.length > 10000) return fail('max 10,000 characters');
+        const raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await kitAes(raw, 'encrypt'), new TextEncoder().encode(text)));
+        const buf = new Uint8Array(12 + c.length); buf.set(iv); buf.set(c, 12); ct = kitB64u(buf); k = kitB64u(raw);
+      }
+      const r = await kitNew(env, request, 'secret', { ct }, 1, { idLen: 16 }); if (r.err) return fail(r.err, 429);
+      await env.DB.prepare('UPDATE kit_items SET expires = ? WHERE id = ?').bind(now + hours * 36e5, r.id).run();
+      const link = KIT_B + '/secret#' + r.id + (k ? '.' + k : '');
+      return out('one-time link (expires in ' + hours + ' h, deleted when opened):\n' + link + (k ? '' : '\n(add .KEY to the link yourself: the key never reached us)'), { id: r.id, link, hours, delete_key: r.key }, 201);
+    }
+    const id = idArg();
+    if (op === 'delete') { const x = await owner('secret'); if (x.e) return x.e; return del(x.row); }
+    if (sub === 'exists' || op === 'exists') { const row = await kitItem(env, op === 'exists' ? arg('id') : id, 'secret'); return out(row ? 'available' : 'gone', { available: !!row, expires: row ? kitIso(row.expires) : null }); }
+    if (!/^[a-z0-9]{16}$/.test(id)) return fail('bad id', 404);
+    const row = await env.DB.prepare("DELETE FROM kit_items WHERE id = ? AND kind = 'secret' AND expires > ? RETURNING data").bind(id, now).first();
+    if (!row) return fail('this secret was already opened, deleted or has expired', 404);
+    const ct = JSON.parse(row.data).ct;
+    const kk = arg('k');
+    if (!kk) return out(ct, { ct, notice: 'deleted from Wezzet now. Decrypt with the key from the link.' });
+    try {
+      const buf = kitUnb64u(ct), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, await kitAes(kitUnb64u(kk), 'decrypt'), buf.subarray(12));
+      const t = new TextDecoder().decode(pt);
+      return out(t, { text: t, notice: 'deleted from Wezzet now' });
+    } catch { return fail('wrong key: the secret is deleted and can no longer be read', 400); }
+  }
+
+  // --- Mock API ---
+  if (tool === 'mock') {
+    if (op === 'help') return out('Mock API: a fake JSON API for testing.\nnew:  POST ' + KIT_B + '/api/mock/new  {"routes":{"GET /users":[{"id":1}],"GET /users/:id":{"id":"{{id}}"},"POST /users":{"status":201,"body":{"ok":true},"delay":300}}}\n      or simply ?json={"hello":"world"} (answers every path)\nthen call https://wezzet.com/m/ID/users\nedit: ' + KIT_B + '/api/mock/edit?id=ID&key=KEY&routes=...\nget:  ' + KIT_B + '/api/mock/ID?key=KEY   delete: ' + KIT_B + '/api/mock/delete?id=ID&key=KEY\nRoute values: any JSON, or {"status":404,"body":...,"headers":{"x-a":"b"},"delay":ms}. :name matches a path part, * matches anything. Max 100 KB. Kept 30 days after the last edit.', {});
+    const parse = () => {
+      let routes; const rj = arg('routes'), j = arg('json');
+      try { if (rj) routes = JSON.parse(rj); else if (j != null) routes = { '*': JSON.parse(j) }; } catch { return { e: 'routes / json must be valid JSON' }; }
+      if (!routes || typeof routes !== 'object' || Array.isArray(routes)) return { e: 'add routes={"GET /path": ...} or json=' };
+      const s = JSON.stringify(routes); if (s.length > 100000) return { e: 'max 100 KB' }; if (Object.keys(routes).length > 100) return { e: 'max 100 routes' };
+      if (AC_SECRET.test(s)) return { e: 'that looks like a secret key. Leave secrets out of mocks' };
+      return { routes };
+    };
+    if (op === 'new' && arg('id') && key) op = 'edit';
+    if (op === 'new') {
+      const p2 = parse(); if (p2.e) return fail(p2.e);
+      const r = await kitNew(env, request, 'mock', { routes: p2.routes }, 30, { idLen: 10 }); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, base: KIT_B + '/m/' + r.id, routes: Object.keys(p2.routes), web: KIT_B + '/mock-api#' + r.id + '.' + r.key };
+      return out('mock API live at ' + o.base + '\nroutes: ' + o.routes.join(', ') + '\nkey: ' + r.key + '   (secret: needed to edit)\nedit in the browser: ' + o.web, o, 201);
+    }
+    const x = await owner('mock'); if (x.e) return x.e;
+    if (op === 'delete') { await caches.default.delete(new Request(KIT_B + '/__kitmock/' + x.row.id)).catch(() => {}); return del(x.row); }
+    if (op === 'edit' || op === 'update') {
+      const p2 = parse(); if (p2.e) return fail(p2.e);
+      await kitSave(env, x.row, { routes: p2.routes }, ', expires = ' + (now + 30 * 864e5));
+      await caches.default.delete(new Request(KIT_B + '/__kitmock/' + x.row.id)).catch(() => {});
+      return out('saved. ' + KIT_B + '/m/' + x.row.id + ' (changes show within 20 seconds)', { id: x.row.id, base: KIT_B + '/m/' + x.row.id, routes: Object.keys(p2.routes) });
+    }
+    return out(JSON.stringify(x.row.d.routes, null, 2), { id: x.row.id, base: KIT_B + '/m/' + x.row.id, routes: x.row.d.routes, expires: kitIso(x.row.expires) });
+  }
+
+  // --- Key-value store ---
+  if (tool === 'kv') {
+    if (op === 'help') return out('Key-value store: a tiny shared database for agents and small apps.\nnew:   ' + KIT_B + '/api/kv/new   (&public=1 lets anyone read without the key)\nset:   ' + KIT_B + '/api/kv/set?id=ID&key=KEY&k=name&v=value   (&incr=1 adds v to a number)\nget:   ' + KIT_B + '/api/kv/get?id=ID&k=name&key=KEY   (or ' + KIT_B + '/api/kv/ID/name)\nlist:  ' + KIT_B + '/api/kv/list?id=ID&key=KEY&prefix=\ndel:   ' + KIT_B + '/api/kv/del?id=ID&key=KEY&k=name\ndrop:  ' + KIT_B + '/api/kv/delete?id=ID&key=KEY\n1000 keys, 100 KB per value. Kept 90 days after the last write. Never store secrets.', {});
+    if (op === 'new') {
+      const r = await kitNew(env, request, 'kv', { public: arg('public') === '1' || arg('public') === 'true' }, 90); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, public: arg('public') === '1' || arg('public') === 'true', set: KIT_B + '/api/kv/set?id=' + r.id + '&key=' + r.key + '&k=NAME&v=VALUE', get: KIT_B + '/api/kv/' + r.id + '/NAME', web: KIT_B + '/kv#' + r.id + '.' + r.key };
+      return out('store ready. id=' + r.id + '\nkey: ' + r.key + '   (secret: needed to write' + (o.public ? '' : ' and read') + ')\nset: ' + o.set + '\nget: ' + o.get + (o.public ? '' : '&key=KEY') + '\nweb: ' + o.web, o, 201);
+    }
+    let made = null, x;
+    if ((op === 'set' || op === 'incr') && !arg('id')) {
+      const r = await kitNew(env, request, 'kv', { public: arg('public') === '1' || arg('public') === 'true' }, 90); if (r.err) return fail(r.err, 429);
+      made = r; x = { row: await kitItem(env, r.id, 'kv') };
+    } else { x = await need('kv'); if (x.e) return x.e; }
+    const row = x.row, isOwner = made ? true : await kitKeyOk(row, key);
+    if (op === 'delete') { if (!isOwner) return fail('wrong or missing key', 403); return del(row); }
+    const k = String(arg('k') ?? (op === row.id ? sub : '') ?? '').slice(0, 300);
+    const isGet = op === 'get' || (op === row.id && sub);
+    if (!isOwner && !(row.d.public && (isGet || op === 'list' || (op === row.id && !sub)))) return fail('wrong or missing key', 403);
+    if (op === 'set' || op === 'del' || op === 'incr') {
+      if (!k || k.length > 200) return fail('add k= (1-200 characters)');
+      if (!(await kitLimit(env, request, 'kitw'))) return fail('too many writes from you. Limit: 600 an hour', 429);
+      const old = await env.DB.prepare('SELECT v FROM kit_kv WHERE ns = ? AND k = ?').bind(row.id, k).first();
+      if (op === 'del') { if (old) await env.DB.batch([env.DB.prepare('DELETE FROM kit_kv WHERE ns = ? AND k = ?').bind(row.id, k), env.DB.prepare('UPDATE kit_items SET n = n - 1 WHERE id = ?').bind(row.id)]); return out(old ? 'deleted ' + k : 'no such key', { deleted: !!old, k }); }
+      let v = arg('v') ?? arg('value');
+      if (op === 'incr' || arg('incr') === '1') { const by = Number(v ?? 1); if (!Number.isFinite(by)) return fail('incr: v must be a number'); v = String((Number(old?.v) || 0) + by); }
+      if (v == null) return fail('add v=');
+      if (v.length > 100000) return fail('max 100 KB per value');
+      if (AC_SECRET.test(v)) return fail('that looks like a secret key. Never store secrets here');
+      if (!old && row.n >= 1000) return fail('this store is full (1000 keys)');
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO kit_kv (ns, k, v, updated) VALUES (?, ?, ?, ?) ON CONFLICT (ns, k) DO UPDATE SET v = excluded.v, updated = excluded.updated').bind(row.id, k, v, now),
+        env.DB.prepare('UPDATE kit_items SET n = n + ?, updated = ?, expires = ? WHERE id = ?').bind(old ? 0 : 1, now, now + 90 * 864e5, row.id),
+      ]);
+      return out((made ? 'new store id=' + made.id + '  key=' + made.key + '   (secret: save both, needed for every call)\n' : '') + k + ' = ' + (v.length > 200 ? v.slice(0, 200) + '…' : v), { ok: true, k, v: v.length > 2000 ? undefined : v, keys: row.n + (old ? 0 : 1), id: made ? made.id : undefined, key: made ? made.key : undefined });
+    }
+    if (isGet) {
+      if (!k) return fail('add k=');
+      const r = await env.DB.prepare('SELECT v, updated FROM kit_kv WHERE ns = ? AND k = ?').bind(row.id, k).first();
+      if (!r) return fail('no key ' + k, 404);
+      if (arg('fmt') === 'json') return out('', { k, v: r.v, updated: kitIso(r.updated) });
+      return tlOut(r.v);
+    }
+    const prefix = String(arg('prefix') || '').slice(0, 200), after = String(arg('after') || '');
+    const { results } = await env.DB.prepare('SELECT k, length(v) AS size, updated FROM kit_kv WHERE ns = ? AND k >= ? AND k > ? AND k < ? ORDER BY k LIMIT 200').bind(row.id, prefix, after, prefix + '￿').all();
+    const vals = arg('values') === '1' ? Object.fromEntries((await env.DB.prepare('SELECT k, v FROM kit_kv WHERE ns = ? AND k >= ? AND k > ? AND k < ? ORDER BY k LIMIT 200').bind(row.id, prefix, after, prefix + '￿').all()).results.map(r => [r.k, r.v])) : undefined;
+    return out(results.length ? results.map(r => r.k + (vals ? ' = ' + String(vals[r.k]).slice(0, 200) : '  (' + r.size + ' chars)')).join('\n') : 'no keys yet', { id: row.id, count: row.n, keys: results.map(r => ({ k: r.k, size: r.size, updated: kitIso(r.updated) })), values: vals, next: results.length === 200 ? results[199].k : null, public: !!row.d.public });
+  }
+
+  // --- Forms ---
+  if (tool === 'form') {
+    const TYPES = ['text', 'long', 'email', 'number', 'choice', 'multi', 'date', 'yesno'];
+    if (op === 'help') return out('Forms: make a form, share the link, read the answers as JSON or CSV.\nnew:     POST ' + KIT_B + '/api/form/new {"title":"Sign up","intro":"...","fields":[{"label":"Name","required":true},{"label":"Size","type":"choice","options":["S","M","L"]}]}\n         types: ' + TYPES.join(', ') + '. Or quick: ?title=Feedback&fields=Name*,Email:email,Rating:choice:1|2|3|4|5\nresults: ' + KIT_B + '/api/form/results?id=ID&key=KEY   (&fmt=json or &fmt=csv, &since=LAST_ID)\ndelete:  ' + KIT_B + '/api/form/delete?id=ID&key=KEY\nUp to 1000 answers per form. Kept 90 days.', {});
+    if (op === 'new') {
+      let fields = []; const fa = arg('fields');
+      try { fields = JSON.parse(fa); } catch { fields = String(fa || '').split(',').map(s => s.trim()).filter(Boolean).map(s => { const [lab, type, opts] = s.split(':'); return { label: lab.replace(/\*$/, ''), required: lab.endsWith('*'), type: type || 'text', options: opts ? opts.split('|') : undefined }; }); }
+      if (!Array.isArray(fields) || !fields.length) return fail('add fields (at least one)');
+      if (fields.length > 30) return fail('max 30 fields');
+      fields = fields.map(f => ({ label: clean(typeof f === 'string' ? f : f.label, 200), type: TYPES.includes(f.type) ? f.type : 'text', required: !!f.required, options: Array.isArray(f.options) ? f.options.map(o => clean(o, 100)).filter(Boolean).slice(0, 30) : undefined, help: clean(f.help || '', 300) || undefined }));
+      if (fields.some(f => !f.label)) return fail('every field needs a label');
+      if (fields.some(f => (f.type === 'choice' || f.type === 'multi') && !(f.options || []).length)) return fail('choice fields need options');
+      const notify = arg('notify') ? kitUrlOk(arg('notify')) : null; if (arg('notify') && !notify) return fail('notify: that address is not allowed');
+      const d = { title: clean(arg('title') || 'Untitled form', 120), intro: clean(arg('intro') || '', 2000), fields, notify: notify ? notify.toString() : '', thanks: clean(arg('thanks') || '', 300) };
+      const r = await kitNew(env, request, 'form', d, days(30, 90), { idLen: 10 }); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, link: KIT_B + '/f/' + r.id, results: KIT_B + '/api/form/results?id=' + r.id + '&key=' + r.key, web: KIT_B + '/forms#' + r.id + '.' + r.key };
+      return out('form ready. Share: ' + o.link + '\nanswers: ' + o.results + '&fmt=csv\nkey: ' + r.key + '   (secret: needed to read answers)', o, 201);
+    }
+    if (op === 'submit') {
+      if (request.method !== 'POST') return fail('submit with a POST', 405);
+      const x = await need('form'); if (x.e) return x.e;
+      if (arg('website')) return out('thanks', { ok: true });
+      if (x.row.n >= 1000) return fail('this form is full', 409);
+      if (!(await kitLimit(env, request, 'kitans'))) return fail('too many answers from you. Try again later', 429);
+      let ans = {}; try { ans = JSON.parse(arg('answers') || '{}'); } catch {}
+      const rec = {};
+      for (const [i, f] of x.row.d.fields.entries()) {
+        let v = ans[i] ?? ans[f.label];
+        if (f.type === 'multi') v = (Array.isArray(v) ? v : v ? [v] : []).map(String).filter(o => f.options.includes(o));
+        else v = v == null ? '' : clean(String(v), f.type === 'long' ? 5000 : 500);
+        const empty = Array.isArray(v) ? !v.length : v === '';
+        if (f.required && empty) return fail('"' + f.label + '" is required');
+        if (!empty && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return fail('"' + f.label + '" needs an email address');
+        if (!empty && f.type === 'number' && !Number.isFinite(Number(v))) return fail('"' + f.label + '" needs a number');
+        if (!empty && f.type === 'choice' && !f.options.includes(v)) return fail('"' + f.label + '": pick one of the options');
+        rec[f.label] = v;
+      }
+      await kitAddRow(env, x.row.id, { a: rec });
+      await env.DB.prepare('UPDATE kit_items SET n = n + 1 WHERE id = ?').bind(x.row.id).run();
+      if (x.row.d.notify) await kitNotify(env, x.row.d.notify, { form: x.row.id, title: x.row.d.title, answers: rec, at: kitIso(now) });
+      return out('thanks', { ok: true, thanks: x.row.d.thanks || 'Thanks, your answer was sent.' });
+    }
+    if (op === 'results' || op === 'delete') {
+      const x = await owner('form'); if (x.e) return x.e;
+      if (op === 'delete') return del(x.row);
+      const rows = await kitRows(env, x.row.id, parseInt(arg('since')) || 0, 1000);
+      const labels = x.row.d.fields.map(f => f.label);
+      if (arg('fmt') === 'csv') { const q = v => { v = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return tlOut(['#,time,' + labels.map(q).join(','), ...rows.map(r => r.id + ',' + r.at + ',' + labels.map(l => q(r.a?.[l])).join(','))].join('\n'), 200, 'text/csv; charset=utf-8'); }
+      return out(TL_UNTRUSTED + '\n' + x.row.d.title + ': ' + x.row.n + ' answers\n\n' + rows.map(r => '#' + r.id + ' ' + r.at + '\n' + labels.map(l => '  ' + l + ': ' + (Array.isArray(r.a?.[l]) ? r.a[l].join(', ') : r.a?.[l] ?? '')).join('\n')).join('\n\n'), { id: x.row.id, title: x.row.d.title, fields: x.row.d.fields, count: x.row.n, answers: rows.map(r => ({ id: r.id, at: r.at, answers: r.a })), notice: TL_UNTRUSTED });
+    }
+    const x = await need('form'); if (x.e) return x.e;
+    const d = x.row.d;
+    return out(d.title + '\n' + d.fields.map(f => '- ' + f.label + (f.required ? '*' : '') + ' (' + f.type + ')').join('\n'), { id: x.row.id, title: d.title, intro: d.intro, fields: d.fields, full: x.row.n >= 1000, expires: kitIso(x.row.expires) });
+  }
+
+  // --- Page watcher / uptime and scheduled pings (both are jobs run by the tick) ---
+  if (tool === 'watch' || tool === 'schedule') {
+    const kind = tool === 'watch' ? 'watch' : 'ping';
+    if (op === 'help') return out(tool === 'watch'
+      ? 'Page watcher: checks a page on a timer and tells you when it changes or goes down.\nnew:    ' + KIT_B + '/api/watch/new?url=https://example.com&mode=change&every=60&notify=https://...   (mode: change or up; every: minutes, 15+ for change, 5+ for up; &contains=word alerts when a word appears or disappears; &days=1-90, default 30)\nstatus: ' + KIT_B + '/api/watch/ID?key=KEY\ndelete: ' + KIT_B + '/api/watch/delete?id=ID&key=KEY\nnotify gets a JSON POST on each change. Tip: use a Wezzet webhook inbox as notify and read it from your agent.'
+      : 'Scheduled pings: call a URL on a schedule (a reminder or a cron job for agents).\nnew:    ' + KIT_B + '/api/schedule/new?url=https://...&every=60   or  &cron=0 9 * * 1-5&tz=Europe/London   (&method=POST&body=...&auth=Bearer x; &times=N stops after N runs; &days=1-30, default 7)\nstatus: ' + KIT_B + '/api/schedule/ID?key=KEY\ndelete: ' + KIT_B + '/api/schedule/delete?id=ID&key=KEY\nShortest gap 5 minutes. Runs within a minute or two of the time. Tip: point it at a Wezzet webhook inbox (https://wezzet.com/h/ID) as a reminder your agent can read.', {});
+    if (op === 'new') {
+      const u = kitUrlOk(arg('url')); if (!u) return fail('add url= with a public https address');
+      if (!(await kitLimit(env, request, 'kitjob'))) return fail('too many watches and schedules from you. Limit: 20 a day', 429);
+      const d = { url: u.toString(), runs: 0 }; let nxt;
+      if (kind === 'watch') {
+        d.mode = arg('mode') === 'up' ? 'up' : 'change';
+        d.every = Math.min(1440, Math.max(d.mode === 'up' ? 5 : 15, parseInt(arg('every')) || (d.mode === 'up' ? 10 : 60)));
+        d.contains = clean(arg('contains') || '', 100);
+        const n2 = arg('notify') ? kitUrlOk(arg('notify')) : null; if (arg('notify') && !n2) return fail('notify: that address is not allowed'); d.notify = n2 ? n2.toString() : '';
+        nxt = now + 5000;
+      } else {
+        d.method = ['GET', 'POST', 'PUT'].includes((arg('method') || '').toUpperCase()) ? arg('method').toUpperCase() : 'POST';
+        d.body = (arg('body') ?? JSON.stringify({ source: 'wezzet-schedule', note: clean(arg('note') || '', 500) })).slice(0, 4000);
+        d.auth = (arg('auth') || '').slice(0, 500); d.times = Math.max(0, parseInt(arg('times')) || 0);
+        d.ctype = arg('content_type') || (/^\s*[{[]/.test(d.body) ? 'application/json' : 'text/plain');
+        if (arg('cron')) {
+          let f; try { f = cronParse(arg('cron')); } catch (e) { return fail(e.message); }
+          d.tz = (arg('tz') || 'UTC').trim(); try { new Intl.DateTimeFormat('en-US', { timeZone: d.tz }); } catch { return fail('unknown time zone'); }
+          const nx = cronNext(f, 3, d.tz); if (!nx.length) return fail('that cron never runs');
+          if (nx.length > 1 && nx[1] - nx[0] < 5 * 6e4) return fail('runs too often: the shortest gap is 5 minutes');
+          d.cron = arg('cron').trim(); d.desc = cronDescribe(f); nxt = nx[0];
+        } else { d.every = Math.min(10080, Math.max(5, parseInt(arg('every')) || 60)); nxt = now + d.every * 6e4; d.desc = 'every ' + d.every + ' minutes'; }
+      }
+      const dd = days(kind === 'watch' ? 30 : 7, kind === 'watch' ? 90 : 30);
+      const r = await kitNew(env, request, kind, d, dd, { nxt }); if (r.err) return fail(r.err, 429);
+      const o = { id: r.id, key: r.key, status: KIT_B + '/api/' + tool + '/' + r.id + '?key=' + r.key, next: kitIso(nxt), days: dd, web: KIT_B + '/' + tool + '#' + r.id + '.' + r.key };
+      return out((kind === 'watch' ? 'watching ' + d.url + ' (' + (d.mode === 'up' ? 'uptime' : 'changes') + ', every ' + d.every + ' min, ' + dd + ' days)' : 'scheduled ' + d.method + ' ' + d.url + ' (' + d.desc + ', ' + dd + ' days)') + '\nfirst run: ' + o.next + '\nstatus: ' + o.status + '\nkey: ' + r.key + '   (secret)', o, 201);
+    }
+    const x = await owner(['watch', 'ping']); if (x.e) return x.e;
+    const kind2 = x.row.kind;
+    if (op === 'delete') return del(x.row);
+    if (op === 'check' || arg('now') === '1') {
+      if (!(await kitLimit(env, request, 'kitmcp'))) return fail('too many manual runs. Limit: 60 an hour', 429);
+      await kitRunJob(env, x.row);
+      x.row = await kitItem(env, x.row.id, kind2);
+    }
+    const d = x.row.d, ev = await kitRowsLast(env, x.row.id, 20);
+    const head = kind2 === 'watch' ? d.url + ' · ' + (d.mode === 'up' ? 'uptime' : 'changes') + ' every ' + d.every + ' min' + (d.last ? '\nlast check ' + kitIso(d.last.at) + ': ' + (d.last.error || 'HTTP ' + d.last.status) + ' in ' + d.last.ms + ' ms' + (d.mode === 'up' ? (d.down ? '  DOWN' : '  up') : '') : '\nnot checked yet') : d.method + ' ' + d.url + ' · ' + d.desc + '\nruns: ' + d.runs + (d.times ? ' of ' + d.times : '');
+    return out(head + '\nnext: ' + kitIso(x.row.nxt) + '\n\n' + (ev.length ? ev.map(e => e.at + '  ' + e.msg).join('\n') : 'no events yet'), { id: x.row.id, kind: kind2, ...Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'auth' && k !== 'text')), next: kitIso(x.row.nxt), expires: kitIso(x.row.expires), events: ev });
+  }
+  return null;
+}
+
+async function kitRunJob(env, row) {
+  const d = row.d, now = Date.now(); let msg = null;
+  if (row.kind === 'watch') {
+    const r = await kitFetch(env, d.url, { read: d.mode === 'change' || !!d.contains, ms: 12000 });
+    const ok = !r.error && r.status < 400;
+    d.last = { at: now, status: r.status, ms: r.ms, error: r.error };
+    d.runs = (d.runs || 0) + 1;
+    let ev = null;
+    if (d.mode === 'up') {
+      if (!ok && !d.down) { d.down = now; ev = 'DOWN: ' + (r.error || 'HTTP ' + r.status); }
+      else if (ok && d.down) { ev = 'UP again after ' + Math.round((now - d.down) / 6e4) + ' min (HTTP ' + r.status + ', ' + r.ms + ' ms)'; d.down = 0; }
+      if (!d.firstOk && ok) { d.firstOk = 1; ev = ev || 'first check: up (HTTP ' + r.status + ', ' + r.ms + ' ms)'; }
+    }
+    if (ok && (d.mode === 'change' || d.contains)) {
+      let text = r.body;
+      if (/html/.test(r.ct || '') || /<html|<body/i.test(text.slice(0, 3000))) { try { text = (await tlHtml(text, r.url, false)).text; } catch {} }
+      text = text.replace(/\s+\n/g, '\n').slice(0, 60000);
+      const h = await acHash(text);
+      if (d.contains) { const has = text.toLowerCase().includes(d.contains.toLowerCase()); if (d.has !== undefined && has !== d.has) ev = (ev ? ev + '; ' : '') + '"' + d.contains + '" ' + (has ? 'appeared' : 'disappeared'); d.has = has; }
+      if (d.mode === 'change') {
+        if (!d.hash) ev = ev || 'first check: saved the page (' + text.length + ' characters)';
+        else if (h !== d.hash) {
+          const a = (d.text || '').split('\n'), b = text.slice(0, 20000).split('\n'), ops = a.length * b.length < 4e6 ? tlMyers(a, b) : null;
+          const diff = ops ? ops.filter(o => o[0] !== ' ').slice(0, 30).map(o => o[0] + ' ' + (o[0] === '+' ? b[o[2]] : a[o[1]]).slice(0, 200)).join('\n') : '';
+          ev = (ev ? ev + '; ' : '') + 'CHANGED' + (diff ? '\n' + diff : ''); d.changes = (d.changes || 0) + 1;
+        }
+        d.hash = h; d.text = text.slice(0, 20000);
+      }
+    } else if (!ok && d.mode === 'change' && !d.lastErr) ev = 'could not load: ' + (r.error || 'HTTP ' + r.status);
+    d.lastErr = !ok;
+    msg = ev;
+    await env.DB.prepare('UPDATE kit_items SET data = ? WHERE id = ?').bind(JSON.stringify(d), row.id).run();
+    if (ev) { await kitAddRow(env, row.id, { msg: ev }, 50); if (d.notify && !/^first check/.test(ev)) await kitNotify(env, d.notify, { watch: row.id, url: d.url, event: ev, at: kitIso(now) }); }
+  } else {
+    const h = { 'content-type': d.ctype || 'application/json', 'x-wezzet-schedule': row.id };
+    if (d.auth) h.authorization = /^\w+ /.test(d.auth) ? d.auth : 'Bearer ' + d.auth;
+    const r = await kitFetch(env, d.url, { method: d.method, headers: h, body: d.method === 'GET' ? undefined : d.body, ms: 10000 });
+    d.runs = (d.runs || 0) + 1; d.last = { at: now, status: r.status, ms: r.ms, error: r.error };
+    await env.DB.prepare('UPDATE kit_items SET data = ?' + (d.times && d.runs >= d.times ? ', nxt = NULL, expires = ' + (now + 864e5) : '') + ' WHERE id = ?').bind(JSON.stringify(d), row.id).run();
+    await kitAddRow(env, row.id, { msg: 'run ' + d.runs + ': ' + (r.error || 'HTTP ' + r.status) + (r.ms != null ? ' in ' + r.ms + ' ms' : '') }, 50);
+  }
+  return msg;
+}
+async function kitTick(env) {
+  await kitInit(env);
+  const now = Date.now();
+  const { results } = await env.DB.prepare('SELECT * FROM kit_items WHERE nxt IS NOT NULL AND nxt <= ? ORDER BY nxt LIMIT 6').bind(now).all();
+  await Promise.all(results.map(async row => {
+    let d = {}; try { d = JSON.parse(row.data); } catch {}
+    row.d = d;
+    let nxt = null;
+    if (row.expires > now) {
+      if (d.cron) { try { nxt = cronNext(cronParse(d.cron), 1, d.tz)[0] || null; } catch {} }
+      else nxt = now + Math.max(5, d.every || 60) * 6e4;
+    }
+    const c = await env.DB.prepare('UPDATE kit_items SET nxt = ? WHERE id = ? AND nxt = ?').bind(nxt, row.id, row.nxt).run();
+    if (!c.meta.changes || row.expires <= now) return;
+    await kitRunJob(env, row).catch(() => {});
+  }));
+  if (Math.random() < 0.1) await kitSweep(env).catch(() => {});
 }
