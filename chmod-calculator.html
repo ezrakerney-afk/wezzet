@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chmod Calculator: 755, 644 and rwx Permissions | Wezzet</title>
+<meta name="description" content="Tick boxes or type 755 or rwxr-xr-x to get Linux file permissions in octal and symbolic form, with the chmod command, special bits and umask.">
+<link rel="canonical" href="https://wezzet.com/chmod-calculator">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Chmod Calculator: 755, 644 and rwx Permissions">
+<meta property="og:description" content="Tick boxes or type 755 or rwxr-xr-x to get Linux file permissions in octal and symbolic form, with the chmod command, special bits and umask.">
+<meta property="og:url" content="https://wezzet.com/chmod-calculator">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chmod calculator","url":"https://wezzet.com/chmod-calculator","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Tick boxes or type 755 or rwxr-xr-x to get Linux file permissions in octal and symbolic form, with the chmod command, special bits and umask."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is 777 safe?","acceptedAnswer":{"@type":"Answer","text":"Almost never. It lets anyone on the system change the file. Prefer 755 or 775."}},{"@type":"Question","name":"What does umask do?","acceptedAnswer":{"@type":"Answer","text":"It removes permissions from new files and folders. With 022, new files get 644 and folders 755."}},{"@type":"Question","name":"What does x mean on a folder?","acceptedAnswer":{"@type":"Answer","text":"Permission to enter it and reach the files inside."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Chmod calculator</h1>
+      <p class="lede">Tick who can read, write and run a file, or type a number or rwx string. The chmod command updates as you go.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="chmod">
+<div class="dv-tablewrap"><table class="dv-table dv-perm"><thead><tr><th></th><th>Read</th><th>Write</th><th>Run</th></tr></thead><tbody><tr><th>Owner</th><td><input type="checkbox" id="c-owner-r" aria-label="Owner r"></td><td><input type="checkbox" id="c-owner-w" aria-label="Owner w"></td><td><input type="checkbox" id="c-owner-x" aria-label="Owner x"></td></tr><tr><th>Group</th><td><input type="checkbox" id="c-group-r" aria-label="Group r"></td><td><input type="checkbox" id="c-group-w" aria-label="Group w"></td><td><input type="checkbox" id="c-group-x" aria-label="Group x"></td></tr><tr><th>Everyone else</th><td><input type="checkbox" id="c-others-r" aria-label="Everyone else r"></td><td><input type="checkbox" id="c-others-w" aria-label="Everyone else w"></td><td><input type="checkbox" id="c-others-x" aria-label="Everyone else x"></td></tr></tbody></table></div>
+<div class="dv-bar" style="margin-top:10px"><label class="check"><input type="checkbox" id="c-suid"> setuid</label><label class="check"><input type="checkbox" id="c-sgid"> setgid</label><label class="check"><input type="checkbox" id="c-sticky"> sticky</label></div>
+<div class="dv-grid" style="margin-top:12px"><div class="field"><label for="oct">Octal</label><input type="text" id="oct" class="mono" value="755" inputmode="numeric"></div><div class="field"><label for="symin">Symbolic</label><input type="text" id="symin" class="mono" spellcheck="false" placeholder="rwxr-xr-x"></div></div>
+<div class="dv-row" style="margin:4px 0 14px"><button class="btn btn-quiet" type="button" data-oct="644">644</button><button class="btn btn-quiet" type="button" data-oct="755">755</button><button class="btn btn-quiet" type="button" data-oct="600">600</button><button class="btn btn-quiet" type="button" data-oct="700">700</button><button class="btn btn-quiet" type="button" data-oct="664">664</button><button class="btn btn-quiet" type="button" data-oct="775">775</button><button class="btn btn-quiet" type="button" data-oct="777">777</button><button class="btn btn-quiet" type="button" data-oct="400">400</button></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<p class="dv-out mono" id="sym" style="font-size:1.4rem;margin:0 0 12px"></p>
+<div class="field"><label for="cmd">Command</label><pre class="dv-out" id="cmd"></pre></div>
+<h2 style="font-size:1.1rem;margin-top:20px">Umask</h2>
+<div class="dv-grid"><div class="field"><label for="umask">Umask</label><input type="text" id="umask" class="mono" value="022"></div></div>
+<p class="muted" id="umres"></p>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">The numbers</h2>
+<p>Read is 4, write is 2 and run (execute) is 1. Add them for each of owner, group and everyone else: 7 is rwx, 6 is rw-, 5 is r-x and 4 is r--. So 755 means the owner can do anything and others can read and run, the usual setting for folders and scripts. 644 suits normal files.</p>
+<h3>Special bits</h3>
+<p>An optional first digit sets setuid (4), setgid (2) and sticky (1). Sticky on a shared folder like /tmp stops people deleting each other's files.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is 777 safe?</summary><p>Almost never. It lets anyone on the system change the file. Prefer 755 or 775.</p></details><details><summary>What does umask do?</summary><p>It removes permissions from new files and folders. With 022, new files get 644 and folders 755.</p></details><details><summary>What does x mean on a folder?</summary><p>Permission to enter it and reach the files inside.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/cron">Cron expression helper</a></li><li><a href="/git-commands">Git commands cheat sheet</a></li><li><a href="/subnet-calculator">Subnet calculator</a></li><li><a href="/ip-range-to-cidr">IP range to CIDR</a></li><li><a href="/ipv6-calculator">IPv6 calculator</a></li><li><a href="/ip-converter">IP address converter</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/net.js?v=2" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placeholder Image Generator (PNG, SVG, Data URI) | Wezzet</title>
+<meta name="description" content="Make placeholder images in any size, color and label, as PNG, JPEG, WebP or SVG, or copy a data URI to drop straight into your HTML.">
+<link rel="canonical" href="https://wezzet.com/placeholder-image">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Placeholder Image Generator (PNG, SVG, Data URI)">
+<meta property="og:description" content="Make placeholder images in any size, color and label, as PNG, JPEG, WebP or SVG, or copy a data URI to drop straight into your HTML.">
+<meta property="og:url" content="https://wezzet.com/placeholder-image">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Placeholder image generator","url":"https://wezzet.com/placeholder-image","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Make placeholder images in any size, color and label, as PNG, JPEG, WebP or SVG, or copy a data URI to drop straight into your HTML."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a size limit?","acceptedAnswer":{"@type":"Answer","text":"Up to 8000 pixels per side, which most browsers can draw."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No."}},{"@type":"Question","name":"Can I use these images commercially?","acceptedAnswer":{"@type":"Answer","text":"Yes, they are yours."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Placeholder image generator</h1>
+      <p class="lede">Set a size, colors and label, then download the image or copy a data URI so your mockup needs no external service.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="placeholder">
+<div class="dv-row"><button class="btn btn-quiet" type="button" data-size="1200x630">1200 × 630</button><button class="btn btn-quiet" type="button" data-size="1920x1080">1920 × 1080</button><button class="btn btn-quiet" type="button" data-size="800x600">800 × 600</button><button class="btn btn-quiet" type="button" data-size="600x400">600 × 400</button><button class="btn btn-quiet" type="button" data-size="400x400">400 × 400</button><button class="btn btn-quiet" type="button" data-size="1080x1920">1080 × 1920</button><button class="btn btn-quiet" type="button" data-size="300x250">300 × 250</button><button class="btn btn-quiet" type="button" data-size="728x90">728 × 90</button></div>
+<div class="dv-grid" style="margin-top:12px"><div class="field"><label for="w">Width</label><input type="number" id="w" value="1200" min="1" max="8000"></div><div class="field"><label for="h">Height</label><input type="number" id="h" value="630" min="1" max="8000"></div><div class="field"><label for="bg">Background</label><input type="color" id="bg" value="#e9e9ec" class="dv-color"></div><div class="field"><label for="fg">Text</label><input type="color" id="fg" value="#6b6b76" class="dv-color"></div></div>
+<div class="dv-grid"><div class="field"><label for="text">Label (blank shows the size)</label><input type="text" id="text" value="" ></div></div>
+<div class="dv-bar"><label class="check"><input type="checkbox" id="cross"> Cross lines</label></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="dv-canvas"><canvas id="cv" style="max-width:100%;height:auto;display:block;margin:auto"></canvas></div>
+<div class="btn-row"><button class="btn" type="button" data-fmt="png">PNG</button><button class="btn btn-quiet" type="button" data-fmt="jpeg">JPEG</button><button class="btn btn-quiet" type="button" data-fmt="webp">WebP</button><button class="btn btn-quiet" type="button" data-fmt="svg">SVG</button></div>
+<div class="field" style="margin-top:12px"><label for="svg">SVG code</label><textarea id="svg" class="short mono" readonly></textarea></div>
+<div class="field"><label for="uri">Data URI</label><textarea id="uri" class="short mono wrap" readonly></textarea></div>
+<div class="btn-row"><button class="btn btn-quiet" type="button" id="copyuri">Copy data URI</button></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">Data URI or file?</h2>
+<p>The SVG data URI is tiny and can go straight into an <code>&lt;img src&gt;</code> or CSS <code>background</code>, so prototypes work offline and don't rely on a placeholder website staying up. Download a PNG when a tool needs a real file.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is there a size limit?</summary><p>Up to 8000 pixels per side, which most browsers can draw.</p></details><details><summary>Is anything uploaded?</summary><p>No.</p></details><details><summary>Can I use these images commercially?</summary><p>Yes, they are yours.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/resize">Image resizer</a></li><li><a href="/code-to-image">Code to image</a></li><li><a href="/og-image-maker">Open Graph image maker</a></li><li><a href="/app-icon-generator">App icon generator</a></li><li><a href="/sprite-sheet">Sprite sheet generator</a></li><li><a href="/favicon">Favicon generator</a></li><li><a href="/file-to-data-uri">Image to Base64</a></li><li><a href="/hex-viewer">Hex viewer</a></li><li><a href="/html-to-pdf">HTML to PDF</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/images.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

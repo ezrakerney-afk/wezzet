@@ -1,5 +1,5 @@
 {
-  "count": 812,
+  "count": 832,
   "pages": [
     {
       "url": "/agents",
@@ -3192,6 +3192,86 @@
     {
       "url": "/regex-extract",
       "name": "regex extract and split"
+    },
+    {
+      "url": "/nanoid",
+      "name": "nano id, uuid v7 and ulid generator"
+    },
+    {
+      "url": "/random-string",
+      "name": "random string generator"
+    },
+    {
+      "url": "/totp",
+      "name": "totp and 2fa code generator"
+    },
+    {
+      "url": "/jwt-generator",
+      "name": "jwt generator"
+    },
+    {
+      "url": "/ssh-key-generator",
+      "name": "ssh key generator"
+    },
+    {
+      "url": "/subnet-calculator",
+      "name": "subnet calculator"
+    },
+    {
+      "url": "/ip-range-to-cidr",
+      "name": "ip range to cidr"
+    },
+    {
+      "url": "/ipv6-calculator",
+      "name": "ipv6 calculator"
+    },
+    {
+      "url": "/ip-converter",
+      "name": "ip address converter"
+    },
+    {
+      "url": "/chmod-calculator",
+      "name": "chmod calculator"
+    },
+    {
+      "url": "/clamp-generator",
+      "name": "css clamp() generator"
+    },
+    {
+      "url": "/viewport-units",
+      "name": "viewport unit calculator"
+    },
+    {
+      "url": "/grid-calculator",
+      "name": "spacing grid calculator"
+    },
+    {
+      "url": "/golden-ratio",
+      "name": "golden ratio and type scale"
+    },
+    {
+      "url": "/code-to-image",
+      "name": "code to image"
+    },
+    {
+      "url": "/placeholder-image",
+      "name": "placeholder image generator"
+    },
+    {
+      "url": "/og-image-maker",
+      "name": "open graph image maker"
+    },
+    {
+      "url": "/app-icon-generator",
+      "name": "app icon generator"
+    },
+    {
+      "url": "/sprite-sheet",
+      "name": "sprite sheet generator"
+    },
+    {
+      "url": "/code-playground",
+      "name": "html, css and js playground"
     },
     {
       "url": "/extension",

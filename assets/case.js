@@ -20,10 +20,15 @@ const fns = {
   camel: (s) => words(s).map((w, i) => (i ? cap(w) : w.toLowerCase())).join(""),
   snake: (s) => words(s).map((w) => w.toLowerCase()).join("_"),
   kebab: (s) => words(s).map((w) => w.toLowerCase()).join("-"),
+  pascal: (s) => words(s).map(cap).join(""),
+  constant: (s) => words(s).map((w) => w.toUpperCase()).join("_"),
+  dot: (s) => words(s).map((w) => w.toLowerCase()).join("."),
+  path: (s) => words(s).map((w) => w.toLowerCase()).join("/"),
+  train: (s) => words(s).map(cap).join("-"),
 };
 document.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
   const mode = b.dataset.c;
-  if (["camel", "snake", "kebab"].includes(mode)) t.value = t.value.split("\n").map(fns[mode]).join("\n");
+  if (["camel", "snake", "kebab", "pascal", "constant", "dot", "path", "train"].includes(mode)) t.value = t.value.split("\n").map(fns[mode]).join("\n");
   else t.value = fns[mode](t.value);
 }));
 document.getElementById("copy").addEventListener("click", (e) => copyText(t.value, e.currentTarget));

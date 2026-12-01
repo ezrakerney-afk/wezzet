@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano ID, UUID v7 and ULID Generator | Wezzet</title>
+<meta name="description" content="Generate Nano IDs with any length and alphabet, time-ordered UUID v7, UUID v4 and ULIDs in bulk. Uses your browser's secure random numbers.">
+<link rel="canonical" href="https://wezzet.com/nanoid">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Nano ID, UUID v7 and ULID Generator">
+<meta property="og:description" content="Generate Nano IDs with any length and alphabet, time-ordered UUID v7, UUID v4 and ULIDs in bulk. Uses your browser's secure random numbers.">
+<meta property="og:url" content="https://wezzet.com/nanoid">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Nano ID, UUID v7 and ULID generator","url":"https://wezzet.com/nanoid","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate Nano IDs with any length and alphabet, time-ordered UUID v7, UUID v4 and ULIDs in bulk. Uses your browser's secure random numbers."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How short can a Nano ID be?","acceptedAnswer":{"@type":"Answer","text":"It depends on how many you make. Around 10 to 12 URL-safe characters is plenty for most apps, as long as you reject duplicates on insert."}},{"@type":"Question","name":"Can I read the time back from a UUID v7 or ULID?","acceptedAnswer":{"@type":"Answer","text":"Yes. The first 48 bits are the Unix time in milliseconds. The UUID tool decodes v7."}},{"@type":"Question","name":"Are IDs sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. They are made in your browser."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Nano ID, UUID v7 and ULID generator</h1>
+      <p class="lede">Make short URL-safe IDs, database-friendly sortable IDs or classic random UUIDs, up to 1,000 at a time.</p>
+    </div>
+    <div id="app" class="tight dv" data-tool="ids">
+<div class="dv-bar"><div class="segmented" role="radiogroup" aria-label="ID type"><label><input type="radio" name="mode" value="nanoid" checked><span>Nano ID</span></label><label><input type="radio" name="mode" value="uuid7"><span>UUID v7</span></label><label><input type="radio" name="mode" value="ulid"><span>ULID</span></label><label><input type="radio" name="mode" value="uuid4"><span>UUID v4</span></label></div></div>
+<div class="dv-grid" style="margin-top:12px"><div class="field"><label for="count">How many</label><input type="number" id="count" value="10" min="1" max="1000"></div><div class="field"><label for="prefix">Prefix (optional)</label><input type="text" id="prefix" placeholder="usr_" spellcheck="false"></div></div>
+<div id="nanoopts" class="dv-grid"><div class="field"><label for="len">Length</label><input type="number" id="len" value="21" min="2" max="256"></div><div class="field"><label for="alpha">Alphabet</label><select id="alpha"><option value="nanoid" selected>URL-safe (A-Z a-z 0-9 _ -)</option><option value="alnum">Letters and digits</option><option value="lower">Lowercase and digits</option><option value="hex">Hex</option><option value="numbers">Digits only</option><option value="nolook">No look-alikes</option><option value="custom">Custom</option></select></div><div class="field" id="customwrap" hidden><label for="custom">Your alphabet</label><input type="text" id="custom" value="0123456789abcdef" spellcheck="false"></div></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="field"><label for="out">IDs</label><textarea id="out" class="big mono" readonly spellcheck="false"></textarea></div>
+<div class="btn-row"><button class="btn" type="button" id="again">New batch</button><button class="btn btn-quiet" type="button" id="copy">Copy</button><button class="btn btn-quiet" type="button" id="dl">Download</button></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">Which ID should I use?</h2>
+<p><b>UUID v7</b> starts with a millisecond timestamp, so new rows land at the end of a database index instead of all over it. It is a good default for primary keys and fits any UUID column. <b>ULID</b> carries the same idea in 26 Crockford Base32 characters that sort as text.</p>
+<p><b>Nano ID</b> is for short public IDs in URLs: 21 URL-safe characters hold about as much randomness as a UUID v4. Shorter lengths are fine when you check for duplicates. <b>UUID v4</b> is fully random and works everywhere.</p>
+<h3>How safe is it?</h3>
+<p>Every character comes from <code>crypto.getRandomValues</code> with no modulo bias. Time-based IDs reveal when they were made, so use Nano ID or v4 when that matters.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>How short can a Nano ID be?</summary><p>It depends on how many you make. Around 10 to 12 URL-safe characters is plenty for most apps, as long as you reject duplicates on insert.</p></details><details><summary>Can I read the time back from a UUID v7 or ULID?</summary><p>Yes. The first 48 bits are the Unix time in milliseconds. The <a href="/uuid">UUID tool</a> decodes v7.</p></details><details><summary>Are IDs sent anywhere?</summary><p>No. They are made in your browser.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/password">Password generator</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/random-string">Random string generator</a></li><li><a href="/totp">TOTP and 2FA code generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/ssh-key-generator">SSH key generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/encryption-key-generator">Encryption key generator</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/id-tools.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

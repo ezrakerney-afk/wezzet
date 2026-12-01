@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOTP Generator: Test 2FA Authenticator Codes | Wezzet</title>
+<meta name="description" content="Generate live 6 or 8 digit TOTP codes from a Base32 secret or otpauth:// link, make new secrets and setup QR codes for authenticator apps. For testing.">
+<link rel="canonical" href="https://wezzet.com/totp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="TOTP Generator: Test 2FA Authenticator Codes">
+<meta property="og:description" content="Generate live 6 or 8 digit TOTP codes from a Base32 secret or otpauth:// link, make new secrets and setup QR codes for authenticator apps. For testing.">
+<meta property="og:url" content="https://wezzet.com/totp">
+<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/dev.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TOTP and 2FA code generator","url":"https://wezzet.com/totp","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate live 6 or 8 digit TOTP codes from a Base32 secret or otpauth:// link, make new secrets and setup QR codes for authenticator apps. For testing."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the secret sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Codes and QR codes are made in your browser with Web Crypto."}},{"@type":"Question","name":"Why does my code differ from my phone?","acceptedAnswer":{"@type":"Answer","text":"Usually the clock or the settings. Check the digits, period and algorithm match the link."}},{"@type":"Question","name":"Can it do HOTP (counter-based)?","acceptedAnswer":{"@type":"Answer","text":"No, only time-based codes, which is what nearly every service uses."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main data-dev>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>TOTP and 2FA code generator</h1>
+      <p class="lede">Check that your two-factor login works: paste a secret to see the live code, or make a new secret with a QR code to scan.</p>
+    </div>
+    <div id="app" class="tight dv">
+<div class="field"><label for="secret">Secret (Base32) or otpauth:// link</label><input type="text" id="secret" class="mono" spellcheck="false" autocomplete="off"></div>
+<div class="dv-grid"><div class="field"><label for="digits">Digits</label><select id="digits"><option value="6" selected>6</option><option value="8">8</option></select></div><div class="field"><label for="period">Period</label><select id="period"><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></div><div class="field"><label for="algo">Algorithm</label><select id="algo"><option value="SHA-1" selected>SHA-1 (most apps)</option><option value="SHA-256">SHA-256</option><option value="SHA-512">SHA-512</option></select></div></div>
+<p class="dv-st" id="st" aria-live="polite"></p>
+<div class="dv-card" style="text-align:center;padding:18px"><span>Current code</span><b class="dv-big" id="code" style="letter-spacing:.12em;font-size:clamp(2.2rem,8vw,3.4rem);display:block;margin-top:6px">------</b><div style="height:6px;background:var(--line);border-radius:3px;margin:12px 0 8px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:var(--accent)"></div></div><small id="next" class="muted"></small></div>
+<div class="btn-row"><button class="btn" type="button" id="copycode">Copy code</button><button class="btn btn-quiet" type="button" id="new">New secret</button></div>
+<h2 style="font-size:1.1rem;margin-top:22px">Setup QR code</h2>
+<div class="dv-grid"><div class="field"><label for="issuer">Issuer (app name)</label><input type="text" id="issuer" value="My App"></div><div class="field"><label for="label">Account</label><input type="text" id="label" value="test@example.com"></div></div>
+<div class="dv-split"><div id="qr" class="dv-canvas" style="display:grid;place-items:center;min-height:200px;background:#fff;border-radius:10px"></div><div class="field"><label for="uri">otpauth:// link</label><textarea id="uri" class="short mono wrap" readonly></textarea><div class="btn-row"><button class="btn btn-quiet" type="button" id="copyuri">Copy link</button></div></div></div>
+    </div>
+<section class="guide" aria-labelledby="how"><h2 id="how">How TOTP works</h2>
+<p>The app and the server share a secret. Every 30 seconds both run HMAC over the current time step and cut the result down to 6 digits, so they agree without talking to each other. That is RFC 6238.</p>
+<h3>Testing tips</h3>
+<p>If codes don't match, first check the clock: a phone or server a minute off gives wrong codes. Most servers accept one step either side. Google Authenticator and many apps ignore SHA-256, SHA-512 and 8 digits, so stick with the defaults for real users.</p>
+<p>Use this page for development and testing. Don't paste the secret of an account you care about into any website, including this one.</p>
+</section>
+<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is the secret sent anywhere?</summary><p>No. Codes and QR codes are made in your browser with Web Crypto.</p></details><details><summary>Why does my code differ from my phone?</summary><p>Usually the clock or the settings. Check the digits, period and algorithm match the link.</p></details><details><summary>Can it do HOTP (counter-based)?</summary><p>No, only time-based codes, which is what nearly every service uses.</p></details></section>
+<section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/qr">QR code generator</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/nanoid">Nano ID, UUID v7 and ULID generator</a></li><li><a href="/random-string">Random string generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/ssh-key-generator">SSH key generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/password">Password generator</a></li></ul></section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/vendor/qrcode-generator-2.0.4.js" defer></script>
+<script src="/assets/dev-core.js?v=2" defer></script>
+<script src="/assets/dev/totp.js?v=1" defer></script>
+<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>
