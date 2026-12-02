@@ -1,5 +1,5 @@
 {
-  "count": 831,
+  "count": 897,
   "pages": [
     {
       "url": "/agents",
@@ -3280,6 +3280,10 @@
     {
       "url": "/pro",
       "name": "Wezzet Pro"
+    },
+    {
+      "url": "/tracker",
+      "name": "Chain Watch"
     }
   ],
   "calculatorFeatures": [
@@ -3330,7 +3334,267 @@
     {
       "url": "/calculators",
       "name": "Electrical power (W)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Simple interest"
+    },
+    {
+      "url": "/calculators",
+      "name": "Compound interest (final amount)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Loan monthly payment"
+    },
+    {
+      "url": "/calculators",
+      "name": "Loan total interest"
+    },
+    {
+      "url": "/calculators",
+      "name": "Mortgage monthly payment"
+    },
+    {
+      "url": "/calculators",
+      "name": "Monthly savings needed for a goal"
+    },
+    {
+      "url": "/calculators",
+      "name": "Future value of monthly savings"
+    },
+    {
+      "url": "/calculators",
+      "name": "Tip per person"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sale price after discount"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price with sales tax"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price before tax (remove VAT)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Selling price from markup"
+    },
+    {
+      "url": "/calculators",
+      "name": "Profit margin (%)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Markup (%)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Break-even units"
+    },
+    {
+      "url": "/calculators",
+      "name": "Return on investment (%)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Compound annual growth rate (%)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Value after inflation"
+    },
+    {
+      "url": "/calculators",
+      "name": "Years to double (rule of 72)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Hourly wage to yearly salary"
+    },
+    {
+      "url": "/calculators",
+      "name": "Yearly salary to hourly wage"
+    },
+    {
+      "url": "/calculators",
+      "name": "Overtime pay"
+    },
+    {
+      "url": "/calculators",
+      "name": "Commission"
+    },
+    {
+      "url": "/calculators",
+      "name": "Straight-line depreciation per year"
+    },
+    {
+      "url": "/calculators",
+      "name": "Unit price"
+    },
+    {
+      "url": "/calculators",
+      "name": "Trip fuel cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Electricity cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Split a bill evenly"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMI (metric)"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMI (US units)"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMR, male (Mifflin–St Jeor, kcal/day)"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMR, female (Mifflin–St Jeor, kcal/day)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Estimated max heart rate"
+    },
+    {
+      "url": "/calculators",
+      "name": "Running pace (minutes per unit)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Percent of a number"
+    },
+    {
+      "url": "/calculators",
+      "name": "Increase or decrease by a percent"
+    },
+    {
+      "url": "/calculators",
+      "name": "Solve a ratio (a : b = c : ?)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Grade needed on the final (%)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Power (x to the y)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Nth root"
+    },
+    {
+      "url": "/calculators",
+      "name": "Logarithm (any base)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Combinations (n choose r)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Permutations (nPr)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Factorial"
+    },
+    {
+      "url": "/calculators",
+      "name": "Rectangle area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Rectangle perimeter"
+    },
+    {
+      "url": "/calculators",
+      "name": "Circle circumference"
+    },
+    {
+      "url": "/calculators",
+      "name": "Trapezoid area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Box volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cone volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sphere surface area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Right triangle missing leg"
+    },
+    {
+      "url": "/calculators",
+      "name": "Distance between two points"
+    },
+    {
+      "url": "/calculators",
+      "name": "Slope between two points"
+    },
+    {
+      "url": "/calculators",
+      "name": "Force (N)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Momentum (kg·m/s)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Potential energy (J)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Work (J)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Pressure (Pa)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Acceleration (m/s²)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ohm’s law: voltage (V)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ohm’s law: resistance (Ω)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Frequency from wavelength (Hz)"
+    },
+    {
+      "url": "/calculators",
+      "name": "Travel time"
+    },
+    {
+      "url": "/calculators",
+      "name": "Distance travelled"
     }
   ],
-  "countingNote": "Every public tool and feature destination, with the 12 everyday calculators counted individually. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination, with the 77 calculators counted individually. Repeated links, account and information pages are excluded."
 }

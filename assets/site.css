@@ -369,3 +369,7 @@ body { font-family: var(--font-sans); font-optical-sizing: auto; }
 .wz-theming::view-transition-new(root) { animation: wz-theme .55s cubic-bezier(.4, 0, .2, 1); }
 @keyframes wz-theme { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0)); } to { clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 0)); } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* "Free" badges under each tool title */
+.free-line{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:12px 0 0;padding:0}.free-line li{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);opacity:.85}.free-line li:first-child{background:#1f8a4c;border-color:#1f8a4c;color:#fff;opacity:1}
+.free-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;list-style:none;margin:16px 0 0;padding:0}.free-strip li{padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 14%,transparent)}.free-strip b{display:block;font-size:1.35rem;line-height:1.1}.free-strip span{font-size:.82rem;opacity:.75}

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=9">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"JSON to SQL","url":"https://wezzet.com/json-to-sql","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Turn a JSON array of objects into SQL INSERT statements and an optional CREATE TABLE, for PostgreSQL, MySQL, SQLite or SQL Server. Free, in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it safe against SQL injection?","acceptedAnswer":{"@type":"Answer","text":"Values are quoted correctly for each database, so quotes in your data can't break out. For anything user-facing, use parameterized queries in your code."}},{"@type":"Question","name":"How many rows can it handle?","acceptedAnswer":{"@type":"Answer","text":"Tens of thousands of rows are fine. Use rows per INSERT to keep each statement a sensible size."}},{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The SQL is generated in your browser."}}]}]}</script>
@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>JSON to SQL</h1>
       <p class="lede">Paste a JSON array and get INSERT statements with proper quoting for your database, plus a CREATE TABLE if you need one.</p>
+      <ul class="free-line" aria-label="Free to use"><li>100% free</li><li>No sign-up</li><li>No paid plan</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv" data-tool="sql">
 <div class="dv-bar"><div class="segmented" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="postgres" checked><span>PostgreSQL</span></label><label><input type="radio" name="mode" value="mysql"><span>MySQL</span></label><label><input type="radio" name="mode" value="sqlite"><span>SQLite</span></label><label><input type="radio" name="mode" value="sqlserver"><span>SQL Server</span></label></div><div class="field"><label for="o-t">Table</label><input type="text" id="o-t" data-opt="table" value="my_table" style="width:150px"></div><div class="field"><label for="o-b">Rows per INSERT</label><select id="o-b" data-opt="batch"><option value="1">1</option><option value="100" selected>100</option><option value="1000">1,000</option></select></div><label class="check"><input type="checkbox" data-opt="create" checked> CREATE TABLE</label><label class="check"><input type="checkbox" data-opt="quote"> Quote all names</label></div>
@@ -71,7 +72,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="wz-foot">
-      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>100% free tools for the work in front of you: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
       <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
       <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
       <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=9">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SQL formatter","url":"https://wezzet.com/sql-formatter","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Format messy SQL into readable, indented queries, or squeeze it onto one line. Works with PostgreSQL, MySQL, SQLite and SQL Server. Free, in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which SQL dialects does it support?","acceptedAnswer":{"@type":"Answer","text":"It reads standard SQL plus the common extras from PostgreSQL, MySQL, SQLite and SQL Server, such as :: casts, backtick identifiers and LIMIT/OFFSET. It only changes spacing and keyword case, so the meaning of the query never changes."}},{"@type":"Question","name":"Does it check that my SQL is valid?","acceptedAnswer":{"@type":"Answer","text":"No. It formats what you give it without running or validating it. A missing quote or bracket will show up as odd layout."}},{"@type":"Question","name":"Is my query sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Formatting happens in your browser."}}]}]}</script>
@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>SQL formatter</h1>
       <p class="lede">Paste a query to lay it out clearly, one clause per line. Switch to Minify to put it back on one line.</p>
+      <ul class="free-line" aria-label="Free to use"><li>100% free</li><li>No sign-up</li><li>No paid plan</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
 <div class="dv-bar"><div class="segmented" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="format" checked><span>Format</span></label><label><input type="radio" name="mode" value="minify"><span>Minify</span></label></div><div class="field"><label for="o-ind">Indent</label><select id="o-ind" data-opt="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select></div><div class="field"><label for="o-kw">Keywords</label><select id="o-kw" data-opt="kw"><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="keep">As typed</option></select></div></div>
@@ -72,7 +73,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="wz-foot">
-      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Free tools for the work in front of you. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>100% free tools for the work in front of you: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
       <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
       <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
       <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
