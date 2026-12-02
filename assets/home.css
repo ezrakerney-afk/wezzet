@@ -608,7 +608,7 @@
 }
 
 /* ---- homepage polish: glow, serif accents, cards, fuller footer ---- */
-.home-page main { position: relative; }
+.home-page main { position: relative; display: flow-root; }
 .home-page main::before { content: ""; position: absolute; inset: 0 0 auto; height: 560px; pointer-events: none; z-index: 0;
   background: radial-gradient(820px 400px at 20% -80px, color-mix(in srgb, #cb1925 17%, transparent), transparent 70%), radial-gradient(560px 300px at 92% -20px, color-mix(in srgb, #e8794a 10%, transparent), transparent 70%); }
 .home-page main > * { position: relative; z-index: 1; }

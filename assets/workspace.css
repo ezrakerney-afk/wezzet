@@ -29,7 +29,7 @@
 .comms-page .nav-caption { letter-spacing: .12em; }
 
 /* ---------- AI Comms: page head ---------- */
-.comms-page .dash-main { position: relative; }
+.comms-page .dash-main { position: relative; display: flow-root; }
 .comms-page .dash-main::before { content: ""; position: absolute; inset: 0 0 auto; height: 460px; pointer-events: none; z-index: 0;
   background: radial-gradient(760px 340px at 24% -70px, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }

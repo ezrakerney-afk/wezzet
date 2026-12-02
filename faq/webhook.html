@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
-<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/skin.css?v=6">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","url":"https://wezzet.com/faq/webhook","name":"Catch every webhook. FAQ","mainEntity":[{"@type":"Question","name":"How long does an inbox last?","acceptedAnswer":{"@type":"Answer","text":"You pick 1 to 30 days. It keeps the last 100 requests, up to 64 KB of body each, and takes up to 2,000 requests in total."}},{"@type":"Question","name":"Who can see the requests?","acceptedAnswer":{"@type":"Answer","text":"Only someone with the read key. The inbox URL itself only accepts requests. Cookies and visitor IP headers are not stored."}},{"@type":"Question","name":"Does it answer Slack and other URL checks?","acceptedAnswer":{"@type":"Answer","text":"Yes. If a JSON body has a challenge field, the inbox echoes it back. Otherwise it answers 200 with a small JSON reply."}},{"@type":"Question","name":"Can my agent wait for a callback?","acceptedAnswer":{"@type":"Answer","text":"Yes. Call the read URL with wait=25 and it holds the request open until something arrives, for up to 25 seconds."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catch every webhook.","item":"https://wezzet.com/webhook"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://wezzet.com/faq/webhook"}]}]}</script>
 </head>
 <body>

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
-<link rel="stylesheet" href="/assets/skin.css?v=5">
+<link rel="stylesheet" href="/assets/skin.css?v=6">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"WezzetAI","url":"https://wezzet.com/ai","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free AI chat with no sign-up. Ask WezzetAI anything, including today's news: it searches the web live and points you to the right free Wezzet tool."}]}</script>
 </head>
 <body>
@@ -74,6 +74,8 @@
     .ai-form{display:flex;align-items:flex-end;gap:6px;border:1px solid var(--line-strong);border-radius:24px;background:var(--bg);padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
     .ai-form:focus-within{border-color:var(--wz-ink);box-shadow:0 0 0 3px var(--wz-soft)}
     .ai-form.dragging{border-color:var(--wz-ink);box-shadow:0 0 0 4px var(--wz-line)}
+    .ai-empty h1.ai-logo{background:none;line-height:0;margin:0 0 14px}.ai-logo img{display:block;width:72px;height:72px}
+    body:not(.dashboard) .ai-form textarea,body:not(.dashboard) .ai-form textarea:hover,body:not(.dashboard) .ai-form textarea:focus{border:0;border-radius:0;box-shadow:none;background:none}
     .ai-form textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;padding:9px 6px;max-height:200px}
     .ai-ic{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:none;color:var(--ink-soft)}
     .ai-ic:hover{background:var(--surface);color:var(--ink)}
@@ -87,7 +89,7 @@
   </style>
   <div class="ai-page" id="page">
     <div class="ai-empty">
-      <h1>WezzetAI</h1>
+      <h1 class="ai-logo"><img src="/assets/icon-192.png?v=3" width="72" height="72" alt="WezzetAI"></h1>
       <p>Ask anything, including today's news, or drop a file. <a href="/forum/ai">Community</a></p>
       <div class="ai-chips" id="chips">
         <button class="ai-chip" type="button">What's in the news today?</button>

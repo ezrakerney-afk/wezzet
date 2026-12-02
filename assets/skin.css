@@ -61,7 +61,7 @@ body.wz-scrolled .site-header { border-bottom-color: var(--line); box-shadow: 0 
 .wz-search-btn kbd, .wz-pal kbd { font: 600 .68rem/1 var(--font-sans); padding: 4px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; color: var(--ink-soft); background: var(--bg); }
 
 /* ---- page ---- */
-body:not(.dashboard) main { position: relative; }
+body:not(.dashboard) main { position: relative; display: flow-root; }
 body:not(.dashboard) main::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 420px; pointer-events: none; z-index: -1;
   background: radial-gradient(900px 340px at 50% -80px, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
