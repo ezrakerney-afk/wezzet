@@ -53,10 +53,14 @@
         { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0.3 },
         { transform: `translate(${target.left - startX}px, ${target.top - startY}px) scale(${target.width / size})`, opacity: 1 },
       ], { duration: 1050, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+      // Fade only the backdrop so the landed logo stays solid; show the real logo underneath at the same spot.
+      overlay.style.animation = 'none';
+      const bg = getComputedStyle(overlay).backgroundColor;
       const reveal = overlay.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 1000, duration: 350, easing: 'ease-out', fill: 'forwards' },
+        [{ backgroundColor: bg }, { backgroundColor: 'transparent' }],
+        { delay: 1050, duration: 350, easing: 'ease-out', fill: 'forwards' },
       );
+      setTimeout(() => destination.style.removeProperty('visibility'), 1050);
       reveal.finished.then(() => { clearTimeout(fallback); finish(); }).catch(finish);
     } catch {
       clearTimeout(fallback);
