@@ -64,11 +64,11 @@ function head(p) {
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="https://wezzet.com/${p.slug}">
-<meta property="og:image" content="https://wezzet.com/assets/og/index.png">
+<meta property="og:image" content="https://wezzet.com/assets/og/site.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://wezzet.com/assets/og/index.png">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/site.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
