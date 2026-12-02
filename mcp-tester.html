@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/assets/workspace.css?v=2">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
 <link rel="stylesheet" href="/assets/kit.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"MCP tester","url":"https://wezzet.com/mcp-tester","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste an MCP server URL to check that it connects, see its server info, protocol version, tools, prompts and resources, and try a tool call. Free online MCP inspector."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which servers can it test?","acceptedAnswer":{"@type":"Answer","text":"Remote servers that use Streamable HTTP, the current MCP transport. Local stdio servers and old SSE-only servers can't be reached from the web."}},{"@type":"Question","name":"Is my token stored?","acceptedAnswer":{"@type":"Answer","text":"No. It is sent to that server for this test only and never saved."}},{"@type":"Question","name":"What does a 401 mean?","acceptedAnswer":{"@type":"Answer","text":"The server wants you to sign in. The report shows its OAuth metadata link if it gives one. Try again with a bearer token."}},{"@type":"Question","name":"Does Try a tool run for real?","acceptedAnswer":{"@type":"Answer","text":"Yes. It calls the tool on that server, so only call tools you trust."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"MCP tester","url":"https://wezzet.com/mcp-tester","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste an MCP server URL to check that it connects, see its server info, protocol version, tools, prompts and resources, and try a tool call. Free online MCP inspector."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="mcp-tester">
 <a class="skip-link" href="#main">Skip to MCP tester</a>
@@ -82,13 +82,8 @@
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/mcp-test?url=https://example.com/mcp</code></li><li><code>https://wezzet.com/api/mcp-test?url=...&amp;call=TOOL&amp;args={&quot;q&quot;:&quot;hi&quot;}</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>mcp_test</code>.</p><p>Tell your AI: “Use mcp tester from wezzet.com/tools.txt”.</p></div>
     </div></section>
-    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
-      <details><summary>Which servers can it test?</summary><p>Remote servers that use Streamable HTTP, the current MCP transport. Local stdio servers and old SSE-only servers can't be reached from the web.</p></details>
-      <details><summary>Is my token stored?</summary><p>No. It is sent to that server for this test only and never saved.</p></details>
-      <details><summary>What does a 401 mean?</summary><p>The server wants you to sign in. The report shows its OAuth metadata link if it gives one. Try again with a bearer token.</p></details>
-      <details><summary>Does Try a tool run for real?</summary><p>Yes. It calls the tool on that server, so only call tools you trust.</p></details>
-    </section>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/agents">All agent tools</a></li><li><a href="/status">URL status checker</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/plugin">Wezzet MCP app</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/mcp-tester">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>

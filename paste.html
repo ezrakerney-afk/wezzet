@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Paste bin","url":"https://wezzet.com/paste","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Save text or notes at a private link and read them back later. Works from a plain URL, so AI agents can use it as memory."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who can see my paste?","acceptedAnswer":{"@type":"Answer","text":"Anyone with the link. Links are random and not listed anywhere, but don't save passwords or private details."}},{"@type":"Question","name":"How long is it kept?","acceptedAnswer":{"@type":"Answer","text":"For the time you pick, counted from the last edit. You can edit or delete it from the same browser you saved it in."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open wezzet.com/api/paste/new?text=hello to save and wezzet.com/api/paste/ID to read. Full guide: tools.txt."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Paste bin","url":"https://wezzet.com/paste","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Save text or notes at a private link and read them back later. Works from a plain URL, so AI agents can use it as memory."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -65,10 +65,6 @@
       </div>
     </div>
     <p class="note" id="msg" role="status" hidden></p>
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>Who can see my paste?</summary><p>Anyone with the link. Links are random and not listed anywhere, but don&#x27;t save passwords or private details.</p></details><details><summary>How long is it kept?</summary><p>For the time you pick, counted from the last edit. You can edit or delete it from the same browser you saved it in.</p></details><details><summary>Can AI agents use it?</summary><p>Yes. Open <code>wezzet.com/api/paste/new?text=hello</code> to save and <code>wezzet.com/api/paste/ID</code> to read. Full guide: <a href="/tools.txt">tools.txt</a>.</p></details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">About sharing text snippets</h2>
 <p>A paste is a piece of text saved at a link so you can share it without sending a file. It suits logs, code, configuration and long messages that chat apps would mangle.</p>
 <h3>Before you share</h3>
@@ -81,6 +77,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/read">Web page to text</a></li><li><a href="/calc">Calculator</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/data">CSV, JSON and Excel</a></li><li><a href="/aicomms">AI Comms</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/paste">FAQ</a></p>
   </div>
 </main>
 

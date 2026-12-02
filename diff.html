@@ -53,10 +53,6 @@
     <div class="btn-row"><button class="btn" type="button" id="go">Compare</button><label class="check"><input type="checkbox" id="ws"> Ignore spaces</label><label class="check"><input type="checkbox" id="ic"> Ignore case</label><label class="check"><input type="checkbox" id="all"> Show all lines</label></div>
     <p class="hint" id="sum" aria-live="polite"></p>
     <div class="diff-out" id="out" hidden></div>
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>Is my text sent anywhere?</summary><p>No. The comparison runs in your browser.</p></details><details><summary>How big can the texts be?</summary><p>Tens of thousands of lines work fine on most devices.</p></details><details><summary>What do the colors mean?</summary><p>Green lines were added, red lines were removed. Bold parts show the exact words that changed.</p></details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">How text comparison works</h2>
 <p>A diff shows what changed between two versions of a text. It finds the longest sequence of lines the two share and marks everything else as removed from the old version or added to the new one.</p>
 <h3>Reading the result</h3>
@@ -71,6 +67,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/words">Word counter</a></li><li><a href="/case">Case converter</a></li><li><a href="/sort-lines">Sort lines</a></li><li><a href="/regex">Regex tester</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/notepad">Notepad</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/diff">FAQ</a></p>
   </div>
 </main>
 

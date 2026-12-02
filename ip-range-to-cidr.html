@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"IP range to CIDR","url":"https://wezzet.com/ip-range-to-cidr","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert IPv4 ranges like 10.0.0.5 - 10.0.1.20 into the smallest list of CIDR blocks, or expand CIDR blocks back into first and last address."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What formats can I paste?","acceptedAnswer":{"@type":"Answer","text":"Ranges with a dash (\"a - b\" or \"a-b\"), CIDR blocks, or single addresses."}},{"@type":"Question","name":"IPv6?","acceptedAnswer":{"@type":"Answer","text":"This page handles IPv4. The IPv6 calculator shows IPv6 prefixes."}},{"@type":"Question","name":"Is my list uploaded?","acceptedAnswer":{"@type":"Answer","text":"No."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"IP range to CIDR","url":"https://wezzet.com/ip-range-to-cidr","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert IPv4 ranges like 10.0.0.5 - 10.0.1.20 into the smallest list of CIDR blocks, or expand CIDR blocks back into first and last address."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -59,8 +59,8 @@
 <section class="guide" aria-labelledby="how"><h2 id="how">Why ranges split into several blocks</h2>
 <p>A CIDR block always starts on a boundary that matches its size, so most ranges need a few blocks. 10.0.0.5 to 10.0.1.20 becomes eight blocks of different sizes. Merging combines overlapping and touching lines first, so the list stays as short as possible.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>What formats can I paste?</summary><p>Ranges with a dash ("a - b" or "a-b"), CIDR blocks, or single addresses.</p></details><details><summary>IPv6?</summary><p>This page handles IPv4. The <a href="/ipv6-calculator">IPv6 calculator</a> shows IPv6 prefixes.</p></details><details><summary>Is my list uploaded?</summary><p>No.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/subnet-calculator">Subnet calculator</a></li><li><a href="/ipv6-calculator">IPv6 calculator</a></li><li><a href="/ip-converter">IP address converter</a></li><li><a href="/chmod-calculator">Chmod calculator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/ip-range-to-cidr">FAQ</a></p>
   </div>
 </main>
 

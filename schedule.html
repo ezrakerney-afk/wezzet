@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/assets/workspace.css?v=2">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
 <link rel="stylesheet" href="/assets/kit.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scheduled pings","url":"https://wezzet.com/schedule","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Call a URL every few minutes or on a cron schedule in your time zone. Free online cron jobs, webhook timers and reminders for AI agents, with a run log."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How exact is the timing?","acceptedAnswer":{"@type":"Answer","text":"Runs start within a minute or two of the scheduled time. The shortest gap between runs is 5 minutes."}},{"@type":"Question","name":"How long does a schedule run?","acceptedAnswer":{"@type":"Answer","text":"1 to 30 days, or until it has run the number of times you set."}},{"@type":"Question","name":"Is my auth header safe?","acceptedAnswer":{"@type":"Answer","text":"It is stored to make the calls and never shown again, not even to you. Use a token that only works for this endpoint."}},{"@type":"Question","name":"Can it remind my AI agent?","acceptedAnswer":{"@type":"Answer","text":"Yes. Point it at a Wezzet webhook inbox and have the agent read the inbox, or use an endpoint that starts your agent."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scheduled pings","url":"https://wezzet.com/schedule","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Call a URL every few minutes or on a cron schedule in your time zone. Free online cron jobs, webhook timers and reminders for AI agents, with a run log."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="schedule">
 <a class="skip-link" href="#main">Skip to Scheduled pings</a>
@@ -89,13 +89,8 @@
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/schedule/new?url=...&amp;every=60</code></li><li><code>https://wezzet.com/api/schedule/new?url=...&amp;cron=0 9 * * 1-5&amp;tz=America/New_York</code></li><li><code>https://wezzet.com/api/schedule/ID?key=KEY</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>schedule_ping</code>, <code>job_status</code>.</p><p>Tell your AI: “Use scheduled pings from wezzet.com/tools.txt”.</p></div>
     </div></section>
-    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
-      <details><summary>How exact is the timing?</summary><p>Runs start within a minute or two of the scheduled time. The shortest gap between runs is 5 minutes.</p></details>
-      <details><summary>How long does a schedule run?</summary><p>1 to 30 days, or until it has run the number of times you set.</p></details>
-      <details><summary>Is my auth header safe?</summary><p>It is stored to make the calls and never shown again, not even to you. Use a token that only works for this endpoint.</p></details>
-      <details><summary>Can it remind my AI agent?</summary><p>Yes. Point it at a Wezzet webhook inbox and have the agent read the inbox, or use an endpoint that starts your agent.</p></details>
-    </section>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/cron">Cron expression helper</a></li><li><a href="/webhook">Webhook inbox</a></li><li><a href="/watch">Page watcher</a></li><li><a href="/timestamp">Timestamp converter</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/schedule">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>

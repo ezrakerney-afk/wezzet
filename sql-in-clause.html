@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SQL IN clause generator","url":"https://wezzet.com/sql-in-clause","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste a column of values and get a SQL IN (...) clause with proper quoting, duplicates removed, and long lists split for Oracle's 1,000 limit. Free."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it work with Excel columns?","acceptedAnswer":{"@type":"Answer","text":"Yes. Copy a column and paste it; each cell is one line."}},{"@type":"Question","name":"What about NULL?","acceptedAnswer":{"@type":"Answer","text":"IN never matches NULL. Add OR column IS NULL if you need it."}},{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SQL IN clause generator","url":"https://wezzet.com/sql-in-clause","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste a column of values and get a SQL IN (...) clause with proper quoting, duplicates removed, and long lists split for Oracle's 1,000 limit. Free."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -63,8 +63,8 @@
 <h3>Very long lists</h3>
 <p>Oracle allows at most 1,000 items in one IN list, so longer lists are split and joined with OR. For tens of thousands of values, loading them into a temporary table and joining is usually faster.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Does it work with Excel columns?</summary><p>Yes. Copy a column and paste it; each cell is one line.</p></details><details><summary>What about NULL?</summary><p>IN never matches NULL. Add OR column IS NULL if you need it.</p></details><details><summary>Is my data uploaded?</summary><p>No.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/json-to-sql">JSON to SQL INSERT</a></li><li><a href="/mock-data">Mock data generator</a></li><li><a href="/csv-to-sql">CSV to SQL</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/sql-in-clause">FAQ</a></p>
   </div>
 </main>
 

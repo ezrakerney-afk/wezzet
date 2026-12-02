@@ -53,10 +53,6 @@
     </form>
     <p class="hint" id="sum" aria-live="polite"></p>
     <div class="dns-wrap" id="out" hidden><table class="plain"><thead><tr><th>Type</th><th>Value</th><th>TTL (s)</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>Where do the answers come from?</summary><p>From Cloudflare public DNS (1.1.1.1), so you see what the internet sees right now, not your local cache.</p></details><details><summary>Can I do a reverse lookup?</summary><p>Yes. Type an IPv4 address and you get its PTR record (the host name).</p></details><details><summary>What is TTL?</summary><p>Time to live: how many seconds resolvers may cache the record before asking again.</p></details><details><summary>Is there an API?</summary><p>Yes: wezzet.com/api/dns?name=example.com&type=MX returns plain text, or JSON with &fmt=json.</p></details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">About DNS records</h2>
 <p>DNS (Domain Name System) turns a domain name into the addresses and settings computers need.</p>
 <h3>Record types</h3>
@@ -69,6 +65,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/status">HTTP status checker</a></li><li><a href="/domains">Domain name search</a></li><li><a href="/url-parser">URL parser</a></li><li><a href="/read">Web page to text</a></li><li><a href="/extract-links">Extract links</a></li><li><a href="/url-encode">URL encode</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/dns">FAQ</a></p>
   </div>
 </main>
 

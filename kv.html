@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/assets/workspace.css?v=2">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
 <link rel="stylesheet" href="/assets/kit.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Key-value store","url":"https://wezzet.com/kv","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A small free key-value database you can read and write with plain URLs. Shared memory for AI agents, counters, and settings for small apps. No account needed."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much can it hold?","acceptedAnswer":{"@type":"Answer","text":"1,000 keys per store, up to 100 KB each. Stores stay for 90 days after the last write."}},{"@type":"Question","name":"Is it private?","acceptedAnswer":{"@type":"Answer","text":"Yes by default: reading and writing need the key. Tick Anyone can read to let public pages read values. Writing always needs the key."}},{"@type":"Question","name":"Can I count things?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add incr=1 and the value is added to the number already stored."}},{"@type":"Question","name":"Should I store passwords here?","acceptedAnswer":{"@type":"Answer","text":"No. Never store secrets. Use the secret drop to hand over a password once."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Key-value store","url":"https://wezzet.com/kv","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A small free key-value database you can read and write with plain URLs. Shared memory for AI agents, counters, and settings for small apps. No account needed."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="kv">
 <a class="skip-link" href="#main">Skip to Key-value store</a>
@@ -84,13 +84,8 @@
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/kv/new</code></li><li><code>https://wezzet.com/api/kv/set?id=ID&amp;key=KEY&amp;k=name&amp;v=value</code></li><li><code>https://wezzet.com/api/kv/ID/name?key=KEY</code></li><li><code>https://wezzet.com/api/kv/set?id=ID&amp;key=KEY&amp;k=visits&amp;v=1&amp;incr=1</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>kv_set</code>, <code>kv_get</code>, <code>kv_list</code>.</p><p>Tell your AI: “Use key-value store from wezzet.com/tools.txt”.</p></div>
     </div></section>
-    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
-      <details><summary>How much can it hold?</summary><p>1,000 keys per store, up to 100 KB each. Stores stay for 90 days after the last write.</p></details>
-      <details><summary>Is it private?</summary><p>Yes by default: reading and writing need the key. Tick Anyone can read to let public pages read values. Writing always needs the key.</p></details>
-      <details><summary>Can I count things?</summary><p>Yes. Add incr=1 and the value is added to the number already stored.</p></details>
-      <details><summary>Should I store passwords here?</summary><p>No. Never store secrets. Use the secret drop to hand over a password once.</p></details>
-    </section>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/paste">Notes (paste bin)</a></li><li><a href="/mock-api">Mock API</a></li><li><a href="/forms">Forms</a></li><li><a href="/json">JSON formatter</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/kv">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>

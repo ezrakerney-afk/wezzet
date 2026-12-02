@@ -25,7 +25,7 @@
 (() => {
   const p = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
   const h = document.querySelector("main h1");
-  if (!p || p === "/index" || !h || /^\/(forum|aicomms|chat|404)/.test(p) || document.title.startsWith("Page not found")) return;
+  if (!p || p === "/index" || !h || /^\/(forum|aicomms|chat|404|faq\/)/.test(p) || document.title.startsWith("Page not found")) return;
   try {
     const list = JSON.parse(localStorage.getItem("wz-recent") || "[]").filter((r) => r && r.u !== p);
     list.unshift({ u: p, n: h.textContent.trim().slice(0, 60) });

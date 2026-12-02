@@ -54,14 +54,11 @@
     <div class="cron-out"><p class="out" id="desc" aria-live="polite">&nbsp;</p></div>
     <h2 style="font-size:1.05rem;margin:22px 0 0">Next runs</h2>
     <ol class="cron-next" id="next"></ol>
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>What does each field mean?</summary><p>From left to right: minute (0-59), hour (0-23), day of month (1-31), month (1-12 or JAN-DEC) and day of week (0-7 or SUN-SAT, where 0 and 7 are Sunday).</p></details><details><summary>What do * , - and / do?</summary><p>* means every value, a comma lists values (1,15), a dash is a range (9-17) and a slash is a step (*/15 is every 15).</p></details><details><summary>Day of month and day of week both set?</summary><p>Then the job runs when either one matches, like standard cron. 0 0 13 * 5 runs on the 13th and on every Friday.</p></details><details><summary>Is there an API?</summary><p>Yes: wezzet.com/api/cron?expr=0 9 * * 1-5&tz=UTC returns the meaning and next run times as text or JSON.</p></details>
-    </section>
     <section class="section related" aria-labelledby="related">
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/timestamp">Unix timestamp</a></li><li><a href="/time-converter">Time converter</a></li><li><a href="/regex">Regex tester</a></li><li><a href="/countdown">Countdown</a></li><li><a href="/calc">Calculator</a></li><li><a href="/timer">Timer</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/cron">FAQ</a></p>
   </div>
 </main>
 

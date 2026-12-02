@@ -201,3 +201,6 @@ for (const s of specs) for (const a of s.aliases || []) {
 }
 fs.writeFileSync(rdPath, rd);
 console.log(`${specs.length} developer tool pages + hub`);
+
+// FAQs live on their own pages (/faq/<slug>): move them out of the pages just written.
+(await import('node:child_process')).execFileSync('python3', [path.join(root, 'scripts/faq-pages.py'), 'developer.html', ...specs.map((s) => s.slug + '.html')], { stdio: 'inherit' });

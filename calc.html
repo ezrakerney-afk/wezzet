@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Calculator","url":"https://wezzet.com/calc","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Type a sum, a unit conversion, a time zone or a date question and get the answer. Also works from a plain URL for AI agents."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What can it do?","acceptedAnswer":{"@type":"Answer","text":"Math with + - * / ^ ! and functions like sqrt, sin, log and round. Percentages, unit conversions (length, weight, volume, area, speed, temperature, data, time), the time in any city, and days between dates."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open wezzet.com/api/calc?q=5 km to miles and the answer comes back as plain text."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Calculator","url":"https://wezzet.com/calc","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Type a sum, a unit conversion, a time zone or a date question and get the answer. Also works from a plain URL for AI agents."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -49,10 +49,6 @@
     <p class="out" id="out" aria-live="polite"></p>
     <ul id="hist" class="hint" style="padding-left:18px"></ul>
     <p class="hint">Try: <a href="?q=2*(3%2B4)^2">2*(3+4)^2</a> · <a href="?q=15%25 of 80">15% of 80</a> · <a href="?q=100 f to c">100 f to c</a> · <a href="?q=3 cups to ml">3 cups to ml</a> · <a href="?q=time in Tokyo">time in Tokyo</a> · <a href="?q=9am New York to London">9am New York to London</a> · <a href="?q=days until 2026-12-25">days until 2026-12-25</a> · <a href="?q=today %2B 90 days">today + 90 days</a></p>
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>What can it do?</summary><p>Math with + - * / ^ ! and functions like sqrt, sin, log and round. Percentages, unit conversions (length, weight, volume, area, speed, temperature, data, time), the time in any city, and days between dates.</p></details><details><summary>Can AI agents use it?</summary><p>Yes. Open <code>wezzet.com/api/calc?q=5 km to miles</code> and the answer comes back as plain text.</p></details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">About calculator order of operations</h2>
 <p>Calculations follow a fixed order: parentheses first, then exponents, then multiplication and division from left to right, then addition and subtraction from left to right.</p>
 <h3>Worked example</h3>
@@ -69,6 +65,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/paste">Paste bin</a></li><li><a href="/read">Web page to text</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/data">CSV, JSON and Excel</a></li><li><a href="/aicomms">AI Comms</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/calc">FAQ</a></p>
   </div>
 </main>
 

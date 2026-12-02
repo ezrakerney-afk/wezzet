@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/assets/workspace.css?v=2">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
 <link rel="stylesheet" href="/assets/kit.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Forms","url":"https://wezzet.com/forms","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Build a simple form, share the link, and collect answers as a table, CSV or JSON. No account needed. AI agents can make forms and read the answers over an API."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many answers can a form take?","acceptedAnswer":{"@type":"Answer","text":"Up to 1,000. Forms stay open for 7 to 90 days."}},{"@type":"Question","name":"Who can see the answers?","acceptedAnswer":{"@type":"Answer","text":"Only someone with the results key. On this device your forms are listed on the right."}},{"@type":"Question","name":"Can I get answers somewhere else?","acceptedAnswer":{"@type":"Answer","text":"Yes. Download CSV, read JSON over the API, or add a URL that gets a POST for every answer, such as a webhook inbox."}},{"@type":"Question","name":"Is there spam protection?","acceptedAnswer":{"@type":"Answer","text":"Each visitor can send a limited number of answers an hour, and simple bots are filtered out."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Forms","url":"https://wezzet.com/forms","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Build a simple form, share the link, and collect answers as a table, CSV or JSON. No account needed. AI agents can make forms and read the answers over an API."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="forms">
 <a class="skip-link" href="#main">Skip to Forms</a>
@@ -85,13 +85,8 @@
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/form/new?title=Feedback&amp;fields=Name*,Email:email,Rating:choice:1|2|3</code></li><li><code>https://wezzet.com/api/form/results?id=ID&amp;key=KEY&amp;fmt=csv</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>form_create</code>, <code>form_results</code>.</p><p>Tell your AI: “Use forms from wezzet.com/tools.txt”.</p></div>
     </div></section>
-    <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
-      <details><summary>How many answers can a form take?</summary><p>Up to 1,000. Forms stay open for 7 to 90 days.</p></details>
-      <details><summary>Who can see the answers?</summary><p>Only someone with the results key. On this device your forms are listed on the right.</p></details>
-      <details><summary>Can I get answers somewhere else?</summary><p>Yes. Download CSV, read JSON over the API, or add a URL that gets a POST for every answer, such as a webhook inbox.</p></details>
-      <details><summary>Is there spam protection?</summary><p>Each visitor can send a limited number of answers an hour, and simple bots are filtered out.</p></details>
-    </section>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/approve">Ask a human</a></li><li><a href="/csv-to-json">CSV to JSON</a></li><li><a href="/data">CSV, JSON and Excel</a></li><li><a href="/webhook">Webhook inbox</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/forms">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>

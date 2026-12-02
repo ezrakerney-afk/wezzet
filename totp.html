@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TOTP and 2FA code generator","url":"https://wezzet.com/totp","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate live 6 or 8 digit TOTP codes from a Base32 secret or otpauth:// link, make new secrets and setup QR codes for authenticator apps. For testing."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the secret sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Codes and QR codes are made in your browser with Web Crypto."}},{"@type":"Question","name":"Why does my code differ from my phone?","acceptedAnswer":{"@type":"Answer","text":"Usually the clock or the settings. Check the digits, period and algorithm match the link."}},{"@type":"Question","name":"Can it do HOTP (counter-based)?","acceptedAnswer":{"@type":"Answer","text":"No, only time-based codes, which is what nearly every service uses."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TOTP and 2FA code generator","url":"https://wezzet.com/totp","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate live 6 or 8 digit TOTP codes from a Base32 secret or otpauth:// link, make new secrets and setup QR codes for authenticator apps. For testing."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -63,8 +63,8 @@
 <p>If codes don't match, first check the clock: a phone or server a minute off gives wrong codes. Most servers accept one step either side. Google Authenticator and many apps ignore SHA-256, SHA-512 and 8 digits, so stick with the defaults for real users.</p>
 <p>Use this page for development and testing. Don't paste the secret of an account you care about into any website, including this one.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is the secret sent anywhere?</summary><p>No. Codes and QR codes are made in your browser with Web Crypto.</p></details><details><summary>Why does my code differ from my phone?</summary><p>Usually the clock or the settings. Check the digits, period and algorithm match the link.</p></details><details><summary>Can it do HOTP (counter-based)?</summary><p>No, only time-based codes, which is what nearly every service uses.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/qr">QR code generator</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/nanoid">Nano ID, UUID v7 and ULID generator</a></li><li><a href="/random-string">Random string generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/ssh-key-generator">SSH key generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/password">Password generator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/totp">FAQ</a></p>
   </div>
 </main>
 

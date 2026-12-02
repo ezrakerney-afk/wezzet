@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SemVer calculator","url":"https://wezzet.com/semver","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Parse a semantic version, compare two versions, see the next major, minor, patch and pre-release versions, and test npm ranges like ^1.2.0 or ~2.4."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is 1.10.0 higher than 1.9.0?","acceptedAnswer":{"@type":"Answer","text":"Each part is compared as a number, not as text, so 10 is more than 9."}},{"@type":"Question","name":"Is \"v1.2.3\" valid?","acceptedAnswer":{"@type":"Answer","text":"The v prefix is common in tags and is accepted here, but the version itself is 1.2.3."}},{"@type":"Question","name":"Does this match npm exactly?","acceptedAnswer":{"@type":"Answer","text":"It follows the same rules for comparison, caret, tilde, x-ranges, hyphen ranges and pre-releases. Very unusual ranges may differ."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SemVer calculator","url":"https://wezzet.com/semver","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Parse a semantic version, compare two versions, see the next major, minor, patch and pre-release versions, and test npm ranges like ^1.2.0 or ~2.4."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -64,8 +64,8 @@
 <h3>Pre-releases in ranges</h3>
 <p>Following npm, a pre-release only matches a range if a comparator mentions the same version with a pre-release, so <code>^1.2.0</code> doesn't pick up <code>1.5.0-beta.1</code>.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Why is 1.10.0 higher than 1.9.0?</summary><p>Each part is compared as a number, not as text, so 10 is more than 9.</p></details><details><summary>Is &quot;v1.2.3&quot; valid?</summary><p>The v prefix is common in tags and is accepted here, but the version itself is 1.2.3.</p></details><details><summary>Does this match npm exactly?</summary><p>It follows the same rules for comparison, caret, tilde, x-ranges, hyphen ranges and pre-releases. Very unusual ranges may differ.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/github-url-parser">GitHub URL parser</a></li><li><a href="/git-commands">Git commands cheat sheet</a></li><li><a href="/gitignore-generator">.gitignore generator</a></li><li><a href="/commit-message">Commit message builder</a></li><li><a href="/branch-name">Git branch name generator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/semver">FAQ</a></p>
   </div>
 </main>
 

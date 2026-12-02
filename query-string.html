@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Query string parser and builder","url":"https://wezzet.com/query-string","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Decode every parameter in a URL query string into readable JSON, or build a properly encoded query string from JSON or key=value lines. Free."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is + a space?","acceptedAnswer":{"@type":"Answer","text":"In query strings, yes: form encoding writes spaces as +. Tick \"Spaces as %20\" if the receiving system expects %20."}},{"@type":"Question","name":"Can I build nested objects?","acceptedAnswer":{"@type":"Answer","text":"Yes. {\"filter\":{\"color\":\"red\"}} becomes filter[color]=red, the common bracket style."}},{"@type":"Question","name":"Is my URL sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Query string parser and builder","url":"https://wezzet.com/query-string","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Decode every parameter in a URL query string into readable JSON, or build a properly encoded query string from JSON or key=value lines. Free."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -61,8 +61,8 @@
 <h3>Repeated keys</h3>
 <p>A key can appear more than once, like <code>color=red&amp;color=blue</code>. The parser shows it as an array. Some frameworks (PHP, Rails) expect <code>color[]=red</code> instead; tick "Arrays as key[]" when building for them.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is + a space?</summary><p>In query strings, yes: form encoding writes spaces as +. Tick "Spaces as %20" if the receiving system expects %20.</p></details><details><summary>Can I build nested objects?</summary><p>Yes. {"filter":{"color":"red"}} becomes filter[color]=red, the common bracket style.</p></details><details><summary>Is my URL sent anywhere?</summary><p>No.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/http-client">HTTP client</a></li><li><a href="/curl-converter">cURL converter</a></li><li><a href="/curl-builder">cURL command builder</a></li><li><a href="/url-cleaner">URL cleaner</a></li><li><a href="/utm-builder">UTM link builder</a></li><li><a href="/url-parser">URL parser</a></li><li><a href="/url-encode">URL encode and decode</a></li><li><a href="/status">URL status checker</a></li><li><a href="/dns">DNS lookup</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/query-string">FAQ</a></p>
   </div>
 </main>
 

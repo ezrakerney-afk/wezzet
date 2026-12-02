@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SSH key generator","url":"https://wezzet.com/ssh-key-generator","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate SSH key pairs in OpenSSH format, plus PEM and JWK, with the SHA-256 fingerprint. Ed25519, RSA 2048 to 4096 and ECDSA. Made in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the private key sent to Wezzet?","acceptedAnswer":{"@type":"Answer","text":"No. It is generated with Web Crypto in your browser and is gone when you close the page."}},{"@type":"Question","name":"Why does RSA 4096 take a moment?","acceptedAnswer":{"@type":"Answer","text":"Finding large primes takes a second or two."}},{"@type":"Question","name":"Can I use these keys for JWTs?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste the PKCS#8 PEM into the JWT generator."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"SSH key generator","url":"https://wezzet.com/ssh-key-generator","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate SSH key pairs in OpenSSH format, plus PEM and JWK, with the SHA-256 fingerprint. Ed25519, RSA 2048 to 4096 and ECDSA. Made in your browser."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -69,8 +69,8 @@
 <p><b>Ed25519</b> is short, fast and supported by every current SSH server. Choose <b>RSA 3072 or 4096</b> only for old systems that lack it. These keys have no passphrase; add one with <code>ssh-keygen -p -f keyfile</code>.</p>
 <p>For keys that guard production servers, generating them locally with <code>ssh-keygen</code> is still the safest habit.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is the private key sent to Wezzet?</summary><p>No. It is generated with Web Crypto in your browser and is gone when you close the page.</p></details><details><summary>Why does RSA 4096 take a moment?</summary><p>Finding large primes takes a second or two.</p></details><details><summary>Can I use these keys for JWTs?</summary><p>Yes. Paste the PKCS#8 PEM into the <a href="/jwt-generator">JWT generator</a>.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/nanoid">Nano ID, UUID v7 and ULID generator</a></li><li><a href="/random-string">Random string generator</a></li><li><a href="/totp">TOTP and 2FA code generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/password">Password generator</a></li><li><a href="/encryption-key-generator">Encryption key generator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/ssh-key-generator">FAQ</a></p>
   </div>
 </main>
 

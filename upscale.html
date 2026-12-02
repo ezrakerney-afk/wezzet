@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/ai-tools.css?v=1">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "AI image upscaler", "url": "https://wezzet.com/upscale", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make small or blurry pictures 2x or 4x bigger and sharper with AI. Free, no sign-up, and your photos never leave your device."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are my photos uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The Real-ESRGAN model is about 5 MB and runs in your browser."}}, {"@type": "Question", "name": "2× or 4×?", "acceptedAnswer": {"@type": "Answer", "text": "2× is quicker and looks the most natural. 4× is for very small images, icons and old web photos."}}, {"@type": "Question", "name": "Can it fix any blurry photo?", "acceptedAnswer": {"@type": "Answer", "text": "It sharpens edges and removes JPEG blocks, but it can't recover detail that isn't there. Faces and text that are only a few pixels wide may look painted."}}, {"@type": "Question", "name": "Is there a size limit?", "acceptedAnswer": {"@type": "Answer", "text": "Big images are shrunk first so the result stays under about 36 megapixels. Large photos take longer, especially on phones."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"AI image upscaler","url":"https://wezzet.com/upscale","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Make small or blurry pictures 2x or 4x bigger and sharper with AI. Free, no sign-up, and your photos never leave your device."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -75,10 +75,6 @@
     </div>
     <p class="ai-credit">Model: <a href="https://github.com/xinntao/Real-ESRGAN" rel="noopener">Real-ESRGAN</a> General x4v3 by Xintao Wang et al. (<a href="/models/LICENSE-realesrgan.txt">BSD 3-Clause</a>), run with <a href="https://github.com/microsoft/onnxruntime" rel="noopener">ONNX Runtime Web</a> (MIT).</p>
 
-    <section class="section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions</h2>
-      <details><summary>Are my photos uploaded?</summary><p>No. The Real-ESRGAN model is about 5 MB and runs in your browser.</p></details><details><summary>2× or 4×?</summary><p>2× is quicker and looks the most natural. 4× is for very small images, icons and old web photos.</p></details><details><summary>Can it fix any blurry photo?</summary><p>It sharpens edges and removes JPEG blocks, but it can&#x27;t recover detail that isn&#x27;t there. Faces and text that are only a few pixels wide may look painted.</p></details><details><summary>Is there a size limit?</summary><p>Big images are shrunk first so the result stays under about 36 megapixels. Large photos take longer, especially on phones.</p></details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">About upscaling</h2>
 <p>Normal resizing stretches pixels, so a bigger picture looks soft. An AI upscaler has learned what sharp photos look like and redraws the edges and textures at the new size.</p>
 <h3>Best uses</h3>
@@ -90,6 +86,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/resize">Resize image</a></li><li><a href="/compress">Compress image</a></li><li><a href="/remove-bg">Remove background</a></li><li><a href="/crop">Crop image</a></li><li><a href="/image">Image converter</a></li><li><a href="/describe-image">Describe image</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/upscale">FAQ</a></p>
   </div>
 </main>
 

@@ -53,17 +53,6 @@
   .buy a { color: var(--ink); }
   #results-wrap h2, #ideas h2 { margin-top: 32px; }
 </style>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type": "Question", "name": "How does this domain checker work?", "acceptedAnswer": {"@type": "Answer", "text": "It asks each domain registry directly using RDAP, the official replacement for WHOIS. If a registry has no record of the name, it's available to register."}},
-    {"@type": "Question", "name": "What does 'probably available' mean?", "acceptedAnswer": {"@type": "Answer", "text": "Some registries can't be asked directly from a browser, so the checker looks the name up in DNS instead. No DNS record usually means the name is free, but a few registered names have no DNS, so confirm at a registrar before you count on it."}},
-    {"@type": "Question", "name": "Does checking a domain let someone buy it first?", "acceptedAnswer": {"@type": "Answer", "text": "Searches here go straight from your browser to the registries and aren't stored or shared by Wezzet. When you're ready to buy, go straight to a registrar."}}
-  ]
-}
-</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -95,25 +84,6 @@
       </div>
     </section>
 
-    <section class="section faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Questions</h2>
-      <details>
-        <summary>How does the checker work?</summary>
-        <p>It asks each domain registry directly using RDAP, the official replacement for WHOIS. If the registry has no record of the name, it's available to register.</p>
-      </details>
-      <details>
-        <summary>What does "probably available" mean?</summary>
-        <p>For some endings the checker can only look at DNS, which is usually but not always right. Confirm at a registrar.</p>
-      </details>
-      <details>
-        <summary>Why does a registrar say an "available" name costs a lot?</summary>
-        <p>It may be a premium name: available, but priced higher by the registry.</p>
-      </details>
-      <details>
-        <summary>Are my searches saved?</summary>
-        <p>No. Searches go straight from your browser to the registries.</p>
-      </details>
-    </section>
     <section class="guide" aria-labelledby="how"><h2 id="how">About domain names</h2>
 <p>A domain name has a name and an ending called a top-level domain (TLD), such as .com, .org or a country code like .uk or .de.</p>
 <h3>Choosing a name</h3>
@@ -129,6 +99,7 @@
       <h2 id="related">Related tools</h2>
       <ul><li><a href="/words">Word counter</a></li><li><a href="/case">Case converter</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/data">CSV, JSON and Excel</a></li><li><a href="/password">Password generator</a></li><li><a href="/qr">QR code</a></li></ul>
     </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/domains">FAQ</a></p>
   </div>
 </main>
 

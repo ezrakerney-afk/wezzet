@@ -368,3 +368,6 @@ for (const [slug, p] of Object.entries(PAGES)) fs.writeFileSync(new URL(slug + '
 fs.writeFileSync(new URL('agents.html', root), hub());
 fs.writeFileSync(new URL('view.html', root), view());
 console.log('wrote', Object.keys(PAGES).length + 2, 'pages');
+
+// FAQs live on their own pages (/faq/<slug>): move them out of the pages just written.
+(await import('node:child_process')).execFileSync('python3', [new URL('scripts/faq-pages.py', root).pathname, 'agents.html', ...Object.keys(PAGES).map((s) => s + '.html')], { stdio: 'inherit' });

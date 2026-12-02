@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Nano ID, UUID v7 and ULID generator","url":"https://wezzet.com/nanoid","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate Nano IDs with any length and alphabet, time-ordered UUID v7, UUID v4 and ULIDs in bulk. Uses your browser's secure random numbers."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How short can a Nano ID be?","acceptedAnswer":{"@type":"Answer","text":"It depends on how many you make. Around 10 to 12 URL-safe characters is plenty for most apps, as long as you reject duplicates on insert."}},{"@type":"Question","name":"Can I read the time back from a UUID v7 or ULID?","acceptedAnswer":{"@type":"Answer","text":"Yes. The first 48 bits are the Unix time in milliseconds. The UUID tool decodes v7."}},{"@type":"Question","name":"Are IDs sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. They are made in your browser."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Nano ID, UUID v7 and ULID generator","url":"https://wezzet.com/nanoid","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate Nano IDs with any length and alphabet, time-ordered UUID v7, UUID v4 and ULIDs in bulk. Uses your browser's secure random numbers."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -61,8 +61,8 @@
 <h3>How safe is it?</h3>
 <p>Every character comes from <code>crypto.getRandomValues</code> with no modulo bias. Time-based IDs reveal when they were made, so use Nano ID or v4 when that matters.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>How short can a Nano ID be?</summary><p>It depends on how many you make. Around 10 to 12 URL-safe characters is plenty for most apps, as long as you reject duplicates on insert.</p></details><details><summary>Can I read the time back from a UUID v7 or ULID?</summary><p>Yes. The first 48 bits are the Unix time in milliseconds. The <a href="/uuid">UUID tool</a> decodes v7.</p></details><details><summary>Are IDs sent anywhere?</summary><p>No. They are made in your browser.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/password">Password generator</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/random-string">Random string generator</a></li><li><a href="/totp">TOTP and 2FA code generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/ssh-key-generator">SSH key generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/encryption-key-generator">Encryption key generator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/nanoid">FAQ</a></p>
   </div>
 </main>
 

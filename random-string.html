@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <link rel="stylesheet" href="/assets/dev.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Random string generator","url":"https://wezzet.com/random-string","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate random strings from the characters you choose, or random hex and Base64 tokens for API keys and secrets. Secure randomness, made in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Math.random used?","acceptedAnswer":{"@type":"Answer","text":"No. It uses crypto.getRandomValues and avoids modulo bias."}},{"@type":"Question","name":"What is Base64 URL?","acceptedAnswer":{"@type":"Answer","text":"Base64 with - and _ instead of + and /, and no padding, so it is safe in URLs and file names."}},{"@type":"Question","name":"Is anything saved?","acceptedAnswer":{"@type":"Answer","text":"No. Strings exist only in this page."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Random string generator","url":"https://wezzet.com/random-string","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Generate random strings from the characters you choose, or random hex and Base64 tokens for API keys and secrets. Secure randomness, made in your browser."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -59,8 +59,8 @@
 <p>Strength comes from the number of random bits. 128 bits (32 hex characters, or 22 Base64 characters) is beyond guessing for API keys, session tokens and webhook secrets. For signing keys such as HS256 JWT secrets, use at least 256 bits.</p>
 <p>The page shows the bits for your settings. Removing look-alikes like 0/O and 1/l/I makes strings easier to read aloud but slightly weaker per character, so make them a little longer.</p>
 </section>
-<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2><details><summary>Is Math.random used?</summary><p>No. It uses crypto.getRandomValues and avoids modulo bias.</p></details><details><summary>What is Base64 URL?</summary><p>Base64 with - and _ instead of + and /, and no padding, so it is safe in URLs and file names.</p></details><details><summary>Is anything saved?</summary><p>No. Strings exist only in this page.</p></details></section>
 <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/developer">All developer tools</a></li><li><a href="/password">Password generator</a></li><li><a href="/sha256-generator">SHA-256 hash generator</a></li><li><a href="/nanoid">Nano ID, UUID v7 and ULID generator</a></li><li><a href="/totp">TOTP and 2FA code generator</a></li><li><a href="/jwt-generator">JWT generator</a></li><li><a href="/ssh-key-generator">SSH key generator</a></li><li><a href="/jwt-decoder">JWT decoder</a></li><li><a href="/uuid-generator">UUID generator</a></li><li><a href="/encryption-key-generator">Encryption key generator</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/random-string">FAQ</a></p>
   </div>
 </main>
 
