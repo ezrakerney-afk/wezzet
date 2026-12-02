@@ -1,5 +1,5 @@
 {
-  "count": 1236,
+  "count": 1282,
   "pages": [
     {
       "url": "/image-effects",
@@ -24,6 +24,14 @@
     {
       "url": "/audio-tools",
       "name": "audio editor and generators"
+    },
+    {
+      "url": "/business-documents",
+      "name": "invoice, receipt and quote maker"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "date and time tools"
     },
     {
       "url": "/agents",
@@ -5391,6 +5399,236 @@
       "url": "/audio-tools",
       "name": "Silence generator",
       "link": "/audio-tools?t=silence-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Invoice generator",
+      "link": "/business-documents?d=invoice-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Hourly invoice (time and rate)",
+      "link": "/business-documents?d=hourly-invoice"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Proforma invoice",
+      "link": "/business-documents?d=proforma-invoice"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Bill generator",
+      "link": "/business-documents?d=bill-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Credit note",
+      "link": "/business-documents?d=credit-note"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Quote generator",
+      "link": "/business-documents?d=quote-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Estimate generator",
+      "link": "/business-documents?d=estimate-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Purchase order",
+      "link": "/business-documents?d=purchase-order"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Receipt generator",
+      "link": "/business-documents?d=receipt-generator"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Rent receipt",
+      "link": "/business-documents?d=rent-receipt"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Donation receipt",
+      "link": "/business-documents?d=donation-receipt"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Packing slip",
+      "link": "/business-documents?d=packing-slip"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Delivery note",
+      "link": "/business-documents?d=delivery-note"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Expense report",
+      "link": "/business-documents?d=expense-report"
+    },
+    {
+      "url": "/business-documents",
+      "name": "Timesheet",
+      "link": "/business-documents?d=timesheet"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Add or subtract from a date",
+      "link": "/date-time-tools?t=date-add"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Business days between dates",
+      "link": "/date-time-tools?t=working-days"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Add business days to a date",
+      "link": "/date-time-tools?t=add-business-days"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Day of the week finder",
+      "link": "/date-time-tools?t=day-of-week"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Week number (ISO and US)",
+      "link": "/date-time-tools?t=week-number"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Day of the year",
+      "link": "/date-time-tools?t=day-of-year"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Leap year checker",
+      "link": "/date-time-tools?t=leap-year"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Printable month calendar",
+      "link": "/date-time-tools?t=month-calendar"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "List every weekday between dates",
+      "link": "/date-time-tools?t=list-dates"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Nth weekday of a month",
+      "link": "/date-time-tools?t=nth-weekday"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Moon phase for a date",
+      "link": "/date-time-tools?t=moon-phase"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Julian date converter",
+      "link": "/date-time-tools?t=julian-date"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Date format converter",
+      "link": "/date-time-tools?t=date-formats"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Relative time (\"3 days ago\")",
+      "link": "/date-time-tools?t=relative-time"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Date halfway between two dates",
+      "link": "/date-time-tools?t=midpoint-date"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Zodiac sign by birthday",
+      "link": "/date-time-tools?t=zodiac-sign"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Time between two times",
+      "link": "/date-time-tools?t=time-duration"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Add or subtract time",
+      "link": "/date-time-tools?t=add-time"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Add up hours and minutes",
+      "link": "/date-time-tools?t=sum-durations"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Hours and minutes to decimal",
+      "link": "/date-time-tools?t=hours-to-decimal"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Decimal hours to hours and minutes",
+      "link": "/date-time-tools?t=decimal-to-hours"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Seconds to hours, minutes and seconds",
+      "link": "/date-time-tools?t=seconds-to-hms"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Work hours and pay (time card)",
+      "link": "/date-time-tools?t=work-hours"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "12-hour and 24-hour time converter",
+      "link": "/date-time-tools?t=12-24-hour"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Sleep cycle calculator",
+      "link": "/date-time-tools?t=sleep-calculator"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Time zone converter",
+      "link": "/date-time-tools?t=timezone-converter"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Meeting planner across time zones",
+      "link": "/date-time-tools?t=meeting-planner"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "UTC offset and daylight saving",
+      "link": "/date-time-tools?t=utc-offset"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "World clock",
+      "link": "/date-time-tools?t=world-clock"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Pomodoro timer",
+      "link": "/date-time-tools?t=pomodoro"
+    },
+    {
+      "url": "/date-time-tools",
+      "name": "Interval timer (HIIT)",
+      "link": "/date-time-tools?t=interval-timer"
     }
   ],
   "calculatorFeatures": [
@@ -6005,5 +6243,5 @@
       "link": "/calculators?calc=Free+fall+time+%28s%29"
     }
   ],
-  "countingNote": "Every public tool and feature destination. The 417 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination. The 463 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
 }

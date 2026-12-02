@@ -26,7 +26,9 @@ studios = [('/image-effects', 'fx', (root / 'assets/image-effects.js').read_text
            ('/data-tools', 't', text_js.split(DATA_MARK, 1)[1]),
            ('/css-generators', 'g', (root / 'assets/css-tools.js').read_text(encoding='utf8')),
            ('/pdf-tools', 't', (root / 'assets/pdf-tools.js').read_text(encoding='utf8')),
-           ('/audio-tools', 't', (root / 'assets/audio-tools.js').read_text(encoding='utf8'))]
+           ('/audio-tools', 't', (root / 'assets/audio-tools.js').read_text(encoding='utf8')),
+           ('/business-documents', 'd', (root / 'assets/doc-maker.js').read_text(encoding='utf8')),
+           ('/date-time-tools', 't', (root / 'assets/time-tools.js').read_text(encoding='utf8'))]
 for url, param, js in studios:
     features += [{'url': url, 'name': name, 'link': f'{url}?{param}={slug}'} for name, slug in ROW.findall(js)]
 collections = {f['url'] for f in features}

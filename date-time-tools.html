@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date and Time Tools: 30+ Free Calculators, Converters and Timers | Wezzet</title>
+<meta name="description" content="Free date and time tools: add days to a date, business days, week numbers, time zone converter, meeting planner, world clock, time card, sleep calculator, pomodoro and interval timers.">
+<link rel="canonical" href="https://wezzet.com/date-time-tools">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Date and Time Tools: 30+ Free Calculators, Converters and Timers | Wezzet">
+<meta property="og:url" content="https://wezzet.com/date-time-tools">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Date and time tools | Wezzet", "url": "https://wezzet.com/date-time-tools", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool here is 0% cost: no sign-up, no card and no limit on how often you use it."}}, {"@type": "Question", "name": "Is my data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs with JavaScript in your own browser."}}, {"@type": "Question", "name": "Why does the time zone converter show a different offset in summer?", "acceptedAnswer": {"@type": "Answer", "text": "Many places move their clocks for daylight saving time. The converter checks the rules for the exact date you choose."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/assets/tool-studio.css?v=3">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Date and time tools</h1>
+      <p class="lede">More than 30 tools for dates, times, time zones and timers. Pick one and the answer updates as you type.</p>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
+    </div>
+    <div class="fx-app">
+      <nav class="fx-list" id="dt-list" aria-label="Date and time tools"></nav>
+      <section class="fx-main" aria-labelledby="dt-name">
+        <h2 id="dt-name" class="fx-title">Tool</h2>
+        <div class="fx-opts" id="dt-opts"></div>
+        <p class="note error" id="dt-err" role="alert" hidden></p>
+        <pre class="dt-out" id="dt-out" aria-live="polite"></pre>
+        <div class="fx-actions"><button class="btn" id="dt-run" type="button" hidden>Start</button><button class="btn btn-quiet" id="dt-copy" type="button">Copy result</button></div>
+      </section>
+    </div>
+    <section class="guide" aria-labelledby="how"><h2 id="how">How the date and time tools work</h2>
+<p>Every tool runs in your browser with your device's clock and its built-in time zone database, the same one your calendar uses. Answers update as you type, and you can link to any tool: the address bar changes as you pick one.</p>
+<h3>Dates</h3>
+<p>Adding months keeps the same day of the month where it can: January 31 plus one month is February 28, or 29 in a leap year. Business days count Monday to Friday, and you can paste a list of public holidays to skip. Week numbers follow ISO 8601, where weeks start on Monday and week 1 is the week with the year's first Thursday, and the US system is shown too.</p>
+<h3>Time zones</h3>
+<p>The converter and meeting planner use the full IANA time zone list and handle daylight saving time for the exact date you pick, so a call planned for March still lands at the right hour after the clocks change.</p>
+<h3>Timers</h3>
+<p>The pomodoro and interval timers keep time from the clock rather than counting ticks, so they stay accurate even if your browser slows down a background tab. A tone plays at each change. For a simple countdown or stopwatch, use the <a href="/timer">timer</a>.</p>
+</section>
+    <section class="section faq" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. Every tool here is 0% cost: no sign-up, no card and no limit on how often you use it.</p></details>
+      <details><summary>Is my data uploaded?</summary><p>No. Everything runs with JavaScript in your own browser.</p></details>
+      <details><summary>Why does the time zone converter show a different offset in summer?</summary><p>Many places move their clocks for daylight saving time. The converter checks the rules for the exact date you choose.</p></details>
+    </section>
+    <section class="section" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/age">Age calculator</a></li><li><a href="/countdown">Countdown</a></li><li><a href="/timer">Timer and stopwatch</a></li><li><a href="/timestamp">Unix timestamp converter</a></li><li><a href="/time-converter">Time unit converter</a></li><li><a href="/calculators">Calculators</a></li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/time-tools.js?v=1" defer></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

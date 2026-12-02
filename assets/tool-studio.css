@@ -66,3 +66,61 @@
 .pt-info { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; max-height: 420px; overflow: auto; }
 .at-out { display: grid; gap: 12px; margin-top: 14px; justify-items: start; }
 .at-out audio, .at-out canvas, .at-out .pt-info { width: 100%; }
+/* Date and time tools */
+.fx-opts label > :is(input[type="date"], input[type="time"], input[type="datetime-local"], textarea) { grid-column: 1 / -1; width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 400; }
+.fx-opts label.wide { grid-column: 1 / -1; }
+.fx-opts textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; resize: vertical; }
+.dt-out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; min-height: 64px; font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); overflow-x: auto; }
+.dt-out.dt-live { text-align: center; }
+.dt-out .dt-top, .dt-out .dt-sub { display: block; font-family: inherit; color: var(--ink-soft); }
+.dt-out .dt-top { font-weight: 700; color: #cb2a35; font-size: 1rem; }
+.dt-out .dt-big { display: block; font-size: clamp(3rem, 14vw, 6rem); line-height: 1.1; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.dt-out .dt-sub { font-size: .8rem; white-space: normal; }
+/* Business documents */
+.dm-grid { display: grid; gap: 18px; margin-top: 14px; }
+@media (min-width: 1180px) { .dm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; } .dm-paper-wrap { position: sticky; top: 76px; } }
+.dm-form { display: grid; gap: 12px; }
+.dm-form fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.dm-form legend { font-weight: 700; font-size: .9rem; padding: 0 4px; }
+.dm-form fieldset.dm-two { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.dm-form label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--ink-soft); }
+.dm-form :is(input, select, textarea) { width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 400; font-size: .92rem; min-width: 0; }
+.dm-form input[type="file"] { padding: 6px; }
+.dm-form textarea { min-height: 84px; resize: vertical; }
+.dm-items { display: grid; gap: 6px; overflow-x: auto; }
+.dm-row { display: grid; grid-template-columns: minmax(130px, 2.2fr) repeat(calc(var(--n) - 1), minmax(76px, 1fr)) 30px; gap: 6px; align-items: center; min-width: 420px; }
+.dm-head span { font-size: .75rem; font-weight: 700; color: var(--ink-soft); }
+.dm-x { border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-soft); border-radius: 8px; height: 34px; cursor: pointer; font-size: 1.1rem; }
+.dm-x:hover { color: #cb2a35; border-color: #cb2a35; }
+.dm-paper { background: #fff; color: #1a1a1a; border: 1px solid var(--line); border-radius: 6px; padding: 32px 34px; font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 6px 24px rgb(0 0 0 / .12); overflow-wrap: anywhere; position: relative; }
+.dm-paper h2 { font-size: 1.7rem; margin: 6px 0 0; color: #1a1a1a; letter-spacing: -.01em; }
+.dm-paper h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #777; margin: 0 0 4px; }
+.dm-paper p { margin: 0; }
+.doc-top { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-bottom: 3px solid #cb2a35; padding-bottom: 14px; }
+.doc-logo { max-width: 180px; max-height: 80px; display: block; }
+.doc-meta { margin: 0; display: grid; gap: 2px; font-size: .85rem; }
+.doc-meta div { display: flex; gap: 10px; justify-content: space-between; }
+.doc-meta dt { color: #777; } .doc-meta dd { margin: 0; font-weight: 600; text-align: right; }
+.doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 18px 0; }
+.doc-table { width: 100%; border-collapse: collapse; }
+.doc-table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #555; border-bottom: 1px solid #ccc; padding: 6px 6px; }
+.doc-table td { padding: 7px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+.doc-table .n { text-align: right; white-space: nowrap; }
+.doc-totals { display: flex; justify-content: flex-end; align-items: center; gap: 24px; margin-top: 12px; }
+.doc-totals dl { margin: 0; min-width: 230px; display: grid; gap: 3px; }
+.doc-totals dl div { display: flex; justify-content: space-between; gap: 16px; }
+.doc-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.doc-totals .grand { border-top: 2px solid #1a1a1a; padding-top: 5px; font-weight: 800; font-size: 1.05rem; }
+.doc-stamp { border: 3px solid #cb2a35; color: #cb2a35; font-weight: 900; font-size: 1.5rem; letter-spacing: .15em; text-transform: uppercase; padding: 4px 14px; border-radius: 6px; transform: rotate(-8deg); }
+.doc-notes { margin-top: 22px; color: #333; }
+.doc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px; font-size: .8rem; color: #555; }
+.doc-sign span { display: block; border-bottom: 1px solid #555; height: 34px; margin-bottom: 4px; }
+@media (max-width: 560px) { .dm-paper { padding: 20px 16px; } .doc-parties, .doc-sign { grid-template-columns: 1fr; } .doc-table { font-size: 12px; } .doc-table th, .doc-table td { padding: 6px 3px; }
+  .dm-head { display: none; } .dm-items { gap: 10px; } .dm-row { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 10px; border-bottom: 1px dashed var(--line); } .dm-row > :is(input[type="text"], input[type="date"]) { grid-column: 1 / -1; } .dm-x { width: 44px; justify-self: start; } }
+#dm-print-root { display: none; }
+@media print {
+  html.dm-printing body > :not(#dm-print-root) { display: none !important; }
+  html.dm-printing #dm-print-root { display: block; }
+  #dm-print-root .dm-paper { border: 0; box-shadow: none; padding: 0; }
+  @page { margin: 14mm; }
+}
