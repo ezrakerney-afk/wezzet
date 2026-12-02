@@ -82,6 +82,7 @@
     note($("a-msg"), "");
     $("a-code").hidden = false; $("a-code").textContent = r.code;
     $("a-cmd").textContent = r.command; $("a-copy").disabled = false;
+    try { await navigator.clipboard.writeText(r.command); note($("a-msg"), "Copied the command with your code. Paste it into PowerShell on the PC."); } catch (e) {}
     $("a-wait").textContent = "Waiting for your device… keep this page open.";
     clearInterval(watch);
     watch = setInterval(async () => {
