@@ -1,5 +1,5 @@
 {
-  "count": 1349,
+  "count": 1388,
   "pages": [
     {
       "url": "/image-effects",
@@ -36,6 +36,26 @@
     {
       "url": "/image-utilities",
       "name": "image utilities, mockups and barcodes"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "pdf editor: view, annotate, redact, compare"
+    },
+    {
+      "url": "/qr-scanner",
+      "name": "qr code scanner"
+    },
+    {
+      "url": "/device-tests",
+      "name": "keyboard, mouse and screen tests"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "chart maker"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "word to pdf, html and markdown"
     },
     {
       "url": "/file-tools",
@@ -5189,6 +5209,11 @@
       "link": "/data-tools?t=gcd-lcm"
     },
     {
+      "url": "/data-tools",
+      "name": "SVG optimizer and minifier",
+      "link": "/data-tools?t=svg-optimizer"
+    },
+    {
       "url": "/css-generators",
       "name": "Box shadow",
       "link": "/css-generators?g=box-shadow"
@@ -5870,6 +5895,11 @@
     },
     {
       "url": "/image-utilities",
+      "name": "Signature extractor (transparent PNG)",
+      "link": "/image-utilities?t=signature-extractor"
+    },
+    {
+      "url": "/image-utilities",
       "name": "Meme generator",
       "link": "/image-utilities?t=meme-generator"
     },
@@ -5912,6 +5942,11 @@
       "url": "/image-utilities",
       "name": "Extract frames from a video",
       "link": "/image-utilities?t=video-frames"
+    },
+    {
+      "url": "/image-utilities",
+      "name": "GIF maker from pictures",
+      "link": "/image-utilities?t=gif-maker"
     },
     {
       "url": "/image-utilities",
@@ -5972,6 +6007,186 @@
       "url": "/file-tools",
       "name": "Decrypt a file",
       "link": "/file-tools?t=decrypt-file"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "PDF viewer",
+      "link": "/pdf-editor?t=pdf-viewer"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "Present a PDF as a slideshow",
+      "link": "/pdf-editor?t=pdf-presentation"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "Annotate a PDF",
+      "link": "/pdf-editor?t=pdf-annotate"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "Redact a PDF",
+      "link": "/pdf-editor?t=pdf-redact"
+    },
+    {
+      "url": "/pdf-editor",
+      "name": "Compare two PDFs",
+      "link": "/pdf-editor?t=pdf-compare"
+    },
+    {
+      "url": "/qr-scanner",
+      "name": "Scan a QR code with your camera",
+      "link": "/qr-scanner?t=qr-camera"
+    },
+    {
+      "url": "/qr-scanner",
+      "name": "Read QR codes from a picture",
+      "link": "/qr-scanner?t=qr-image"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Keyboard tester",
+      "link": "/device-tests?t=keyboard-tester"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Mouse button tester",
+      "link": "/device-tests?t=mouse-tester"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Double click tester",
+      "link": "/device-tests?t=double-click-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Click speed test (CPS)",
+      "link": "/device-tests?t=click-speed-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Scroll wheel test",
+      "link": "/device-tests?t=scroll-wheel-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Dead pixel test",
+      "link": "/device-tests?t=dead-pixel-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Stuck pixel fixer",
+      "link": "/device-tests?t=stuck-pixel-fixer"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Backlight bleed test",
+      "link": "/device-tests?t=backlight-bleed-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Screen resolution and display info",
+      "link": "/device-tests?t=screen-info"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Refresh rate test (Hz)",
+      "link": "/device-tests?t=refresh-rate-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Touch screen test",
+      "link": "/device-tests?t=touch-screen-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Speaker test (left and right)",
+      "link": "/device-tests?t=speaker-test"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Gamepad tester",
+      "link": "/device-tests?t=gamepad-tester"
+    },
+    {
+      "url": "/device-tests",
+      "name": "Vibration test",
+      "link": "/device-tests?t=vibration-test"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Bar chart maker",
+      "link": "/chart-maker?t=bar-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Horizontal bar chart maker",
+      "link": "/chart-maker?t=horizontal-bar-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Stacked bar chart maker",
+      "link": "/chart-maker?t=stacked-bar-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Line graph maker",
+      "link": "/chart-maker?t=line-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Area chart maker",
+      "link": "/chart-maker?t=area-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Pie chart maker",
+      "link": "/chart-maker?t=pie-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Donut chart maker",
+      "link": "/chart-maker?t=donut-chart"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Scatter plot maker",
+      "link": "/chart-maker?t=scatter-plot"
+    },
+    {
+      "url": "/chart-maker",
+      "name": "Histogram maker",
+      "link": "/chart-maker?t=histogram"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Word to PDF",
+      "link": "/word-to-pdf?t=word-to-pdf"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Word to HTML",
+      "link": "/word-to-pdf?t=word-to-html"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Word to Markdown",
+      "link": "/word-to-pdf?t=word-to-markdown"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Word to plain text",
+      "link": "/word-to-pdf?t=word-to-text"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Extract pictures from a Word file",
+      "link": "/word-to-pdf?t=docx-images"
+    },
+    {
+      "url": "/word-to-pdf",
+      "name": "Word document word count",
+      "link": "/word-to-pdf?t=docx-word-count"
     }
   ],
   "calculatorFeatures": [
@@ -6671,5 +6886,5 @@
       "link": "/calculators?calc=Salary+after+a+raise"
     }
   ],
-  "countingNote": "Every public tool and feature destination. The 530 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination. The 569 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
 }

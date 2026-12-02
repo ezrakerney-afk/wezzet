@@ -30,7 +30,12 @@ studios = [('/image-effects', 'fx', (root / 'assets/image-effects.js').read_text
            ('/business-documents', 'd', (root / 'assets/doc-maker.js').read_text(encoding='utf8')),
            ('/date-time-tools', 't', (root / 'assets/time-tools.js').read_text(encoding='utf8')),
            ('/image-utilities', 't', (root / 'assets/image-utils.js').read_text(encoding='utf8')),
-           ('/file-tools', 't', (root / 'assets/file-tools.js').read_text(encoding='utf8'))]
+           ('/file-tools', 't', (root / 'assets/file-tools.js').read_text(encoding='utf8')),
+           ('/pdf-editor', 't', (root / 'assets/pdf-studio.js').read_text(encoding='utf8')),
+           ('/qr-scanner', 't', (root / 'assets/qr-scanner.js').read_text(encoding='utf8')),
+           ('/device-tests', 't', (root / 'assets/device-tests.js').read_text(encoding='utf8')),
+           ('/chart-maker', 't', (root / 'assets/chart-maker.js').read_text(encoding='utf8')),
+           ('/word-to-pdf', 't', (root / 'assets/word-tools.js').read_text(encoding='utf8'))]
 for url, param, js in studios:
     features += [{'url': url, 'name': name, 'link': f'{url}?{param}={slug}'} for name, slug in ROW.findall(js)]
 collections = {f['url'] for f in features}
@@ -46,6 +51,8 @@ links.extend((f['name'], f['link']) for f in features)
 links = [(name, url) for name, url in links if not is_basic_converter(url)]
 html = re.sub(r'(<b id="strip-count">).*?(</b>)', lambda m: m[1] + str(count) + m[2], html)
 html = re.sub(r'(<strong id="catalog-count">).*?(</strong>)', lambda m: m[1] + str(len(links)) + m[2], html)
+hidden = count - len(links)
+html = re.sub(r'(<span id="catalog-extra">).*?(</span>)', lambda m: m[1] + (f' and {hidden} unit converters' if hidden > 0 else '') + m[2], html)
 items = '\n'.join(
     f'          <li><a href="{escape(url, quote=True)}">{escape(name)}</a></li>'
     for name, url in sorted(links, key=lambda link: (link[0].casefold(), link[1]))

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Editor: View, Annotate, Redact and Compare PDFs Free | Wezzet</title>
+<meta name="description" content="Free PDF editor in your browser: read and search PDFs, present them full screen, highlight, draw, add text, white out, truly redact text, and compare two PDFs. Nothing uploaded.">
+<link rel="canonical" href="https://wezzet.com/pdf-editor">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="PDF Editor: View, Annotate, Redact and Compare PDFs Free | Wezzet">
+<meta property="og:url" content="https://wezzet.com/pdf-editor">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "PDF editor | Wezzet", "url": "https://wezzet.com/pdf-editor", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool here is 0% cost: no sign-up, no card, no watermark and no limit on how often you use it."}}, {"@type": "Question", "name": "Is anything uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs with JavaScript in your own browser, so your files and what you type stay on your device."}}, {"@type": "Question", "name": "Can I edit the existing text in a PDF?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly: PDFs store text as positioned letters, not paragraphs. Use white-out to cover the old words and the text tool to type new ones in the same place."}}, {"@type": "Question", "name": "Is redacted text really removed?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each redacted page is turned into an image with the boxes burned in, so there is no text left underneath to copy or search. Check the result before you share it, and remember that scanned pages need boxes drawn by hand."}}, {"@type": "Question", "name": "Does it work with scanned PDFs?", "acceptedAnswer": {"@type": "Answer", "text": "Viewing, annotating, redacting with boxes and comparing pictures all work. Search and redact-by-word need real text, so they find nothing on a scan."}}, {"@type": "Question", "name": "Why did my text fail to save?", "acceptedAnswer": {"@type": "Answer", "text": "The built-in PDF font covers Latin letters. Emoji and some other alphabets can't be written with it yet."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/assets/tool-studio.css?v=5">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>PDF editor</h1>
+      <p class="lede">Read, mark up, redact and compare PDFs right in your browser. No upload, no watermark.</p>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No watermarks</li><li>No page limits</li><li>PDFs stay on your device</li></ul>
+    </div>
+    <div class="dropzone" id="drop">
+      <button class="btn" type="button" id="choose">Choose a PDF</button>
+      <p>or drop it here</p>
+      <input type="file" id="files" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <p class="note error" id="msg" role="alert" hidden></p>
+    <div class="fx-app">
+      <nav class="fx-list" id="ps-list" aria-label="PDF tools"></nav>
+      <section class="fx-main" aria-labelledby="ps-name">
+        <h2 id="ps-name" class="fx-title">PDF viewer</h2>
+        <p id="ps-desc" class="ps-desc"></p>
+        <ul class="pt-files" id="ps-files"></ul>
+        <p id="ps-empty" class="fx-empty"><span id="ps-empty-text">Add a PDF above.</span> Or <button type="button" class="linkish" id="ps-sample">use a sample PDF</button>.</p>
+        <div class="ps-bar" id="ps-bar" hidden></div>
+        <div class="ps-view" id="ps-view"></div>
+        <div id="ps-compare" hidden></div>
+      </section>
+    </div>
+    <div class="ps-present" id="ps-present" tabindex="-1" hidden><canvas id="ps-slide"></canvas><div class="ps-present-bar"><span id="ps-slideno"></span><button type="button" id="ps-exit">Exit (Esc)</button></div></div>
+    <section class="guide" aria-labelledby="how"><h2 id="how">How the PDF editor works</h2>
+<p>Your PDF is opened by pdf.js, the same open-source PDF reader that is built into Firefox, and saved again with pdf-lib. Both run inside your browser tab, so the file never leaves your device.</p>
+<h3>Annotate</h3>
+<p>Pick a tool, then drag on the page: highlight text, underline it, draw freehand, add boxes or type a note. White-out covers a part of the page with white, for example to hide an old date before you add a new one. Your marks are drawn into the saved PDF as real shapes and text, so they look the same in every PDF reader.</p>
+<h3>Redact for real</h3>
+<p>Drawing a black box in most editors only hides the text: anyone can still copy it from underneath. Here, every page you redact is flattened into a picture with the black boxes burned in, so the hidden text, links and pictures are really gone. Pages without redactions are kept exactly as they were, and the document's title and author are cleared too. You can redact every match of a word, like a name or an account number, in one click.</p>
+<h3>Compare two PDFs</h3>
+<p>Add the old version first, then the new one. Each page's text is compared line by line, with added lines and removed lines marked, and the pages are also compared as pictures so you see changes in layout, images and signatures that have no text.</p>
+<h3>Present</h3>
+<p>Slideshow mode shows one page at a time on the whole screen, sized to fit. Use the arrow keys, Page Up and Page Down, or click the right or left side of the screen. Press Esc to stop.</p>
+</section>
+    <section class="section faq" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. Every tool here is 0% cost: no sign-up, no card, no watermark and no limit on how often you use it.</p></details>
+      <details><summary>Is anything uploaded?</summary><p>No. Everything runs with JavaScript in your own browser, so your files and what you type stay on your device.</p></details>
+      <details><summary>Can I edit the existing text in a PDF?</summary><p>Not directly: PDFs store text as positioned letters, not paragraphs. Use white-out to cover the old words and the text tool to type new ones in the same place.</p></details>
+      <details><summary>Is redacted text really removed?</summary><p>Yes. Each redacted page is turned into an image with the boxes burned in, so there is no text left underneath to copy or search. Check the result before you share it, and remember that scanned pages need boxes drawn by hand.</p></details>
+      <details><summary>Does it work with scanned PDFs?</summary><p>Viewing, annotating, redacting with boxes and comparing pictures all work. Search and redact-by-word need real text, so they find nothing on a scan.</p></details>
+      <details><summary>Why did my text fail to save?</summary><p>The built-in PDF font covers Latin letters. Emoji and some other alphabets can't be written with it yet.</p></details>
+    </section>
+    <section class="section" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/pdf-tools">PDF tools (pages, stamps, layout)</a></li><li><a href="/sign-pdf">Sign a PDF</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/split-pdf">Split PDF</a></li><li><a href="/pdf-to-text">PDF to text</a></li><li><a href="/pdf-to-word">PDF to Word</a></li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/vendor/pdf-lib-1.17.1.min.js" defer></script>
+<script type="module" src="/assets/pdf-studio.js?v=1"></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

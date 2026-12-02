@@ -154,6 +154,7 @@
  ['Stitch images side by side','stitch-horizontal','Edit',[N('Gap (px)','g',0,0,500),C('Gap color','c','#ffffff'),YN('Make all the same height','s')],(f,v)=>stitch(imgs(f,2),v,false)],
  ['Green screen remover','green-screen-remover','Edit',[C('Background color to remove','k','#00ff00'),N('Tolerance (%)','t',30,1,100),N('Soft edge (%)','s',10,0,50),YN('Pick the color from the top-left corner instead','auto','0')],(f,v)=>{const x=imgs(f)[0],c=copy(x.img),g=ctx2(c),D=g.getImageData(0,0,c.width,c.height),d=D.data;const k=v.auto==='1'?[d[0],d[1],d[2]]:rgbOf(v.k),t=v.t/100*441,s=Math.max(1,v.s/100*441);for(let i=0;i<d.length;i+=4){const dist=Math.hypot(d[i]-k[0],d[i+1]-k[1],d[i+2]-k[2]);if(dist<t)d[i+3]=0;else if(dist<t+s){d[i+3]=Math.round(d[i+3]*(dist-t)/s);}}g.putImageData(D,0,0);return {canvas:c,type:'image/png',text:`Removed ${hex(...k)} and colors close to it. Saved as PNG to keep the transparency.`};}],
  ['Color blindness simulator','color-blindness-simulator','Edit',[S('Type','t',[['deuteranopia','Deuteranopia (no green cones, most common)'],['protanopia','Protanopia (no red cones)'],['tritanopia','Tritanopia (no blue cones)'],['achromatopsia','Achromatopsia (no color)']]),YN('Show the original beside it','b','0')],(f,v)=>{const x=imgs(f)[0],c=copy(x.img),g=ctx2(c),D=g.getImageData(0,0,c.width,c.height),d=D.data,m=CB[v.t];for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];d[i]=m[0]*r+m[1]*gg+m[2]*b;d[i+1]=m[3]*r+m[4]*gg+m[5]*b;d[i+2]=m[6]*r+m[7]*gg+m[8]*b;}g.putImageData(D,0,0);if(v.b!=='1')return {canvas:c,text:'An approximate simulation. Real color vision varies from person to person.'};const o=canvas(c.width*2+20,c.height),og=ctx2(o);og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(x.img,0,0);og.drawImage(c,c.width+20,0);return {canvas:o,text:'Left: original. Right: simulated. An approximation; real color vision varies.'};}],
+ ['Signature extractor (transparent PNG)','signature-extractor','Edit',[N('Sensitivity','t',55,1,100,1),YN('Keep the ink color','k','1'),C('Or recolor the ink','c','#1a2b8c'),YN('Trim empty space','trim','1')],(f,v)=>signature(imgs(f)[0].img,v)],
  ['Meme generator','meme-generator','Text',[T('Top text','a','When the converter is free'),T('Bottom text','b','And has no sign-up'),N('Text size (% of width)','s',9,2,30),S('Style','st',[['classic','White with black outline'],['black','Black on white bar']])],(f,v)=>{const x=imgs(f)[0];let c=copy(x.img),g=ctx2(c);const W=c.width,fs=Math.round(W*v.s/100),wrap=(t)=>{g.font=`900 ${fs}px Impact, "Anton", "Arial Black", sans-serif`;const out=[];let line='';t.toUpperCase().split(/\s+/).filter(Boolean).forEach(w=>{const tr=line?line+' '+w:w;if(g.measureText(tr).width>W*.92&&line){out.push(line);line=w;}else line=tr;});if(line)out.push(line);return out;};const A=wrap(v.a),B=wrap(v.b);if(v.st==='black'){const bar=(n)=>n?n*fs*1.15+fs*.5:0,ta=bar(A.length),tb=bar(B.length),n=canvas(W,c.height+ta+tb),ng=ctx2(n);ng.fillStyle='#fff';ng.fillRect(0,0,W,n.height);ng.drawImage(c,0,ta);c=n;g=ng;g.font=`900 ${fs}px Impact, "Anton", "Arial Black", sans-serif`;g.fillStyle='#000';g.textAlign='center';g.textBaseline='top';A.forEach((l,i)=>g.fillText(l,W/2,fs*.25+i*fs*1.15));B.forEach((l,i)=>g.fillText(l,W/2,c.height-tb+fs*.25+i*fs*1.15));return {canvas:c};}g.textAlign='center';g.textBaseline='top';g.lineJoin='round';g.lineWidth=fs/7;g.strokeStyle='#000';g.fillStyle='#fff';const draw=(l,y)=>{g.strokeText(l,W/2,y);g.fillText(l,W/2,y);};A.forEach((l,i)=>draw(l,fs*.3+i*fs*1.1));B.forEach((l,i)=>draw(l,c.height-fs*.3-(B.length-i)*fs*1.1));return {canvas:c};}],
  ['Add text to an image','add-text-to-image','Text',[T('Text','t','Made with Wezzet'),N('Size (% of width)','s',6,1,40),C('Color','c','#ffffff'),S('Font','f',[['system-ui, sans-serif','Sans'],['Georgia, serif','Serif'],['Impact, "Arial Black", sans-serif','Impact'],['"Courier New", monospace','Typewriter'],['"Brush Script MT", "Segoe Script", cursive','Script']]),N('Across (%)','x',50,0,100),N('Down (%)','y',88,0,100),YN('Outline','o'),YN('Bold','b')],(f,v)=>{const x=imgs(f)[0],c=copy(x.img),g=ctx2(c),fs=Math.round(c.width*v.s/100);g.font=`${v.b==='1'?'700 ':''}${fs}px ${v.f}`;g.textAlign='center';g.textBaseline='middle';const X=c.width*v.x/100,Y=c.height*v.y/100;if(v.o==='1'){g.lineWidth=fs/8;g.lineJoin='round';g.strokeStyle=v.c.toLowerCase()==='#000000'?'#fff':'#000';g.strokeText(v.t,X,Y);}g.fillStyle=v.c;g.fillText(v.t,X,Y);return {canvas:c};}],
  ['Browser window mockup','browser-mockup','Mockups',[T('Address','u','wezzet.com')].concat(MOCK),(f,v)=>({canvas:frame(imgs(f)[0].img,v,'browser'),type:'image/png'})],
@@ -163,6 +164,7 @@
  ['Laptop mockup','laptop-mockup','Mockups',MOCK,(f,v)=>({canvas:frame(imgs(f)[0].img,v,'laptop'),type:'image/png'})],
  ['Video thumbnail grabber','video-thumbnail','Video',[N('Time (seconds)','t',1,0)],async(f,v)=>{const x=vid(f),vd=await loadVideo(x);await seek(vd,v.t);return {canvas:grab(vd,3840),type:'image/jpeg',text:`Frame at ${vd.currentTime.toFixed(2)} s of ${vd.duration.toFixed(1)} s · ${vd.videoWidth} × ${vd.videoHeight}`};}],
  ['Extract frames from a video','video-frames','Video',[N('One frame every (seconds)','e',1,.1,600),N('Most frames','n',60,1,300,1)],async(f,v)=>{const x=vid(f),vd=await loadVideo(x),list=[];for(let t=0;t<vd.duration&&list.length<v.n;t+=v.e){await seek(vd,t);list.push(grab(vd,1280));}const zip=await zipOf(list.map((c,i)=>[`${x.base}-frame-${String(i+1).padStart(3,'0')}.jpg`,c,'image/jpeg']));return {canvas:sheet(list),zip,text:`${list.length} frames. The download is a ZIP of JPG images.`};}],
+ ['GIF maker from pictures','gif-maker','Video',[N('Seconds per frame','d',.5,.02,10),N('Width (px)','w',480,16,1600,1),S('Shape','fit',[['contain','Fit each picture'],['cover','Crop to fill']]),C('Background','bg','#ffffff'),YN('Play forward then back','b','0'),YN('Loop forever','l','1')],async(f,v)=>gifMake(imgs(f,2).map(x=>x.img),v)],
  ['Split a GIF into frames','gif-frames','Video',[N('Most frames','n',200,1,1000,1)],async(f,v)=>{const x=f.find(y=>/gif$/i.test(y.type)||/\.gif$/i.test(y.name));if(!x)throw Error('Choose a GIF file first.');if(!window.ImageDecoder)throw Error('Your browser cannot read GIF frames. Try Chrome or Edge.');const dec=new ImageDecoder({data:x.bytes,type:'image/gif'});await dec.tracks.ready;const n=Math.min(v.n,dec.tracks.selectedTrack.frameCount),list=[];for(let i=0;i<n;i++){const {image}=await dec.decode({frameIndex:i}),c=canvas(image.displayWidth,image.displayHeight);ctx2(c).drawImage(image,0,0);image.close();list.push(c);}const zip=await zipOf(list.map((c,i)=>[`${x.base}-frame-${String(i+1).padStart(3,'0')}.png`,c,'image/png']));return {canvas:sheet(list,8),zip,text:`${n} frames. The download is a ZIP of PNG images.`};}],
  ['EAN-13 barcode generator','ean-barcode','Barcodes',[T('12 or 13 digits','d','590123412345'),N('Bar height (px)','h',140,20,1000),N('Bar width (px)','m',3,1,10,1),YN('Show the numbers','t')],(f,v)=>{const d=gtin(v.d,13);return ean13(d,v);}],
  ['UPC-A barcode generator','upc-barcode','Barcodes',[T('11 or 12 digits','d','03600029145'),N('Bar height (px)','h',140,20,1000),N('Bar width (px)','m',3,1,10,1),YN('Show the numbers','t')],(f,v)=>{const d=gtin(v.d,12),r=ean13('0'+d,{...v,t:'0'});if(v.t==='1'){const c=r.canvas,x=ctx2(c),m=v.m,q=11*m;x.fillStyle='#000';x.font=`${Math.round(m*9)}px Consolas, monospace`;x.textAlign='center';x.textBaseline='top';const y=m*2+v.h+m;[[d[0],-5],[d.slice(1,6),27],[d.slice(6,11),68],[d[11],100]].forEach(([t,at])=>x.fillText(t,q+at*m,y));const h=canvas(c.width,c.height+m*9);ctx2(h).fillStyle='#fff';ctx2(h).fillRect(0,0,h.width,h.height);ctx2(h).drawImage(c,0,0);ctx2(h).fillStyle='#000';ctx2(h).font=x.font;ctx2(h).textAlign='center';ctx2(h).textBaseline='top';[[d[0],-5],[d.slice(1,6),27],[d.slice(6,11),68],[d[11],100]].forEach(([t,at])=>ctx2(h).fillText(t,q+at*m,y));return {canvas:h,text:d};}return {canvas:r.canvas,text:d};}],
@@ -180,6 +182,45 @@
     const c = canvas(W, H), g = ctx2(c); g.fillStyle = v.c; g.fillRect(0, 0, W, H); let at = 0;
     ims.forEach((im, i) => { const [w, h] = sz[i]; if (vert) { g.drawImage(im, (W - w) / 2, at, w, h); at += h + v.g; } else { g.drawImage(im, at, (H - h) / 2, w, h); at += w + v.g; } });
     return { canvas: c, text: `${ims.length} images joined: ${Math.round(W)} × ${Math.round(H)} px. They are joined in the order of the list.` };
+  }
+
+  // ---- GIF maker (gifenc) and signature extractor
+  async function gifMake(ims, v) {
+    const { GIFEncoder, quantize, applyPalette } = await import("/vendor/gifenc-1.0.3.esm.js");
+    const W = Math.max(16, Math.round(v.w)), H = Math.max(16, Math.round(W * ims[0].height / ims[0].width));
+    const seq = v.b === "1" && ims.length > 2 ? ims.concat(ims.slice(1, -1).reverse()) : ims;
+    if (W * H * seq.length > 80e6) throw Error("That GIF would be very large. Pick a smaller width or fewer pictures.");
+    const enc = GIFEncoder(), c = canvas(W, H), g = ctx2(c);
+    for (const im of seq) {
+      g.fillStyle = v.bg; g.fillRect(0, 0, W, H);
+      const k = (v.fit === "cover" ? Math.max : Math.min)(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+      g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256), idx = applyPalette(d, pal);
+      enc.writeFrame(idx, W, H, { palette: pal, delay: Math.round(v.d * 1000), repeat: v.l === "1" ? 0 : -1 });
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    enc.finish();
+    return { file: { bytes: enc.bytes(), type: "image/gif", ext: "gif" }, text: `${seq.length} frames · ${W} × ${H} px · ${(seq.length * v.d).toFixed(1)} seconds per loop${v.l === "1" ? ", loops forever" : ", plays once"}. Frames follow the order of the list above.` };
+  }
+  function signature(im, v) {
+    const c = copy(im), g = ctx2(c), W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), px = d.data, lum = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) lum[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    const sorted = Float32Array.from(lum).sort(), paper = Math.max(40, sorted[Math.floor(sorted.length * 0.85)]);
+    const cut = 0.06 + (100 - v.t) / 100 * 0.5, ink = rgbOf(v.c); let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let i = 0; i < W * H; i++) {
+      const dark = (paper - lum[i]) / paper, a = Math.max(0, Math.min(1, (dark - cut * 0.55) / (cut * 0.9)));
+      const o = i * 4;
+      if (v.k === "0") { px[o] = ink[0]; px[o + 1] = ink[1]; px[o + 2] = ink[2]; }
+      else { const f = Math.min(1, 0.55 + 0.45 * (1 - dark)); px[o] *= f; px[o + 1] *= f; px[o + 2] *= f; }
+      px[o + 3] = Math.round(a * 255);
+      if (a > 0.25) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) throw Error("No ink found. Raise the sensitivity, or use a photo with darker ink on lighter paper.");
+    g.putImageData(d, 0, 0);
+    if (v.trim !== "1") return { canvas: c, type: "image/png", text: "Saved as a PNG with a transparent background." };
+    const pad = Math.round(Math.max(W, H) * 0.02), X = Math.max(0, x0 - pad), Y = Math.max(0, y0 - pad), w = Math.min(W, x1 + pad + 1) - X, h = Math.min(H, y1 + pad + 1) - Y, t = canvas(w, h);
+    ctx2(t).drawImage(c, X, Y, w, h, 0, 0, w, h);
+    return { canvas: t, type: "image/png", text: `Signature cut out at ${w} × ${h} px on a transparent background. Paste it into documents, or use it with the PDF signing tools.` };
   }
 
   const list = $("iu-list"), opts = $("iu-opts"), out = $("iu-out"), msg = $("msg"), input = $("files");
@@ -202,7 +243,7 @@
       l.append(el); opts.append(l);
     });
     $("iu-input").hidden = noInput();
-    $("iu-hint").textContent = g === "Video" ? "Add a video" + (slug === "gif-frames" ? " or GIF" : "") + " above." : /compare|stitch/.test(slug) ? "Add two or more images above." : "Add an image above.";
+    $("iu-hint").textContent = g === "Video" && slug !== "gif-maker" ? "Add a video" + (slug === "gif-frames" ? " or GIF" : "") + " above." : /compare|stitch|gif-maker/.test(slug) ? "Add two or more images above." : "Add an image above.";
     if (push) history.replaceState(null, "", location.pathname + "?t=" + slug);
     schedule(0);
   }
@@ -226,6 +267,11 @@
         if (r.tiles) { const zb = await zipOf(r.tiles), z = URL.createObjectURL(new Blob([zb], { type: "application/zip" })); urls.push(z); dl(z, `${base}-tiles.zip`, `Download all ${r.tiles.length} tiles (ZIP)`, true); }
         if (r.draw && rects.length) { const u2 = document.createElement("button"); u2.type = "button"; u2.className = "btn btn-quiet"; u2.textContent = "Undo last area"; u2.onclick = () => { rects.pop(); schedule(0); }; acts.append(u2); }
         box.append(acts);
+      }
+      if (r.file) {
+        const b = new Blob([r.file.bytes], { type: r.file.type }), u = URL.createObjectURL(b); urls.push(u);
+        const im = document.createElement("img"); im.src = u; im.className = "iu-canvas"; im.alt = "Result"; box.append(im);
+        dl(u, `${base}.${r.file.ext}`, `Download ${r.file.ext.toUpperCase()} (${b.size < 1048576 ? (b.size / 1024).toFixed(0) + " KB" : (b.size / 1048576).toFixed(1) + " MB"})`); box.append(acts);
       }
       if (r.text) { const p = document.createElement("pre"); p.className = "pt-info"; p.textContent = r.text; box.append(p); }
       if (id !== busy) { urls.forEach(URL.revokeObjectURL); urls = old; return; }

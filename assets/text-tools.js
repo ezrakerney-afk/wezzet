@@ -57,6 +57,49 @@
   const sd = (a, sample) => { if (sample && a.length < 2) throw Error("A sample needs at least two numbers."); const m = mean(a); return Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / (a.length - (sample ? 1 : 0))); };
   const twoLists = (t) => { const p = t.split(/^\s*---\s*$/m); if (p.length < 2) throw Error("Put the first list, then a line with --- on it, then the second list."); return p.slice(0, 2).map((x) => lines(x).map((l) => l.trim()).filter(Boolean)); };
 
+  // SVG optimizer: parse, drop editor junk and unused ids, round numbers, minify
+  function svgo(t, v) {
+    const doc = new DOMParser().parseFromString(t.trim(), "image/svg+xml"), svg = doc.documentElement;
+    if (doc.querySelector("parsererror") || svg.nodeName.toLowerCase() !== "svg") throw Error("Paste the code of an SVG file, starting with <svg.");
+    const before = new Blob([t]).size, p = Math.max(0, Math.min(6, v.p | 0)), JUNK = /^(inkscape|sodipodi|sketch|serif|figma|xlink|dc|cc|rdf|adobe|i|x|graph)$/i;
+    const round = (s) => s.replace(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi, (n) => { let r = String(+(+n).toFixed(p)); if (r === "-0") r = "0"; return r.replace(/^(-?)0\./, "$1."); });
+    const refs = new Set(); svg.querySelectorAll("*").forEach((e) => [...e.attributes].forEach((a) => { for (const m of a.value.matchAll(/url\(\s*['"]?#([^'")\s]+)|^#(.+)$/g)) refs.add(m[1] || m[2]); }));
+    svg.querySelectorAll("style").forEach((st) => { for (const m of st.textContent.matchAll(/#([\w-]+)/g)) refs.add(m[1]); });
+    const walk = (n) => [...n.childNodes].forEach((c) => {
+      if (c.nodeType === 8 || c.nodeType === 7) return c.remove();
+      if (c.nodeType === 3) { if (!c.textContent.trim() && !/^(text|tspan|textPath)$/i.test(n.nodeName)) c.remove(); return; }
+      if (c.nodeType !== 1) return;
+      const name = c.nodeName;
+      if (/^(metadata|sodipodi:namedview|inkscape:\w+)$/i.test(name) || (name.includes(":") && JUNK.test(name.split(":")[0]))) return c.remove();
+      if (/^(title|desc)$/i.test(name) && v.meta === "remove") return c.remove();
+      [...c.attributes].forEach((a) => {
+        const an = a.name;
+        if (an.includes(":") && !/^(xlink:href|xml:space|xmlns:xlink)$/.test(an) && JUNK.test(an.split(":")[0]) && !an.startsWith("xmlns")) return c.removeAttribute(an);
+        if (/^xmlns:(inkscape|sodipodi|sketch|serif|figma|dc|cc|rdf)$/.test(an)) return c.removeAttribute(an);
+        if (/^data-name$|^enable-background$|^version$/.test(an) || (an === "xml:space" && c !== svg && c.nodeName !== "text")) return c.removeAttribute(an);
+        if (an === "id" && (v.id === "none" || (v.id === "used" && !refs.has(a.value)))) return c.removeAttribute(an);
+        if (/^(d|points|transform|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|stroke-width|font-size|offset|opacity|fill-opacity|stroke-opacity|stroke-dasharray|stroke-dashoffset|gradientTransform|patternTransform|dx|dy)$/.test(an)) {
+          let val = round(a.value);
+          if (an === "d") val = val.replace(/,/g, " ").replace(/\s+/g, " ").replace(/\s*([a-zA-Z])\s*/g, "$1").replace(/ -/g, "-").replace(/(\.\d+) (?=\.)/g, "$1").trim();
+          else if (an === "points" || an === "viewBox") val = val.replace(/,/g, " ").replace(/\s+/g, " ").trim();
+          c.setAttribute(an, val);
+        }
+        if (an === "style") c.setAttribute(an, round(a.value).replace(/\s*;\s*/g, ";").replace(/\s*:\s*/g, ":").replace(/;$/, ""));
+      });
+      walk(c);
+      if (/^(g|defs)$/i.test(name) && !c.childNodes.length) return c.remove();
+      if (name === "g" && !c.attributes.length) c.replaceWith(...c.childNodes);
+    });
+    const wrap = doc.createElementNS("http://www.w3.org/2000/svg", "g"); doc.replaceChild(wrap, svg); wrap.appendChild(svg); walk(wrap);
+    [...svg.attributes].forEach((a) => { if (/^(x|y)$/.test(a.name) && parseFloat(a.value) === 0) svg.removeAttribute(a.name); });
+    if (!svg.innerHTML.includes("xlink:")) svg.removeAttribute("xmlns:xlink");
+    let out = new XMLSerializer().serializeToString(svg).replace(/>\s*\n\s*</g, "><").replace(/ xmlns:NS\d+=""/g, "").replace(/ NS\d+:/g, " ");
+    if (v.f === "pretty") out = out.replace(/></g, ">\n<");
+    const after = new Blob([out]).size;
+    if (v.f === "report") return `Before: ${before.toLocaleString()} bytes\nAfter: ${after.toLocaleString()} bytes\nSaved: ${(100 - after / before * 100).toFixed(1)}%`;
+    return out;
+  }
+
   const SETS = {
     text: { bySlug: { "markdown-toc": "# Wezzet guide\n## Getting started\n### Convert a file\n## Tools\n### PDF tools\n### Audio tools", "markdown-links": "Try [Wezzet](https://wezzet.com) and the [PDF tools](https://wezzet.com/pdf-tools).\n![Logo](https://wezzet.com/logo.png \"Wezzet\")", "thread-splitter": "Wezzet is a free toolbox for the work in front of you. Convert files, edit PDFs, trim audio, make invoices and much more, right in your browser. There is no sign-up, no watermark and your files stay on your device. Most tools have no limits at all, and the few heavy ones have really high daily limits. If you want no limits at all, Wezzet Pro is five dollars a month. Try it at wezzet.com and tell a friend who still pays for this stuff.", "fancy-to-plain": "𝐇𝐞𝐥𝐥𝐨 𝓯𝓻𝓸𝓶 𝕎𝕖𝕫𝕫𝕖𝕥 ⓕⓡⓔⓔ ｔｏｏｌｓ", "hex-to-text": "57 65 7a 7a 65 74 20 69 73 20 66 72 65 65", "extract-between": "Tags: <html> <body> <main> and [notes]" }, sample: "Hello from Wezzet! Email us at hello@example.com or visit https://wezzet.com.\nhello from wezzet\n\n   Café crème costs $4.50 today 😀   \nFollow @wezzet and use #freetools. Call +1 (555) 010-7788, server 192.168.0.1\nHello from Wezzet! Email us at hello@example.com or visit https://wezzet.com.", tools: [
  ['Remove duplicate lines','remove-duplicate-lines','Lines',[S('Compare','c',[['exact','Exactly'],['ci','Ignoring case']])],(t,v)=>{const seen=new Set();return lines(t).filter(l=>{const k=v.c==='ci'?l.toLowerCase():l;if(seen.has(k))return false;seen.add(k);return true;}).join('\n');}],
@@ -154,7 +197,7 @@
  ['Redact emails, phone numbers and more','redact-text','Privacy',[S('Replace with','r',[['█████','█████'],['[REDACTED]','[REDACTED]'],['***','***']]),S('Hide','w',[['all','Emails, phones, cards, IPs and links'],['email','Emails only'],['phone','Phone numbers only']])],(t,v)=>{let s=t;const R=v.r;if(v.w!=='phone')s=s.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,R);if(v.w==='all')s=s.replace(/https?:\/\/\S+/g,R).replace(/\b(?:\d[ -]?){13,19}\b/g,R).replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g,R);if(v.w!=='email')s=s.replace(/\+?\d[\d\s().-]{6,}\d/g,m=>(m.match(/\d/g)||[]).length>=7?R:m);return s;}],
  ['PIN code generator','pin-generator','Generate',[N('Digits','d',4,3,12),N('How many','n',10,1,1000),S('Skip easy PINs (1234, 1111, 1212)','w',[['1','Yes'],['0','No']])],(t,v)=>{const dig=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>=250);return b[0]%10;},weak=p=>/^(\d)\1+$/.test(p)||'0123456789012'.includes(p)||'9876543210987'.includes(p)||/^(\d\d)\1+$/.test(p)||/^(19|20)\d\d$/.test(p),out=[];while(out.length<v.n){const p=Array.from({length:v.d},dig).join('');if(+v.w&&weak(p))continue;out.push(p);}return out.join('\n');}]
     ] },
-    data: { bySlug: { "prime-checker": "2\n17\n91\n97\n561\n7919", "prime-factors": "360\n97\n1001\n65536", "gcd-lcm": "84\n36\n120", "json-sort-array": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-count-by": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-unique": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-pick-keys": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-merge": "{ \"name\": \"Wezzet\", \"tools\": { \"count\": 600 } }\n---\n{ \"tools\": { \"free\": true }, \"site\": \"wezzet.com\" }", "json-unflatten": "{ \"user.name\": \"Ada\", \"user.langs[0]\": \"en\", \"user.langs[1]\": \"fr\", \"plan\": \"free\" }", "weighted-average": "90 2\n80 1\n70 1", "correlation": "1 2.1\n2 3.9\n3 6.2\n4 7.8\n5 10.1", "csv-split-column": "name,score\nAda Lovelace,91\nGrace Hopper,85" }, sample: "name,city,score\nAda,London,91\nLinus,Helsinki,78\nGrace,New York,85\nAda,London,91\nMargaret,Boston,88", samples: { JSON: '{\n  "name": "Wezzet",\n  "free": true,\n  "tools": { "count": 600, "top": ["convert", "pdf", null] },\n  "owner": { "names": ["Ezra", "Noah"], "site": "" }\n}', Numbers: "12\n7\n3.5\n21\n7\n15\n9", Lists: "apple\nbanana\ncherry\ndate\n---\nbanana\ndate\nfig\ngrape" }, tools: [
+    data: { bySlug: { "svg-optimizer": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Generator: Some Editor 1.0 -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" version=\"1.1\" x=\"0px\" y=\"0px\" width=\"120.000000\" height=\"120.000000\" viewBox=\"0, 0, 120.000000, 120.000000\">\n  <metadata>made with an editor</metadata>\n  <g id=\"layer1\" inkscape:label=\"Layer 1\">\n    <g>\n      <circle id=\"circle12\" cx=\"60.000000\" cy=\"60.000000\" r=\"50.123456\" fill=\"#cb2a35\" />\n      <path id=\"path14\" d=\"M 35.501234,60.004321 L 52.333333,77.666667 L 85.250000,42.750000\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"10.000000\" />\n    </g>\n  </g>\n</svg>", "prime-checker": "2\n17\n91\n97\n561\n7919", "prime-factors": "360\n97\n1001\n65536", "gcd-lcm": "84\n36\n120", "json-sort-array": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-count-by": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-unique": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-pick-keys": "[\n  { \"name\": \"Grace\", \"city\": \"New York\", \"score\": 85 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 },\n  { \"name\": \"Linus\", \"city\": \"Helsinki\", \"score\": 78 },\n  { \"name\": \"Ada\", \"city\": \"London\", \"score\": 91 }\n]", "json-merge": "{ \"name\": \"Wezzet\", \"tools\": { \"count\": 600 } }\n---\n{ \"tools\": { \"free\": true }, \"site\": \"wezzet.com\" }", "json-unflatten": "{ \"user.name\": \"Ada\", \"user.langs[0]\": \"en\", \"user.langs[1]\": \"fr\", \"plan\": \"free\" }", "weighted-average": "90 2\n80 1\n70 1", "correlation": "1 2.1\n2 3.9\n3 6.2\n4 7.8\n5 10.1", "csv-split-column": "name,score\nAda Lovelace,91\nGrace Hopper,85" }, sample: "name,city,score\nAda,London,91\nLinus,Helsinki,78\nGrace,New York,85\nAda,London,91\nMargaret,Boston,88", samples: { JSON: '{\n  "name": "Wezzet",\n  "free": true,\n  "tools": { "count": 600, "top": ["convert", "pdf", null] },\n  "owner": { "names": ["Ezra", "Noah"], "site": "" }\n}', Numbers: "12\n7\n3.5\n21\n7\n15\n9", Lists: "apple\nbanana\ncherry\ndate\n---\nbanana\ndate\nfig\ngrape" }, tools: [
  ['Remove duplicate CSV rows','csv-remove-duplicates','CSV',[],t=>{const r=parseCSV(t),s=new Set();return toCSV(r.filter(x=>{const k=JSON.stringify(x);if(s.has(k))return false;s.add(k);return true;}),r.delim);}],
  ['Transpose CSV (swap rows and columns)','csv-transpose','CSV',[],t=>{const r=parseCSV(t),n=Math.max(...r.map(x=>x.length));return toCSV(Array.from({length:n},(_,i)=>r.map(x=>x[i]??'')),r.delim);}],
  ['Sort CSV by a column','csv-sort','CSV',[N('Column number','c',3,1,500),S('Order','o',[['asc','Low to high, A to Z'],['desc','High to low, Z to A']]),S('First row','h',[['y','Is a header'],['n','Is data']])],(t,v)=>{const r=parseCSV(t),i=col(r,v.c),head=v.h==='y'?r.slice(0,1):[],body=r.slice(head.length);body.sort((a,b)=>{const x=a[i]??'',y=b[i]??'',nx=parseFloat(x),ny=parseFloat(y),c=!isNaN(nx)&&!isNaN(ny)?nx-ny:x.localeCompare(y,undefined,{numeric:true});return v.o==='asc'?c:-c;});return toCSV([...head,...body],r.delim);}],
@@ -218,7 +261,8 @@
  ['Make random teams','random-teams','Lists',[N('Number of teams','n',2,1,1000)],(t,v)=>{const a=shuffle(lines(t).map(l=>l.trim()).filter(l=>l&&l!=='---')),g=Array.from({length:v.n},()=>[]);a.forEach((x,i)=>g[i%v.n].push(x));return g.map((m,i)=>`Team ${i+1}\n`+m.join('\n')).join('\n\n');}],
  ['Prime number checker','prime-checker','Numbers',[],t=>{const a=nums(t);if(!a.length)throw Error('Type some whole numbers.');return a.map(n=>{if(!Number.isInteger(n)||n<2)return `${n}: not prime (primes are whole numbers above 1)`;if(n>9e15)return `${n}: too big to check here`;for(let d=2;d*d<=n;d++)if(n%d===0)return `${n}: not prime, divisible by ${d} (${d} × ${n/d})`;return `${n}: prime`;}).join('\n');}],
  ['Prime factorization','prime-factors','Numbers',[],t=>{const a=nums(t);if(!a.length)throw Error('Type some whole numbers.');const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);return a.map(n0=>{if(!Number.isInteger(n0)||n0<2)return `${n0}: use a whole number above 1`;if(n0>9e15)return `${n0}: too big to factor here`;let n=n0;const f=[];for(let d=2;d*d<=n;d++){let k=0;while(n%d===0){n/=d;k++;}if(k)f.push(k>1?d+sup(k):String(d));}if(n>1)f.push(String(n));return `${n0} = ${f.join(' × ')}`;}).join('\n');}],
- ['GCD and LCM of a list','gcd-lcm','Numbers',[],t=>{const a=nums(t).map(x=>Math.round(Math.abs(x))).filter(Boolean);if(a.length<2)throw Error('Type two or more whole numbers.');const g=(x,y)=>y?g(y,x%y):x,G=a.reduce(g),L=a.reduce((x,y)=>x/g(x,y)*y);return `Numbers: ${a.join(', ')}\nGreatest common divisor (GCD): ${G}\nLeast common multiple (LCM): ${Number.isSafeInteger(L)?L:L.toExponential(6)}`;}]
+ ['GCD and LCM of a list','gcd-lcm','Numbers',[],t=>{const a=nums(t).map(x=>Math.round(Math.abs(x))).filter(Boolean);if(a.length<2)throw Error('Type two or more whole numbers.');const g=(x,y)=>y?g(y,x%y):x,G=a.reduce(g),L=a.reduce((x,y)=>x/g(x,y)*y);return `Numbers: ${a.join(', ')}\nGreatest common divisor (GCD): ${G}\nLeast common multiple (LCM): ${Number.isSafeInteger(L)?L:L.toExponential(6)}`;}],
+ ['SVG optimizer and minifier','svg-optimizer','Developer',[N('Decimal places','p',2,0,6),S('IDs','id',[['used','Keep only ones in use'],['all','Keep all'],['none','Remove all']]),S('Titles and descriptions','meta',[['keep','Keep (better for screen readers)'],['remove','Remove']]),S('Output','f',[['min','Minified SVG'],['pretty','One tag per line'],['report','Just show the savings']])],(t,v)=>svgo(t,v)],
     ] }
   };
 
@@ -226,11 +270,13 @@
   const list = $("tt-list"), opts = $("tt-opts"), inp = $("tt-in"), res = $("tt-out"), err = $("tt-err");
   let cur = 0, vals = {}, lastSample = "";
   const sampleFor = (g, slug) => (set.bySlug && set.bySlug[slug]) || (set.samples && set.samples[g]) || set.sample;
-  let group = "";
-  TOOLS.forEach(([name, , g], i) => {
-    if (g !== group) { group = g; const h = document.createElement("h3"); h.textContent = g; list.append(h); }
-    const b = document.createElement("button"); b.type = "button"; b.className = "fx-chip"; b.textContent = name; b.dataset.i = i;
-    b.addEventListener("click", () => pick(i, true)); list.append(b);
+  [...new Set(TOOLS.map((t) => t[2]))].forEach((g) => {
+    const h = document.createElement("h3"); h.textContent = g; list.append(h);
+    TOOLS.forEach(([name, , tg], i) => {
+      if (tg !== g) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "fx-chip"; b.textContent = name; b.dataset.i = i;
+      b.addEventListener("click", () => pick(i, true)); list.append(b);
+    });
   });
   function pick(i, push) {
     cur = i; const [name, slug, g, ctl] = TOOLS[i];
