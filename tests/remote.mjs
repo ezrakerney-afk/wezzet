@@ -66,7 +66,7 @@ list = await call("/api/chat/remote/devices");
 assert.equal(list.devices[0].online, true); assert.equal(list.devices[0].ver, "1.0.0");
 // Free plan with limits on: one device only.
 env.PRO_LIMITS = "on";
-assert.equal((await call("/api/chat/remote/pair", {})).s, 429);
+assert.match((await call("/api/chat/remote/pair", {})).code || "", /-/, "free accounts get 3 devices");
 delete env.PRO_LIMITS;
 // AI agents: not allowed until the owner turns it on; strangers never.
 const A = { authorization: "Bearer " + agent.token };

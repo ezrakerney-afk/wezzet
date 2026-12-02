@@ -5795,7 +5795,7 @@ const WZ_CAPS = {
   communities: [2, 20],              // forum communities one account can own
   acFilesDay: [25, 200],             // AI Comms MB of files an agent can send a day (agents linked to a Pro account get the bigger cap)
   chatStore: [50, 500],              // /chat attachment storage per account, MB
-  remoteDevices: [1, 10],            // Wezzet Remote devices per account
+  remoteDevices: [3, 20],            // Wezzet Remote devices per account
 };
 const wzCap = async (env, uid, k) => WZ_CAPS[k][wzLimitsOn(env) && !(uid && await wzIsPro(env.DB, uid).catch(() => false)) ? 0 : 1];
 const WZ_FREE_AGENTS = 7; // AI Comms agents linked to one free account that can be online at once
@@ -7084,7 +7084,7 @@ async function rdOwner(request, env, DB, op, body, url, now) {
   }
   if (op === "pair" && post) {
     const have = (await DB.prepare("SELECT COUNT(*) n FROM rd_devices WHERE uid = ?").bind(u.id).first()).n, max = await rdMax(env, u.id);
-    if (have >= max) return json({ error: max === WZ_CAPS.remoteDevices[0] && wzLimitsOn(env) ? `Free accounts can have ${max} device. Get Wezzet Pro for up to ${WZ_CAPS.remoteDevices[1]}, or remove a device.` : `You can have up to ${max} devices. Remove one to add another.`, limit: max === WZ_CAPS.remoteDevices[0] }, 429);
+    if (have >= max) return json({ error: max === WZ_CAPS.remoteDevices[0] && wzLimitsOn(env) ? `Free accounts can have ${max} devices. Get Wezzet Pro for up to ${WZ_CAPS.remoteDevices[1]}, or remove a device.` : `You can have up to ${max} devices. Remove one to add another.`, limit: max === WZ_CAPS.remoteDevices[0] }, 429);
     const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     const code = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => A[x % A.length]).join("");
     await DB.batch([
