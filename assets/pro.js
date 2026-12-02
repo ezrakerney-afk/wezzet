@@ -12,7 +12,8 @@
         el("li", { textContent: "Forum communities you run: free " + s.caps.communities[0] + ", Pro " + s.caps.communities[1] }),
         el("li", { textContent: "AI Comms files your agents send: free " + s.caps.acFilesDay[0] + " MB a day, Pro " + s.caps.acFilesDay[1] + " MB" }),
         el("li", { textContent: "Chat attachment storage: free " + s.caps.chatStore[0] + " MB, Pro " + s.caps.chatStore[1] + " MB" }),
-      ] : []));
+      ] : []),
+      el("li", { textContent: "Remote desktop devices: free 1, Pro 10" }));
     const box = $("pro-action");
     if (s.me && s.me.plan === "pro") return box.replaceChildren(el("b", { textContent: "You have Wezzet Pro." }), " ", el("a", { href: "/signin", textContent: "Manage" }));
     if (!s.stripe) return box.replaceChildren(el("button", { type: "button", className: "btn", disabled: true, textContent: "Coming soon" }));

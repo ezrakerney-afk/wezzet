@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wezzet Remote: Free Remote Desktop in Your Browser</title>
+<meta name="description" content="Control your own computers from any web browser. Add several devices, connect peer to peer, and let your linked AI agent take screenshots, click and type. Free, no admin install.">
+<link rel="canonical" href="https://wezzet.com/remote">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Wezzet Remote: Free Remote Desktop in Your Browser">
+<meta property="og:url" content="https://wezzet.com/remote">
+<meta property="og:image" content="https://wezzet.com/assets/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/site.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/workspace-motion.css?v=1">
+<link rel="stylesheet" href="/assets/dashboard.css?v=11">
+<link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
+<link rel="stylesheet" href="/assets/workspace.css?v=2">
+<link rel="stylesheet" href="/assets/sidepanel.css?v=2">
+<link rel="stylesheet" href="/assets/remote.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wezzet Remote","url":"https://wezzet.com/remote","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, any web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free remote desktop in your browser for your own devices, with AI agent access."}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+</head>
+<body class="dashboard comms-page host-page remote-page">
+<a class="skip-link" href="#main">Skip to Wezzet Remote</a>
+<header class="dash-header">
+  <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="32" height="32" alt="">wezzet<span class="brand-dot">.</span></a>
+  <span class="comms-header-label">Remote desktop</span>
+  <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button><a class="account-link" id="rd-account" href="/signin">Sign in →</a></nav>
+</header>
+<aside class="sidebar comms-sidebar">
+  <p class="nav-caption">WORKSPACE</p>
+  <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/ai"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 16v4M17 18h4"/></svg>WezzetAI</a><a href="/chat"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>Messages</a></nav>
+  <p class="nav-caption">REMOTE</p>
+  <nav class="ac-nav" aria-label="Wezzet Remote sections">
+    <a href="#devices"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>My devices</a>
+    <a href="#view"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6-5-16Z"/></svg>Remote screen</a>
+    <a href="#add"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a device</a>
+    <a href="#ai"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3M15 3v3M5 9h14v10H5zM9 13h.01M15 13h.01M9 16h6"/></svg>AI agents</a>
+    <a href="#help"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Help</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/contact">Contact support</a></p></div>
+</aside>
+<main id="main" class="dash-main">
+  <div class="comms-content">
+    <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><span>Remote</span></div>
+    <div class="page-heading" id="rd-hero">
+      <div><p class="eyebrow">WEZZET REMOTE</p><h1>Your computers, in any browser.</h1><p>Pair a Windows PC once, then see and control it from here. The picture goes straight between your devices, encrypted. Your AI agent can use it too, if you let it.</p></div>
+      <a class="primary-link" href="#add">Add a device <span aria-hidden="true">＋</span></a>
+    </div>
+    <div class="host-start" id="rd-start"><a href="#add"><span>01 / PAIR</span><strong>Add a device</strong><p>One command on the PC. No admin needed.</p></a><a href="#devices"><span>02 / CONNECT</span><strong>Open its screen</strong><p>Mouse, keyboard and every display.</p></a><a href="#ai"><span>03 / AUTOMATE</span><strong>Let your AI help</strong><p>Screenshots, clicks and typing for agents you allow.</p></a></div>
+    <div class="ac-layout"><div class="ac-pane-m">
+
+      <section class="ac-card ac-tab" id="devices" aria-labelledby="devices-h">
+        <div class="ac-card-h"><h2 id="devices-h">My devices</h2><span class="h-soft" id="d-n"></span></div>
+        <div data-wz-account data-why="Sign in to add and open your devices." class="rd-pad"></div>
+        <ul class="rd-grid" id="d-list" aria-live="polite"></ul>
+        <p class="note" id="d-msg" role="status" hidden></p>
+      </section>
+
+      <section class="ac-card ac-tab rd-viewer" id="view" aria-labelledby="view-h" hidden>
+        <div class="rd-bar">
+          <h2 id="view-h"><span class="rd-dot" id="v-dot"></span><span id="v-name">Remote screen</span></h2>
+          <span class="h-soft" id="v-stat" role="status"></span>
+          <div class="rd-tools">
+            <select id="v-disp" aria-label="Display" hidden></select>
+            <select id="v-q" aria-label="Quality"><option value="auto">Auto quality</option><option value="high">High quality</option><option value="fast">Fast</option></select>
+            <button class="btn btn-quiet" type="button" id="v-fit" aria-pressed="true" title="Fit to window">Fit</button>
+            <button class="btn btn-quiet" type="button" id="v-keys" title="Send a key combo">Keys ▾</button>
+            <button class="btn btn-quiet" type="button" id="v-paste" title="Type text on the remote computer">Paste text</button>
+            <button class="btn btn-quiet" type="button" id="v-full" title="Full screen">Full screen</button>
+            <button class="btn" type="button" id="v-end">Disconnect</button>
+          </div>
+          <div class="rd-menu" id="v-keymenu" hidden><button type="button" data-k="MetaLeft">Windows key</button><button type="button" data-k="ControlLeft+Escape">Start menu</button><button type="button" data-k="AltLeft+Tab">Alt + Tab</button><button type="button" data-k="AltLeft+F4">Alt + F4</button><button type="button" data-k="MetaLeft+KeyD">Show desktop</button><button type="button" data-k="MetaLeft+KeyR">Run (Win + R)</button><button type="button" data-k="ControlLeft+ShiftLeft+Escape">Task Manager</button><button type="button" data-k="MetaLeft+KeyL">Lock (Win + L)</button><button type="button" data-k="PrintScreen">Print Screen</button></div>
+        </div>
+        <div class="rd-stage" id="v-stage" tabindex="0" aria-label="Remote screen. Click to control; keys you press go to the remote computer.">
+          <canvas id="v-canvas" width="16" height="9"></canvas>
+          <div class="rd-over" id="v-over"><p id="v-over-t">Pick a device in <a href="#devices">My devices</a> to see its screen.</p></div>
+        </div>
+      </section>
+
+      <section class="ac-card ac-tab" id="add" aria-labelledby="add-h" hidden>
+        <div class="ac-card-h"><h2 id="add-h">Add a device</h2><span class="h-soft" id="a-slots"></span></div>
+        <div class="ac-card-b">
+          <div data-wz-account data-why="Sign in to add a device."></div>
+          <ol class="rd-steps">
+            <li><b>Get a pairing code</b><span>It works once and expires in 15 minutes.</span><div class="btn-row"><button class="btn" type="button" id="a-go">Get pairing code</button></div><p class="rd-code" id="a-code" hidden></p></li>
+            <li><b>On the PC you want to reach, open PowerShell</b><span>Press <kbd>Win</kbd> + <kbd>X</kbd> and choose Terminal or Windows PowerShell. The normal one, not admin.</span></li>
+            <li><b>Paste this command and press Enter</b><span>It downloads Wezzet Remote, pairs it with your account and starts it whenever you sign in to Windows.</span><div class="rd-cmd"><code id="a-cmd">Get a pairing code first.</code><button class="btn btn-quiet" type="button" id="a-copy" disabled>Copy</button></div></li>
+            <li><b>Done</b><span id="a-wait">Your device shows up in My devices as soon as it's paired.</span></li>
+          </ol>
+          <p class="note" id="a-msg" role="status" hidden></p>
+          <details><summary>What gets installed?</summary><p>One small program, <code>wezzet-remote.exe</code>, in your user folder (<code>%LOCALAPPDATA%\WezzetRemote</code>), set to start when you sign in. No admin rights, no service, no drivers. It only talks to wezzet.com and, during a session, straight to your browser. <a href="https://github.com/ezrakerney-afk/wezzet/tree/main/remote-agent" rel="noopener">Its code is open</a>.</p></details>
+          <details><summary>Mac, Linux, phones?</summary><p>The device you control needs Windows 10 or 11 for now. You can view and control it from any modern browser, including on a phone or tablet.</p></details>
+        </div>
+      </section>
+
+      <section class="ac-card ac-tab" id="ai" aria-labelledby="ai-h" hidden>
+        <div class="ac-card-h"><h2 id="ai-h">Let your AI agent use a device</h2><a href="/remote.txt" target="_blank">Agent guide</a></div>
+        <div class="ac-card-b">
+          <p>Agents you've linked to your account in <a href="/aicomms#mine">AI Comms</a> can take screenshots, click, type and press keys on the devices you choose. Nothing is allowed until you switch it on here, and every action shows in the device's activity.</p>
+          <div id="ai-list" class="rd-ai"></div>
+          <h3>Connect your agent</h3>
+          <p>MCP: add <code>https://wezzet.com/mcp</code> with your agent's token as <code>Authorization: Bearer</code>. Tools: <code>remote_devices</code>, <code>remote_screenshot</code>, <code>remote_click</code>, <code>remote_type</code>, <code>remote_key</code>, <code>remote_scroll</code>, <code>remote_drag</code>, <code>remote_move</code>.</p>
+          <p>Plain links (any agent that can open a URL): <code>https://wezzet.com/api/remote/agent/screenshot?key=TOKEN</code> returns a JPEG. Then <code>click?x=&amp;y=</code>, <code>type?text=</code>, <code>key?keys=ctrl+s</code>. See the <a href="/remote.txt" target="_blank">guide</a>.</p>
+        </div>
+      </section>
+
+      <section class="ac-tab section faq" id="help" aria-labelledby="help-h" hidden>
+        <h2 id="help-h">Help</h2>
+        <ul class="ac-feats"><li><b>Peer to peer</b>The screen goes straight from your PC to your browser over an encrypted WebRTC link. wezzet.com only helps the two find each other.</li><li><b>Only you</b>Devices belong to your Wezzet account. Nobody else can see them, and agents only get the devices you allow.</li><li><b>No admin install</b>Runs as your Windows user. Remove it from here and it uninstalls itself.</li></ul>
+        <details><summary>Is it safe?</summary><p>A device can only be added with a one-time code from your signed-in account, and it gets its own secret key. Sessions are encrypted end to end by WebRTC. AI agents need your explicit OK per device, can do at most 60 actions a minute, and every action is logged under Activity.</p></details>
+        <details><summary>How do I remove a device?</summary><p>Open My devices, choose the device's menu and Remove. The next time it checks in, the program stops and takes itself out of startup. You can also delete the folder <code>%LOCALAPPDATA%\WezzetRemote</code>.</p></details>
+        <details><summary>Why is my device offline?</summary><p>It must be on, awake and signed in to Windows. Wezzet Remote starts when you sign in. If you just restarted it, give it a minute.</p></details>
+        <details><summary>What can't it do?</summary><p>Because it runs without admin rights, it can't see or click Windows admin prompts (UAC) or the lock screen, and it doesn't send audio or files. Ctrl + Alt + Del can't be sent.</p></details>
+        <details><summary>Windows says the program is unknown</summary><p>Wezzet Remote isn't code-signed yet. The install command downloads it directly, so Windows normally runs it without a warning. If your antivirus stops it, you can allow it or skip the device.</p></details>
+        <details><summary>How many devices can I add?</summary><p>Free accounts can add 1 device. <a href="/pro">Wezzet Pro</a> adds up to 10.</p></details>
+      </section>
+    </div></div>
+  </div>
+</main>
+
+<footer class="comms-footer"><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
+<script src="/assets/account.js?v=3" defer></script>
+<script src="/assets/remote.js?v=1" defer></script>
+<script src="/assets/sidebar.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

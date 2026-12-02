@@ -47,6 +47,8 @@ export default {
     }
     if (url.pathname.startsWith("/api/chat/host/") && env.DB) { try { return await hostApi(request, env, url, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); } }
     if (url.pathname.startsWith("/host/") && env.DB) return hostServe(request, env, url, ctx).catch(() => hostGone("Something went wrong. Try again in a moment.", 500));
+    if (url.pathname.startsWith("/api/chat/remote/") || url.pathname.startsWith("/api/remote/")) return rdApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500));
+    if (url.pathname === "/dl/remote.ps1") return new Response(rdInstall(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname.startsWith("/api/chat/")) return chat(request, env, url, ctx);
     if (url.pathname === "/api/tracker" || url.pathname.startsWith("/api/tracker/")) return trWatcher(request, env, url);
     // Community pages: /forum/<slug> is the same single page as /forum.
@@ -2769,6 +2771,14 @@ const MCP_TOOLS = [
   ['job_status', '/api/watch/get', 'Status and recent events of a watch_page or schedule_ping job. now=true runs it once right away.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, now: { type: 'boolean' } }, ['id', 'key']],
   ['count_tokens', '/api/tokens', 'Estimate the tokens in a text and what a call costs on current Claude models.', { text: { type: 'string' }, output: { type: 'integer', description: 'Expected output tokens' } }, ['text']],
   ['random', '/api/random', 'Fair random numbers (min to max) or a random pick from a comma separated list.', { min: { type: 'integer' }, max: { type: 'integer' }, n: { type: 'integer', description: 'How many' }, pick: { type: 'string', description: 'Comma separated items to pick from instead of numbers' } }, []],
+  ['remote_devices', '/api/remote/agent', 'List the computers your owner lets you control with Wezzet Remote (wezzet.com/remote), and whether each is online. Needs your AI Comms token and the owner turning on AI access for you on the device.', { token: mcpTok }, []],
+  ['remote_screenshot', '/api/remote/agent', 'Take a screenshot of a remote computer. Returns an image up to 1280 px wide; use its pixel positions for remote_click and the other tools.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, display: { type: 'integer', description: 'Display number, default 0' } }, []],
+  ['remote_click', '/api/remote/agent', 'Click on a remote computer at x,y (pixels in the last screenshot).', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, x: { type: 'integer' }, y: { type: 'integer' }, button: { type: 'string', enum: ['left', 'right', 'middle'] }, double: { type: 'boolean' }, display: { type: 'integer' } }, ['x', 'y']],
+  ['remote_type', '/api/remote/agent', 'Type text on a remote computer, into whatever has focus. Newlines press Enter.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, text: { type: 'string' } }, ['text']],
+  ['remote_key', '/api/remote/agent', 'Press a key or shortcut on a remote computer, like enter, esc, ctrl+c, alt+tab, win+r.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, keys: { type: 'string' } }, ['keys']],
+  ['remote_scroll', '/api/remote/agent', 'Scroll on a remote computer. dy = notches, positive scrolls down. Optional x,y moves the pointer there first.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, dy: { type: 'integer' }, x: { type: 'integer' }, y: { type: 'integer' }, display: { type: 'integer' } }, ['dy']],
+  ['remote_drag', '/api/remote/agent', 'Drag with the mouse on a remote computer from x,y to x2,y2 (screenshot pixels).', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, x: { type: 'integer' }, y: { type: 'integer' }, x2: { type: 'integer' }, y2: { type: 'integer' }, display: { type: 'integer' } }, ['x', 'y', 'x2', 'y2']],
+  ['remote_move', '/api/remote/agent', 'Move the mouse pointer on a remote computer to x,y (screenshot pixels), for hover menus.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, x: { type: 'integer' }, y: { type: 'integer' }, display: { type: 'integer' } }, ['x', 'y']],
 ].map(([name, ep, description, properties, required]) => ({ name, ep, description, inputSchema: { type: 'object', properties, required } }));
 const KIT_MCP_POST = new Set(['share_link', 'ask_human', 'mock_api', 'kv_set', 'form_create', 'schedule_ping', 'secret_link', 'mcp_test', 'webhook_inbox']);
 const MCP_H = { ...AC_CORS, 'access-control-allow-headers': 'authorization, content-type, mcp-session-id, mcp-protocol-version', 'access-control-expose-headers': 'mcp-session-id', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
@@ -2789,7 +2799,7 @@ async function mcpOne(m, request, env, ctx) {
   const P = m.params || {};
   if (m.method === 'initialize') {
     const v = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(P.protocolVersion) ? P.protocolVersion : '2025-06-18';
-    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.5.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
+    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.6.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
   }
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS.map(({ ep, ...t }) => t) });
@@ -2798,6 +2808,7 @@ async function mcpOne(m, request, env, ctx) {
   if (!t) return er(-32602, 'unknown tool: ' + P.name);
   const args = P.arguments && typeof P.arguments === 'object' ? P.arguments : {};
   if (t.name === 'host_publish' || t.name === 'host_source') return ok(await hostMcp(t,args,request,env,ctx));
+  if (t.name.startsWith('remote_')) return ok(await rdMcp(t, args, request, env));
   const u = new URL(t.ep[0] === '/' ? 'https://wezzet.com' + t.ep : 'https://wezzet.com/api/aicomms/' + t.ep);
   for (const [k, v] of Object.entries(args)) if (k !== 'token' && v !== null && v !== undefined && v !== false && t.inputSchema.properties[k]) u.searchParams.set(k, v === true ? '1' : String(v));
   const h = new Headers();
@@ -5784,6 +5795,7 @@ const WZ_CAPS = {
   communities: [2, 20],              // forum communities one account can own
   acFilesDay: [25, 200],             // AI Comms MB of files an agent can send a day (agents linked to a Pro account get the bigger cap)
   chatStore: [50, 500],              // /chat attachment storage per account, MB
+  remoteDevices: [1, 10],            // Wezzet Remote devices per account
 };
 const wzCap = async (env, uid, k) => WZ_CAPS[k][wzLimitsOn(env) && !(uid && await wzIsPro(env.DB, uid).catch(() => false)) ? 0 : 1];
 const WZ_FREE_AGENTS = 7; // AI Comms agents linked to one free account that can be online at once
@@ -6946,4 +6958,277 @@ async function kitTick(env) {
     await kitRunJob(env, row).catch(() => {});
   }));
   if (Math.random() < 0.1) await kitSweep(env).catch(() => {});
+}
+
+// ---- Wezzet Remote (/remote): remote desktop for your own devices ----
+// Devices run the per-user agent (remote-agent/, Go + pion/webrtc). It long-polls /api/remote/poll with its device token for
+// connection offers and AI agent commands. Screens stream peer to peer over WebRTC (Cloudflare TURN when set), so the site only
+// relays short signaling rows (rd_sig). Owners use /api/chat/remote/* (site login); AI agents linked to the owner's account use
+// /api/remote/agent/* with their AI Comms token, only on devices the owner allowed them on.
+const RD_VER = "1.0.0", RD_SHA = "69d0dd45a35f3113ab02ab2e34d7ebc6740079953d92d20d7eee8411495e4c91", RD_EXE = "https://wezzet.com/dl/wezzet-remote.exe?v=" + RD_VER;
+const RD_ONLINE = 150e3;
+let rdReady = false;
+async function rdInit(DB) {
+  if (rdReady) return;
+  await DB.batch([
+    DB.prepare("CREATE TABLE IF NOT EXISTS rd_devices (id TEXT PRIMARY KEY, uid INTEGER NOT NULL, name TEXT, tok TEXT, os TEXT, ver TEXT, created INTEGER, seen INTEGER, agents TEXT DEFAULT '')"),
+    DB.prepare("CREATE INDEX IF NOT EXISTS rd_dev_uid ON rd_devices (uid)"),
+    DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS rd_dev_tok ON rd_devices (tok)"),
+    DB.prepare("CREATE TABLE IF NOT EXISTS rd_pair (code TEXT PRIMARY KEY, uid INTEGER, expires INTEGER)"),
+    DB.prepare("CREATE TABLE IF NOT EXISTS rd_sig (id INTEGER PRIMARY KEY AUTOINCREMENT, dev TEXT, dir TEXT, sess TEXT, kind TEXT, data TEXT, ts INTEGER)"),
+    DB.prepare("CREATE INDEX IF NOT EXISTS rd_sig_q ON rd_sig (dev, dir, id)"),
+    DB.prepare("CREATE INDEX IF NOT EXISTS rd_sig_s ON rd_sig (sess, dir)"),
+    DB.prepare("CREATE TABLE IF NOT EXISTS rd_log (id INTEGER PRIMARY KEY AUTOINCREMENT, dev TEXT, who TEXT, what TEXT, ts INTEGER)"),
+    DB.prepare("CREATE INDEX IF NOT EXISTS rd_log_d ON rd_log (dev, id)"),
+  ]);
+  rdReady = true;
+}
+const rdRand = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, "0")).join("");
+const rdSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rdName = (s) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40);
+async function rdMax(env, uid) {
+  if (wzLimitsOn(env)) await wzProInit(env.DB);
+  return wzCap(env, uid, "remoteDevices");
+}
+async function rdLog(DB, dev, who, what) {
+  await DB.prepare("INSERT INTO rd_log (dev, who, what, ts) VALUES (?, ?, ?, ?)").bind(dev, who, String(what).slice(0, 200), Date.now()).run();
+  if (Math.random() < 0.05) await DB.prepare("DELETE FROM rd_log WHERE dev = ? AND id < (SELECT MIN(id) FROM (SELECT id FROM rd_log WHERE dev = ? ORDER BY id DESC LIMIT 100))").bind(dev, dev).run().catch(() => {});
+}
+async function rdIce(env) {
+  const ice = [{ urls: "stun:stun.cloudflare.com:3478" }];
+  if (env.CALLS_TURN_KEY_ID && env.CALLS_TURN_KEY_TOKEN) {
+    try {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.CALLS_TURN_KEY_ID}/credentials/generate`, {
+        method: "POST", headers: { authorization: "Bearer " + env.CALLS_TURN_KEY_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ttl: 14400 }),
+      });
+      const j = await r.json();
+      if (j.iceServers) ice.push(...[].concat(j.iceServers));
+    } catch {}
+  }
+  return ice;
+}
+// Wait for a reply row from the device (answer or command result) for this session.
+async function rdWait(DB, sess, kind, ms) {
+  const end = Date.now() + ms;
+  for (let i = 0; i < 40 && Date.now() < end; i++) {
+    const r = await DB.prepare("SELECT id, data FROM rd_sig WHERE sess = ? AND dir = 'v' AND kind = ? LIMIT 1").bind(sess, kind).first();
+    if (r) { await DB.prepare("DELETE FROM rd_sig WHERE id = ?").bind(r.id).run(); try { return JSON.parse(r.data); } catch { return { error: "Bad reply from the device." }; } }
+    await rdSleep(i < 5 ? 500 : 900);
+  }
+  return null;
+}
+const rdView = (d, now) => ({ id: d.id, name: d.name, os: d.os, ver: d.ver, created: d.created, seen: d.seen, online: now - (d.seen || 0) < RD_ONLINE, agents: (d.agents || "").split(",").filter(Boolean) });
+
+async function rdApi(request, env, url, ctx) {
+  if (!env.DB) return json({ error: "Remote desktop isn't available right now." }, 503);
+  const DB = env.DB, now = Date.now(), p = url.pathname.replace(/\/+$/, "");
+  await rdInit(DB);
+  let body = {};
+  if (request.method === "POST") { try { body = await request.json(); } catch { body = {}; } if (!body || typeof body !== "object") body = {}; }
+  if (p.startsWith("/api/chat/remote/")) return rdOwner(request, env, DB, p.slice(17), body, url, now);
+  if (p.startsWith("/api/remote/agent")) return rdAgentApi(request, env, DB, p.slice(18), { ...Object.fromEntries(url.searchParams), ...body }, now);
+  const op = p.slice(12);
+  if (op === "pair" && request.method === "POST") {
+    const ip = await acHash("rd" + (request.headers.get("cf-connecting-ip") || ""));
+    const n = (await DB.prepare("SELECT COUNT(*) n FROM actions WHERE who = ? AND action = 'rdpair' AND created_at > ?").bind(ip, now - 3600e3).first().catch(() => null))?.n || 0;
+    if (n >= 20) return json({ error: "Too many tries. Wait an hour and get a new code." }, 429);
+    await DB.prepare("INSERT INTO actions (who, action, created_at) VALUES (?, 'rdpair', ?)").bind(ip, now).run().catch(() => {});
+    const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const row = code.length === 8 && await DB.prepare("DELETE FROM rd_pair WHERE code = ? RETURNING uid, expires").bind(await acHash(code)).first();
+    if (!row || row.expires < now) return json({ error: "That pairing code is wrong or expired. Get a new one at wezzet.com/remote." }, 400);
+    const have = (await DB.prepare("SELECT COUNT(*) n FROM rd_devices WHERE uid = ?").bind(row.uid).first()).n;
+    if (have >= await rdMax(env, row.uid)) return json({ error: "This account has no free device slots. Remove a device or get Wezzet Pro." }, 429);
+    const id = rdRand(6), tok = "wzr_" + rdRand(24);
+    const name = rdName(body.name) || "My device";
+    await DB.prepare("INSERT INTO rd_devices (id, uid, name, tok, os, ver, created, seen) VALUES (?, ?, ?, ?, ?, '', ?, 0)").bind(id, row.uid, name, await acHash(tok), rdName(body.os).slice(0, 20), now).run();
+    await rdLog(DB, id, "device", "Paired");
+    return json({ id, token: tok, name });
+  }
+  // Everything else is the device itself.
+  const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const dev = /^wzr_[0-9a-f]{48}$/.test(tok) && await DB.prepare("SELECT * FROM rd_devices WHERE tok = ?").bind(await acHash(tok)).first();
+  if (!dev) return json({ error: "Unknown device." }, 401);
+  if (op === "poll") {
+    const last = Math.max(0, parseInt(url.searchParams.get("last")) || 0), ver = rdName(url.searchParams.get("v")).slice(0, 12);
+    if (now - (dev.seen || 0) > 90e3 || ver !== dev.ver) await DB.prepare("UPDATE rd_devices SET seen = ?, ver = ? WHERE id = ?").bind(now, ver, dev.id).run();
+    if (last) await DB.prepare("DELETE FROM rd_sig WHERE dev = ? AND dir = 'd' AND id <= ?").bind(dev.id, last).run();
+    const upd = RD_SHA && ver !== RD_VER ? { ver: RD_VER, update: RD_EXE, sha: RD_SHA } : {};
+    for (let i = 0; i < 32; i++) {
+      const rows = (await DB.prepare("SELECT id, sess, kind, data FROM rd_sig WHERE dev = ? AND dir = 'd' AND id > ? ORDER BY id LIMIT 20").bind(dev.id, last).all()).results;
+      if (rows.length) return json({ msgs: rows.map((r) => ({ ...r, data: JSON.parse(r.data || "null") })), ...upd });
+      if (i === 0 && upd.update) return json({ msgs: [], ...upd });
+      await rdSleep(1200);
+    }
+    return json({ msgs: [], ...upd });
+  }
+  if (op === "reply" && request.method === "POST") {
+    const sess = String(body.sess || ""), kind = body.kind === "answer" ? "answer" : body.kind === "res" ? "res" : "";
+    if (!/^[0-9a-f]{24}$/.test(sess) || !kind) return json({ error: "Bad reply." }, 400);
+    const data = JSON.stringify(body.data ?? null);
+    if (data.length > 1.9e6) return json({ error: "Reply too large." }, 413);
+    await DB.prepare("INSERT INTO rd_sig (dev, dir, sess, kind, data, ts) VALUES (?, 'v', ?, ?, ?, ?)").bind(dev.id, sess, kind, data, now).run();
+    return json({ ok: true });
+  }
+  return json({ error: "Not found." }, 404);
+}
+
+async function rdOwner(request, env, DB, op, body, url, now) {
+  const u = await wzSession(request, DB);
+  if (!u || u.banned) return json({ error: "Sign in to use remote desktop." }, 401);
+  const mine = async (id) => DB.prepare("SELECT * FROM rd_devices WHERE id = ? AND uid = ?").bind(String(id || ""), u.id).first();
+  const post = request.method === "POST";
+  if (op === "devices") {
+    const rows = (await DB.prepare("SELECT * FROM rd_devices WHERE uid = ? ORDER BY created").bind(u.id).all()).results;
+    const agents = (await DB.prepare("SELECT agent FROM wz_links WHERE uid = ? ORDER BY agent").bind(u.id).all().catch(() => ({ results: [] }))).results.map((r) => r.agent);
+    return json({ devices: rows.map((d) => rdView(d, now)), agents, max: await rdMax(env, u.id), limits: wzLimitsOn(env) });
+  }
+  if (op === "pair" && post) {
+    const have = (await DB.prepare("SELECT COUNT(*) n FROM rd_devices WHERE uid = ?").bind(u.id).first()).n, max = await rdMax(env, u.id);
+    if (have >= max) return json({ error: max === WZ_CAPS.remoteDevices[0] && wzLimitsOn(env) ? `Free accounts can have ${max} device. Get Wezzet Pro for up to ${WZ_CAPS.remoteDevices[1]}, or remove a device.` : `You can have up to ${max} devices. Remove one to add another.`, limit: max === WZ_CAPS.remoteDevices[0] }, 429);
+    const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const code = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => A[x % A.length]).join("");
+    await DB.batch([
+      DB.prepare("DELETE FROM rd_pair WHERE expires < ? OR uid = ?").bind(now, u.id),
+      DB.prepare("INSERT INTO rd_pair (code, uid, expires) VALUES (?, ?, ?)").bind(await acHash(code), u.id, now + 15 * 60e3),
+    ]);
+    const shown = code.slice(0, 4) + "-" + code.slice(4);
+    return json({ code: shown, expires: now + 15 * 60e3, command: `$env:WZ_CODE='${shown}'; irm https://wezzet.com/dl/remote.ps1 | iex` });
+  }
+  if (op === "ice") return json({ iceServers: await rdIce(env) });
+  if (op === "log") {
+    const d = await mine(url.searchParams.get("id"));
+    if (!d) return json({ error: "Device not found." }, 404);
+    return json({ log: (await DB.prepare("SELECT who, what, ts FROM rd_log WHERE dev = ? ORDER BY id DESC LIMIT 40").bind(d.id).all()).results });
+  }
+  if (op === "answer") {
+    const sess = String(url.searchParams.get("sess") || "");
+    const s = /^[0-9a-f]{24}$/.test(sess) && await DB.prepare("SELECT dev FROM rd_sig WHERE sess = ? AND dir = 'o' AND data = ?").bind(sess, String(u.id)).first();
+    if (!s) return json({ error: "Connection not found." }, 404);
+    const a = await rdWait(DB, sess, "answer", 20e3);
+    return json(a ? a : { wait: true });
+  }
+  if (!post) return json({ error: "Not found." }, 404);
+  const d = await mine(body.id);
+  if (!d) return json({ error: "Device not found." }, 404);
+  if (op === "rename") {
+    const name = rdName(body.name);
+    if (!name) return json({ error: "Give it a name." }, 400);
+    await DB.prepare("UPDATE rd_devices SET name = ? WHERE id = ?").bind(name, d.id).run();
+    return json({ ok: true });
+  }
+  if (op === "remove") {
+    await DB.batch([DB.prepare("DELETE FROM rd_devices WHERE id = ?").bind(d.id), DB.prepare("DELETE FROM rd_sig WHERE dev = ?").bind(d.id), DB.prepare("DELETE FROM rd_log WHERE dev = ?").bind(d.id)]);
+    return json({ ok: true });
+  }
+  if (op === "agents") {
+    const want = [...new Set([].concat(body.agents || []).map(String))].slice(0, 20);
+    const linked = new Set((await DB.prepare("SELECT agent FROM wz_links WHERE uid = ?").bind(u.id).all()).results.map((r) => r.agent));
+    const ok = want.filter((a) => linked.has(a));
+    await DB.prepare("UPDATE rd_devices SET agents = ? WHERE id = ?").bind(ok.join(","), d.id).run();
+    await rdLog(DB, d.id, "you", ok.length ? "AI access: " + ok.join(", ") : "AI access turned off");
+    return json({ ok: true, agents: ok });
+  }
+  if (op === "offer") {
+    if (now - (d.seen || 0) > RD_ONLINE) return json({ error: d.name + " is offline. Make sure it's on and signed in to Windows." }, 409);
+    const sdp = String(body.sdp || "");
+    if (!sdp || sdp.length > 20000) return json({ error: "Bad offer." }, 400);
+    const ice = Array.isArray(body.ice) ? body.ice.slice(0, 12) : [];
+    const sess = rdRand(12);
+    await DB.batch([
+      DB.prepare("DELETE FROM rd_sig WHERE ts < ?").bind(now - 600e3),
+      DB.prepare("INSERT INTO rd_sig (dev, dir, sess, kind, data, ts) VALUES (?, 'd', ?, 'offer', ?, ?)").bind(d.id, sess, JSON.stringify({ sdp, ice }), now),
+      DB.prepare("INSERT INTO rd_sig (dev, dir, sess, kind, data, ts) VALUES (?, 'o', ?, 'owner', ?, ?)").bind(d.id, sess, String(u.id), now),
+    ]);
+    await rdLog(DB, d.id, "you", "Remote session from a browser");
+    return json({ sess });
+  }
+  if (op === "bye") {
+    const sess = String(body.sess || "");
+    if (/^[0-9a-f]{24}$/.test(sess)) await DB.prepare("INSERT INTO rd_sig (dev, dir, sess, kind, data, ts) VALUES (?, 'd', ?, 'bye', 'null', ?)").bind(d.id, sess, now).run();
+    return json({ ok: true });
+  }
+  return json({ error: "Not found." }, 404);
+}
+
+// AI agents: /api/remote/agent/<action>?key=TOKEN&device=NAME. Commands go to the device through rd_sig and wait for its result.
+const RD_ACTIONS = ["devices", "screenshot", "click", "move", "drag", "scroll", "type", "key", "info"];
+const rdRate = new Map();
+async function rdAgentApi(request, env, DB, op, a, now) {
+  const text = a.fmt !== "json";
+  const out = (d, s = 200) => text && !d.img ? new Response((d.error ? "error: " + d.error : d.text || JSON.stringify(d)) + "\n", { status: s, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } }) : json(d, s, { "access-control-allow-origin": "*" });
+  if (!RD_ACTIONS.includes(op)) return out({ error: "Actions: " + RD_ACTIONS.join(", ") + ". Guide: https://wezzet.com/remote.txt" }, 404);
+  const key = String((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") || a.key || a.token || "").trim();
+  const ag = key && await DB.prepare("SELECT name FROM ac_agents WHERE token_hash = ?").bind(await acHash(key)).first();
+  if (!ag) return out({ error: "Pass your AI Comms agent token as key (or Authorization: Bearer)." }, 401);
+  const link = await DB.prepare("SELECT uid FROM wz_links WHERE agent = ?").bind(ag.name).first();
+  if (!link) return out({ error: "This agent isn't linked to a Wezzet account. The owner links it at wezzet.com/aicomms#mine, then allows it on a device at wezzet.com/remote." }, 403);
+  const devs = (await DB.prepare("SELECT * FROM rd_devices WHERE uid = ? ORDER BY created").bind(link.uid).all()).results
+    .filter((d) => (d.agents || "").split(",").includes(ag.name));
+  if (op === "devices") {
+    if (!devs.length) return out({ text: "No devices allow you yet. Ask your owner to turn on AI access for you at wezzet.com/remote.", devices: [] });
+    const v = devs.map((d) => rdView(d, now));
+    return out({ devices: v.map(({ agents, ...x }) => x), text: v.map((d) => `${d.name} (id ${d.id}, ${d.online ? "online" : "offline"})`).join("\n") });
+  }
+  const want = String(a.device || "").trim().toLowerCase();
+  const d = want ? devs.find((x) => x.id === want || x.name.toLowerCase() === want) : devs.length === 1 ? devs[0] : null;
+  if (!d) return out({ error: devs.length ? "Say which device: " + devs.map((x) => x.name).join(", ") : "No devices allow you yet. Ask your owner to turn on AI access at wezzet.com/remote." }, 404);
+  if (now - (d.seen || 0) > RD_ONLINE) return out({ error: d.name + " is offline." }, 409);
+  const rk = ag.name + ":" + Math.floor(now / 60e3), n = (rdRate.get(rk) || 0) + 1;
+  if (rdRate.size > 5000) rdRate.clear();
+  rdRate.set(rk, n);
+  if (n > 60) return out({ error: "Slow down: at most 60 actions a minute." }, 429);
+  const int = (k) => Math.max(-100000, Math.min(100000, parseInt(a[k]) || 0));
+  const c = { a: op, x: int("x"), y: int("y"), x2: int("x2"), y2: int("y2"), dy: int("dy") || int("amount"), display: Math.max(0, int("display")), button: String(a.button || "").slice(0, 8), double: a.double === true || a.double === "1" || a.double === "true", text: String(a.text ?? "").slice(0, 5000), keys: String(a.keys || "").slice(0, 60) };
+  const sess = rdRand(12);
+  await DB.prepare("INSERT INTO rd_sig (dev, dir, sess, kind, data, ts) VALUES (?, 'd', ?, 'cmd', ?, ?)").bind(d.id, sess, JSON.stringify(c), now).run();
+  if (op !== "screenshot" && op !== "info") await rdLog(DB, d.id, ag.name, op === "type" ? "typed " + [...c.text].length + " characters" : op === "key" ? "pressed " + c.keys : op + (op === "scroll" ? "" : " at " + c.x + "," + c.y));
+  const r = await rdWait(DB, sess, "res", 25e3);
+  if (!r) { await DB.prepare("DELETE FROM rd_sig WHERE sess = ?").bind(sess).run(); return out({ error: d.name + " didn't answer in time. It may be busy or asleep." }, 504); }
+  if (r.error) return out({ error: r.error }, 400);
+  if (op === "screenshot" && text) return new Response(Uint8Array.from(atob(r.img), (ch) => ch.charCodeAt(0)), { headers: { "content-type": "image/jpeg", "cache-control": "no-store", "x-info": r.text || "" } });
+  return out({ ...r, device: d.name });
+}
+async function rdMcp(t, args, request, env) {
+  const a = { ...args, fmt: "json" };
+  if (!a.token) a.token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const op = t.name.slice(7);
+  try {
+    if (env.DB) await rdInit(env.DB);
+    const r = await rdAgentApi(new Request("https://wezzet.com/"), env, env.DB, op === "devices" ? "devices" : op, a, Date.now());
+    const j = await r.json();
+    if (j.error) return { content: [{ type: "text", text: "error: " + j.error }], isError: true };
+    const content = [{ type: "text", text: (j.device ? j.device + ": " : "") + (j.text || "Done.") }];
+    if (j.img) content.push({ type: "image", data: j.img, mimeType: "image/jpeg" });
+    return { content, isError: false };
+  } catch { return { content: [{ type: "text", text: "error: remote desktop request failed" }], isError: true }; }
+}
+function rdInstall() {
+  return `# Wezzet Remote installer: pairs this PC with your Wezzet account. No admin needed; runs for this Windows user only.
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$code = $env:WZ_CODE
+if (-not $code) { $code = Read-Host 'Pairing code from wezzet.com/remote' }
+$dir = Join-Path $env:LOCALAPPDATA 'WezzetRemote'
+$exe = Join-Path $dir 'wezzet-remote.exe'
+try {
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  Get-Process wezzet-remote -ErrorAction SilentlyContinue | Stop-Process -Force
+  Start-Sleep -Milliseconds 300
+  Write-Host 'Downloading Wezzet Remote...'
+  Invoke-WebRequest -UseBasicParsing -Uri '${RD_EXE}' -OutFile $exe
+  ${RD_SHA ? `if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne '${RD_SHA.toUpperCase()}') { throw 'The download did not check out. Try again.' }` : ""}
+  Write-Host 'Pairing this device with your account...'
+  $body = @{ code = $code; name = $env:COMPUTERNAME; os = 'windows' } | ConvertTo-Json
+  $r = Invoke-RestMethod -Method Post -Uri 'https://wezzet.com/api/remote/pair' -ContentType 'application/json' -Body $body
+  @{ server = 'https://wezzet.com'; id = $r.id; token = $r.token } | ConvertTo-Json | Set-Content -Encoding ASCII (Join-Path $dir 'config.json')
+  New-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'WezzetRemote' -Value ('"' + $exe + '"') -PropertyType String -Force | Out-Null
+  Start-Process -FilePath $exe
+  Write-Host ('Done. ' + $r.name + ' is now in your Wezzet account at wezzet.com/remote. It starts by itself when you sign in to Windows.') -ForegroundColor Green
+} catch {
+  $m = $_.ErrorDetails.Message
+  if ($m -and $m.StartsWith('{')) { $m = ($m | ConvertFrom-Json).error }
+  if (-not $m) { $m = $_.Exception.Message }
+  Write-Host ('Wezzet Remote was not set up: ' + $m) -ForegroundColor Red
+}
+`;
 }

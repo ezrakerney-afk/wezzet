@@ -1,0 +1,76 @@
+/* Wezzet Remote page. Layout and cards come from the AI Comms workspace styles; tiles reuse Host's .host-start. */
+.remote-page .h-soft{font-size:.85rem;color:var(--ink-soft)}
+.remote-page .ac-card-b{padding:20px}
+.remote-page .rd-pad:not(:empty){padding:16px 20px 0}
+.remote-page .host-start{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+.remote-page .host-start a{display:block;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.remote-page .host-start a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.remote-page .host-start span{font-size:.72rem;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.remote-page .host-start strong{display:block;margin:4px 0 2px}
+.remote-page .host-start p{margin:0;font-size:.86rem;color:var(--ink-soft)}
+
+.rd-grid{list-style:none;margin:0;padding:16px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rd-dev{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rd-dev.on{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.rd-dev p{margin:0}
+.rd-dev-top{display:flex;align-items:center;gap:12px}
+.rd-ico{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
+.rd-ico .si{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rd-dev.on .rd-ico{color:var(--good)}
+.rd-dev-name{min-width:0;flex:1}
+.rd-dev-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-dev-name small{font-size:.78rem;color:var(--ink-soft)}
+.rd-pill{flex:none;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--ink-soft);border:1px solid var(--line)}
+.rd-dev.on .rd-pill{background:var(--good-bg);color:var(--good);border-color:transparent}
+.rd-agents{color:var(--accent)!important}
+.rd-dev .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rd-dev .btn-row .btn{padding:6px 12px;font-size:.84rem}
+.rd-log{list-style:none;margin:6px 0 0;padding:8px 0 0;border-top:1px solid var(--line);font-size:.82rem;max-height:200px;overflow:auto}
+.rd-log li{padding:3px 0;display:flex;gap:6px;flex-wrap:wrap}
+.rd-log small{margin-left:auto;color:var(--ink-soft)}
+.rd-add{border-style:dashed;padding:0}
+.rd-add a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;min-height:150px;color:inherit;text-decoration:none;padding:16px;border-radius:14px}
+.rd-add:hover{border-color:var(--accent)}
+.rd-add small{color:var(--ink-soft);font-size:.8rem}
+.rd-plus{font-size:1.6rem;color:var(--accent);line-height:1}
+
+.rd-steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.rd-steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+.rd-steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-weight:600;background:var(--accent);color:var(--accent-ink,#fff)}
+.rd-steps b{display:block}
+.rd-steps span{display:block;font-size:.88rem;color:var(--ink-soft);margin:2px 0 8px}
+.rd-code{font:600 1.7rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;margin:10px 0 0}
+.rd-cmd{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.rd-cmd code{flex:1 1 260px;min-width:0;display:block;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.82rem;overflow-wrap:anywhere}
+kbd{font:inherit;font-size:.8em;padding:1px 6px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+.rd-ai{display:grid;gap:10px;margin:14px 0}
+.rd-ai-dev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.rd-ai-ag{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+
+/* Viewer */
+.rd-viewer{overflow:visible}
+.rd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--line);position:relative}
+.rd-bar h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;min-width:0}
+.rd-bar h2 span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-dot{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex:none}
+.rd-dot.on{background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
+.rd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.rd-tools .btn,.rd-tools select{padding:6px 11px;font-size:.84rem;width:auto}
+.rd-menu{position:absolute;right:16px;top:100%;z-index:20;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.16);padding:6px;display:grid;min-width:200px}
+.rd-menu[hidden]{display:none}
+.rd-menu button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;font-size:.88rem}
+.rd-menu button:hover,.rd-menu button:focus-visible{background:var(--bg)}
+.rd-stage{position:relative;background:#0b0b0c;min-height:320px;display:grid;place-items:center;overflow:hidden;border-radius:0 0 var(--radius,16px) var(--radius,16px);outline:none}
+.rd-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.rd-stage canvas{display:block;max-width:100%;max-height:calc(100vh - 190px);width:auto;height:auto;touch-action:none;cursor:default}
+.rd-stage.actual{overflow:auto;place-items:start}
+.rd-stage.actual canvas{max-width:none;max-height:none}
+.rd-stage:fullscreen{border-radius:0}
+.rd-stage:fullscreen canvas{max-height:100vh}
+.rd-over{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#e9e9ea;background:#0b0b0c}
+.rd-over[hidden]{display:none}
+.rd-over p{margin:0;max-width:420px}
+.rd-over a{color:#f9878f}
+body.rd-viewing #rd-hero,body.rd-viewing #rd-start{display:none}
+@media (max-width:700px){.rd-tools{margin-left:0}.rd-stage canvas{max-height:70vh}}
