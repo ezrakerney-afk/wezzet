@@ -45,7 +45,7 @@
     .ai-page{max-width:760px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px)}
     .ai-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 0 24px}
     .ai-empty h1{font-size:clamp(32px,7vw,48px);margin:0 0 6px;letter-spacing:-.02em;background:var(--wz-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .ai-empty p{margin:0 0 22px;color:var(--ink-soft)}
+    .ai-empty p,body:not(.dashboard) .ai-empty p{margin:0 0 22px;color:var(--ink-soft);font-size:14px}
     .ai-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px}
     .ai-chip{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
     .ai-chip:hover{background:var(--wz-soft);border-color:var(--wz-line);color:var(--wz-ink)}
@@ -74,7 +74,7 @@
     .ai-form{display:flex;align-items:flex-end;gap:6px;border:1px solid var(--line-strong);border-radius:24px;background:var(--bg);padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
     .ai-form:focus-within{border-color:var(--wz-ink);box-shadow:0 0 0 3px var(--wz-soft)}
     .ai-form.dragging{border-color:var(--wz-ink);box-shadow:0 0 0 4px var(--wz-line)}
-    .ai-empty h1.ai-logo{background:none;line-height:0;margin:0 0 14px}.ai-logo img{display:block;width:72px;height:72px}
+    .ai-empty h1.ai-logo{background:none;line-height:0;margin:0 0 14px}.ai-logo img{display:block;width:120px;height:120px}
     body:not(.dashboard) .ai-form textarea,body:not(.dashboard) .ai-form textarea:hover,body:not(.dashboard) .ai-form textarea:focus{border:0;border-radius:0;box-shadow:none;background:none}
     .ai-form textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;padding:9px 6px;max-height:200px}
     .ai-ic{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:none;color:var(--ink-soft)}
@@ -89,7 +89,7 @@
   </style>
   <div class="ai-page" id="page">
     <div class="ai-empty">
-      <h1 class="ai-logo"><img src="/assets/icon-192.png?v=3" width="72" height="72" alt="WezzetAI"></h1>
+      <h1 class="ai-logo"><img src="/assets/icon-192.png?v=3" width="120" height="120" alt="WezzetAI"></h1>
       <p>Ask anything, including today's news, or drop a file. <a href="/forum/ai">Community</a></p>
       <div class="ai-chips" id="chips">
         <button class="ai-chip" type="button">What's in the news today?</button>
