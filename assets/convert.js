@@ -117,8 +117,9 @@
     if (hit && location.pathname !== "/convert") { hit.className = "btn"; box.prepend(hit); }
   }
 
-  // Never keep files around: clear anything a previous visit left in the handoff store.
-  try { indexedDB.deleteDatabase("wz-handoff"); } catch (e) {}
+  // Never keep files around: clear anything a previous visit left in the handoff store
+  // (but not when this visit was opened with a handoff: handoff.js still has to read it).
+  if (!/[?&]handoff=1/.test(location.search)) { try { indexedDB.deleteDatabase("wz-handoff"); } catch (e) {} }
 
   $("choose").addEventListener("click", () => input.click());
   input.addEventListener("change", () => { if (input.files.length) show([...input.files]); input.value = ""; });
