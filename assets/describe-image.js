@@ -1,3 +1,4 @@
+import { wzUse } from "./limits.js?v=2";
 import { $, pickFiles, statusBar, mb, copyText, showError, hasWebGPU } from "./ai-common.js?v=1";
 /* Wezzet describe image: Florence-2 (MIT) captions and alt text, run in the browser. */
 const TASKS = { short: "<CAPTION>", detailed: "<DETAILED_CAPTION>", more: "<MORE_DETAILED_CAPTION>" };
@@ -38,6 +39,7 @@ async function describe(kind) {
   document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
   cap.textContent = "Looking at the image…"; cap.classList.add("wait"); res.hidden = false;
   try {
+    await wzUse("describe");
     if (!worker) start();
     st.set("Loading the vision model (about 270 MB, only the first time)", null);
     await ready;
