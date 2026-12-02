@@ -1,5 +1,5 @@
 {
-  "count": 1182,
+  "count": 1236,
   "pages": [
     {
       "url": "/image-effects",
@@ -16,6 +16,14 @@
     {
       "url": "/css-generators",
       "name": "css generators"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "pdf page tools"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "audio editor and generators"
     },
     {
       "url": "/agents",
@@ -5113,6 +5121,276 @@
       "url": "/css-generators",
       "name": "Cubic-bezier easing",
       "link": "/css-generators?g=cubic-bezier"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Delete pages",
+      "link": "/pdf-tools?t=delete-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Extract pages",
+      "link": "/pdf-tools?t=extract-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Reorder pages",
+      "link": "/pdf-tools?t=reorder-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Reverse page order",
+      "link": "/pdf-tools?t=reverse-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Duplicate pages",
+      "link": "/pdf-tools?t=duplicate-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Odd or even pages only",
+      "link": "/pdf-tools?t=odd-even-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Interleave two PDFs (front and back scans)",
+      "link": "/pdf-tools?t=interleave-pdfs"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Insert blank pages",
+      "link": "/pdf-tools?t=insert-blank-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Add page numbers",
+      "link": "/pdf-tools?t=page-numbers"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Header and footer text",
+      "link": "/pdf-tools?t=header-footer"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Bates numbering",
+      "link": "/pdf-tools?t=bates-numbering"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Add a date stamp",
+      "link": "/pdf-tools?t=date-stamp"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Text watermark",
+      "link": "/pdf-tools?t=text-watermark"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Add margins",
+      "link": "/pdf-tools?t=add-margins"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Resize pages to A4, Letter and more",
+      "link": "/pdf-tools?t=resize-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Crop page edges",
+      "link": "/pdf-tools?t=crop-pages"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Pages per sheet (2-up, 4-up)",
+      "link": "/pdf-tools?t=n-up"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Booklet (print and fold)",
+      "link": "/pdf-tools?t=booklet"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Flatten form fields",
+      "link": "/pdf-tools?t=flatten-form"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Remove PDF metadata",
+      "link": "/pdf-tools?t=remove-metadata"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Edit PDF title and author",
+      "link": "/pdf-tools?t=edit-metadata"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "PDF info",
+      "link": "/pdf-tools?t=pdf-info"
+    },
+    {
+      "url": "/pdf-tools",
+      "name": "Page sizes",
+      "link": "/pdf-tools?t=page-sizes"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Trim audio",
+      "link": "/audio-tools?t=trim-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Reverse audio",
+      "link": "/audio-tools?t=reverse-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Change volume",
+      "link": "/audio-tools?t=change-volume"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Normalize volume",
+      "link": "/audio-tools?t=normalize-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Fade in and fade out",
+      "link": "/audio-tools?t=fade-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Change speed (pitch follows)",
+      "link": "/audio-tools?t=change-speed"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Remove silence",
+      "link": "/audio-tools?t=remove-silence"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Loop audio",
+      "link": "/audio-tools?t=loop-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Join audio files",
+      "link": "/audio-tools?t=join-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Add silence",
+      "link": "/audio-tools?t=add-silence"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Stereo to mono",
+      "link": "/audio-tools?t=stereo-to-mono"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Mono to stereo",
+      "link": "/audio-tools?t=mono-to-stereo"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Swap left and right",
+      "link": "/audio-tools?t=swap-channels"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Keep one channel",
+      "link": "/audio-tools?t=single-channel-audio"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Auto-pan (8D audio)",
+      "link": "/audio-tools?t=auto-pan"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Echo",
+      "link": "/audio-tools?t=echo"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Reverb",
+      "link": "/audio-tools?t=reverb"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Bass boost",
+      "link": "/audio-tools?t=bass-boost"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Treble boost or cut",
+      "link": "/audio-tools?t=treble"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Low-pass filter (muffle)",
+      "link": "/audio-tools?t=low-pass-filter"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "High-pass filter (remove rumble)",
+      "link": "/audio-tools?t=high-pass-filter"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Telephone voice effect",
+      "link": "/audio-tools?t=telephone-effect"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Audio waveform image",
+      "link": "/audio-tools?t=audio-waveform"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Audio info and loudness",
+      "link": "/audio-tools?t=audio-info"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Tone generator",
+      "link": "/audio-tools?t=tone-generator"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Noise generator (white, pink, brown)",
+      "link": "/audio-tools?t=noise-generator"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Frequency sweep",
+      "link": "/audio-tools?t=frequency-sweep"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Binaural beats",
+      "link": "/audio-tools?t=binaural-beats"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "DTMF phone tones",
+      "link": "/audio-tools?t=dtmf-tones"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Metronome click track",
+      "link": "/audio-tools?t=metronome-track"
+    },
+    {
+      "url": "/audio-tools",
+      "name": "Silence generator",
+      "link": "/audio-tools?t=silence-generator"
     }
   ],
   "calculatorFeatures": [
@@ -5727,5 +6005,5 @@
       "link": "/calculators?calc=Free+fall+time+%28s%29"
     }
   ],
-  "countingNote": "Every public tool and feature destination. The 363 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination. The 417 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
 }
