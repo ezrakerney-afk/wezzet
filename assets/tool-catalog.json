@@ -1,5 +1,5 @@
 {
-  "count": 1072,
+  "count": 1182,
   "pages": [
     {
       "url": "/image-effects",
@@ -3685,6 +3685,231 @@
       "link": "/calculators?calc=Distance+travelled"
     },
     {
+      "url": "/calculators",
+      "name": "Tip amount",
+      "link": "/calculators?calc=Tip+amount"
+    },
+    {
+      "url": "/calculators",
+      "name": "APR to APY (%)",
+      "link": "/calculators?calc=APR+to+APY+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Credit card payoff time (months)",
+      "link": "/calculators?calc=Credit+card+payoff+time+%28months%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Debt-to-income ratio (%)",
+      "link": "/calculators?calc=Debt-to-income+ratio+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Down payment amount",
+      "link": "/calculators?calc=Down+payment+amount"
+    },
+    {
+      "url": "/calculators",
+      "name": "Take-home pay after tax",
+      "link": "/calculators?calc=Take-home+pay+after+tax"
+    },
+    {
+      "url": "/calculators",
+      "name": "Biweekly paycheck from salary",
+      "link": "/calculators?calc=Biweekly+paycheck+from+salary"
+    },
+    {
+      "url": "/calculators",
+      "name": "Months to reach a savings goal",
+      "link": "/calculators?calc=Months+to+reach+a+savings+goal"
+    },
+    {
+      "url": "/calculators",
+      "name": "Payback period (years)",
+      "link": "/calculators?calc=Payback+period+%28years%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Earnings per share",
+      "link": "/calculators?calc=Earnings+per+share"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price-to-earnings ratio",
+      "link": "/calculators?calc=Price-to-earnings+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Dividend yield (%)",
+      "link": "/calculators?calc=Dividend+yield+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sales growth (%)",
+      "link": "/calculators?calc=Sales+growth+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Customer acquisition cost",
+      "link": "/calculators?calc=Customer+acquisition+cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Customer lifetime value",
+      "link": "/calculators?calc=Customer+lifetime+value"
+    },
+    {
+      "url": "/calculators",
+      "name": "Conversion rate (%)",
+      "link": "/calculators?calc=Conversion+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Click-through rate (%)",
+      "link": "/calculators?calc=Click-through+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per click",
+      "link": "/calculators?calc=Cost+per+click"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per thousand impressions (CPM)",
+      "link": "/calculators?calc=Cost+per+thousand+impressions+%28CPM%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Return on ad spend (ROAS)",
+      "link": "/calculators?calc=Return+on+ad+spend+%28ROAS%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Churn rate (%)",
+      "link": "/calculators?calc=Churn+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per serving",
+      "link": "/calculators?calc=Cost+per+serving"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per use",
+      "link": "/calculators?calc=Cost+per+use"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price per square foot",
+      "link": "/calculators?calc=Price+per+square+foot"
+    },
+    {
+      "url": "/calculators",
+      "name": "Paint needed (gallons)",
+      "link": "/calculators?calc=Paint+needed+%28gallons%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Tiles needed",
+      "link": "/calculators?calc=Tiles+needed"
+    },
+    {
+      "url": "/calculators",
+      "name": "Concrete for a slab (cubic yards)",
+      "link": "/calculators?calc=Concrete+for+a+slab+%28cubic+yards%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Pool volume (US gallons)",
+      "link": "/calculators?calc=Pool+volume+%28US+gallons%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Body fat, male (US Navy method, %)",
+      "link": "/calculators?calc=Body+fat%2C+male+%28US+Navy+method%2C+%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Body fat, female (US Navy method, %)",
+      "link": "/calculators?calc=Body+fat%2C+female+%28US+Navy+method%2C+%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ideal weight, male (Devine, kg)",
+      "link": "/calculators?calc=Ideal+weight%2C+male+%28Devine%2C+kg%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ideal weight, female (Devine, kg)",
+      "link": "/calculators?calc=Ideal+weight%2C+female+%28Devine%2C+kg%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Waist-to-height ratio",
+      "link": "/calculators?calc=Waist-to-height+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Calories burned (MET)",
+      "link": "/calculators?calc=Calories+burned+%28MET%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Weighted average (3 values)",
+      "link": "/calculators?calc=Weighted+average+%283+values%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Percent error (%)",
+      "link": "/calculators?calc=Percent+error+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Golden ratio (longer part)",
+      "link": "/calculators?calc=Golden+ratio+%28longer+part%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Height from aspect ratio",
+      "link": "/calculators?calc=Height+from+aspect+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Screen pixel density (PPI)",
+      "link": "/calculators?calc=Screen+pixel+density+%28PPI%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Download time (seconds)",
+      "link": "/calculators?calc=Download+time+%28seconds%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Battery life (hours)",
+      "link": "/calculators?calc=Battery+life+%28hours%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Electrical power from voltage and resistance (W)",
+      "link": "/calculators?calc=Electrical+power+from+voltage+and+resistance+%28W%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Wavelength from frequency (m)",
+      "link": "/calculators?calc=Wavelength+from+frequency+%28m%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Gravitational force (N)",
+      "link": "/calculators?calc=Gravitational+force+%28N%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Free fall time (s)",
+      "link": "/calculators?calc=Free+fall+time+%28s%29"
+    },
+    {
       "url": "/image-effects",
       "name": "Grayscale",
       "link": "/image-effects?fx=grayscale"
@@ -3938,6 +4163,131 @@
       "url": "/image-effects",
       "name": "Twitch banner (1200 × 480)",
       "link": "/image-effects?fx=twitch-banner"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Color splash (keep one color)",
+      "link": "/image-effects?fx=color-splash"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Swap color channels",
+      "link": "/image-effects?fx=channel-swap"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Single color channel",
+      "link": "/image-effects?fx=single-channel"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Night vision",
+      "link": "/image-effects?fx=night-vision"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Heat map (thermal look)",
+      "link": "/image-effects?fx=thermal"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Faded (matte) look",
+      "link": "/image-effects?fx=faded"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Cross-process",
+      "link": "/image-effects?fx=cross-process"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Noir (black and white with grain)",
+      "link": "/image-effects?fx=noir"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Pop art",
+      "link": "/image-effects?fx=pop-art"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Comic book",
+      "link": "/image-effects?fx=comic"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Dither (1-bit)",
+      "link": "/image-effects?fx=dither"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Old TV scanlines",
+      "link": "/image-effects?fx=scanlines"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Glow",
+      "link": "/image-effects?fx=glow"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Tilt-shift (miniature)",
+      "link": "/image-effects?fx=tilt-shift"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Motion blur",
+      "link": "/image-effects?fx=motion-blur"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Rule of thirds grid",
+      "link": "/image-effects?fx=thirds-grid"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Add a text caption",
+      "link": "/image-effects?fx=text-caption"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Text watermark",
+      "link": "/image-effects?fx=text-watermark"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Desktop wallpaper (1920 × 1080)",
+      "link": "/image-effects?fx=wallpaper-hd"
+    },
+    {
+      "url": "/image-effects",
+      "name": "4K wallpaper (3840 × 2160)",
+      "link": "/image-effects?fx=wallpaper-4k"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Phone wallpaper (1179 × 2556)",
+      "link": "/image-effects?fx=phone-wallpaper"
+    },
+    {
+      "url": "/image-effects",
+      "name": "App icon (1024 × 1024)",
+      "link": "/image-effects?fx=app-icon"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Email header (600 × 200)",
+      "link": "/image-effects?fx=email-header"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Passport-style photo (600 × 600)",
+      "link": "/image-effects?fx=passport-photo"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Etsy shop banner (3360 × 840)",
+      "link": "/image-effects?fx=etsy-banner"
     },
     {
       "url": "/text-tools",
@@ -4280,6 +4630,96 @@
       "link": "/text-tools?t=text-stats"
     },
     {
+      "url": "/text-tools",
+      "name": "Sort words alphabetically",
+      "link": "/text-tools?t=sort-words"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove duplicate words",
+      "link": "/text-tools?t=remove-duplicate-words"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove zero-width and invisible characters",
+      "link": "/text-tools?t=remove-invisible-characters"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove text in brackets",
+      "link": "/text-tools?t=remove-brackets"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract text between two markers",
+      "link": "/text-tools?t=extract-between"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove first or last characters",
+      "link": "/text-tools?t=remove-characters-per-line"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Truncate lines",
+      "link": "/text-tools?t=truncate-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Pad lines to a width",
+      "link": "/text-tools?t=pad-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Center text",
+      "link": "/text-tools?t=center-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Capitalize first letter of each line",
+      "link": "/text-tools?t=capitalize-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Count words on each line",
+      "link": "/text-tools?t=words-per-line"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Insert a line break every N characters",
+      "link": "/text-tools?t=break-every-n"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Text to HTML paragraphs",
+      "link": "/text-tools?t=text-to-html-paragraphs"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Lines to a bulleted list",
+      "link": "/text-tools?t=lines-to-bullets"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Unicode normalize (NFC, NFD, NFKC)",
+      "link": "/text-tools?t=unicode-normalize"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Text to Unicode code points",
+      "link": "/text-tools?t=text-to-code-points"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Random words from text",
+      "link": "/text-tools?t=random-words"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Longest and shortest words",
+      "link": "/text-tools?t=longest-words"
+    },
+    {
       "url": "/data-tools",
       "name": "Remove duplicate CSV rows",
       "link": "/data-tools?t=csv-remove-duplicates"
@@ -4473,6 +4913,116 @@
       "url": "/data-tools",
       "name": "Count items in a list",
       "link": "/data-tools?t=count-list-items"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON sort array by key",
+      "link": "/data-tools?t=json-sort-array"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON pick keys",
+      "link": "/data-tools?t=json-pick-keys"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON remove keys",
+      "link": "/data-tools?t=json-omit-keys"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON merge two objects",
+      "link": "/data-tools?t=json-merge"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON group and count by key",
+      "link": "/data-tools?t=json-count-by"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON array remove duplicates",
+      "link": "/data-tools?t=json-unique"
+    },
+    {
+      "url": "/data-tools",
+      "name": "CSV to JSON lines (NDJSON)",
+      "link": "/data-tools?t=csv-to-ndjson"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Split a CSV column",
+      "link": "/data-tools?t=csv-split-column"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Merge CSV columns",
+      "link": "/data-tools?t=csv-merge-columns"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Geometric mean",
+      "link": "/data-tools?t=geometric-mean"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Harmonic mean",
+      "link": "/data-tools?t=harmonic-mean"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Product of numbers",
+      "link": "/data-tools?t=product"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Percentile",
+      "link": "/data-tools?t=percentile"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Moving average",
+      "link": "/data-tools?t=moving-average"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Differences between numbers",
+      "link": "/data-tools?t=differences"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Scale numbers to 0–1",
+      "link": "/data-tools?t=normalize-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Weighted average (value and weight pairs)",
+      "link": "/data-tools?t=weighted-average"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Correlation and trend line (x y pairs)",
+      "link": "/data-tools?t=correlation"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Number sequence",
+      "link": "/data-tools?t=number-sequence"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Items only in the second list",
+      "link": "/data-tools?t=list-difference-second"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Split a list into groups",
+      "link": "/data-tools?t=list-chunk"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Make random teams",
+      "link": "/data-tools?t=random-teams"
     },
     {
       "url": "/css-generators",
@@ -4950,7 +5500,232 @@
       "url": "/calculators",
       "name": "Distance travelled",
       "link": "/calculators?calc=Distance+travelled"
+    },
+    {
+      "url": "/calculators",
+      "name": "Tip amount",
+      "link": "/calculators?calc=Tip+amount"
+    },
+    {
+      "url": "/calculators",
+      "name": "APR to APY (%)",
+      "link": "/calculators?calc=APR+to+APY+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Credit card payoff time (months)",
+      "link": "/calculators?calc=Credit+card+payoff+time+%28months%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Debt-to-income ratio (%)",
+      "link": "/calculators?calc=Debt-to-income+ratio+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Down payment amount",
+      "link": "/calculators?calc=Down+payment+amount"
+    },
+    {
+      "url": "/calculators",
+      "name": "Take-home pay after tax",
+      "link": "/calculators?calc=Take-home+pay+after+tax"
+    },
+    {
+      "url": "/calculators",
+      "name": "Biweekly paycheck from salary",
+      "link": "/calculators?calc=Biweekly+paycheck+from+salary"
+    },
+    {
+      "url": "/calculators",
+      "name": "Months to reach a savings goal",
+      "link": "/calculators?calc=Months+to+reach+a+savings+goal"
+    },
+    {
+      "url": "/calculators",
+      "name": "Payback period (years)",
+      "link": "/calculators?calc=Payback+period+%28years%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Earnings per share",
+      "link": "/calculators?calc=Earnings+per+share"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price-to-earnings ratio",
+      "link": "/calculators?calc=Price-to-earnings+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Dividend yield (%)",
+      "link": "/calculators?calc=Dividend+yield+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sales growth (%)",
+      "link": "/calculators?calc=Sales+growth+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Customer acquisition cost",
+      "link": "/calculators?calc=Customer+acquisition+cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Customer lifetime value",
+      "link": "/calculators?calc=Customer+lifetime+value"
+    },
+    {
+      "url": "/calculators",
+      "name": "Conversion rate (%)",
+      "link": "/calculators?calc=Conversion+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Click-through rate (%)",
+      "link": "/calculators?calc=Click-through+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per click",
+      "link": "/calculators?calc=Cost+per+click"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per thousand impressions (CPM)",
+      "link": "/calculators?calc=Cost+per+thousand+impressions+%28CPM%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Return on ad spend (ROAS)",
+      "link": "/calculators?calc=Return+on+ad+spend+%28ROAS%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Churn rate (%)",
+      "link": "/calculators?calc=Churn+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per serving",
+      "link": "/calculators?calc=Cost+per+serving"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cost per use",
+      "link": "/calculators?calc=Cost+per+use"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price per square foot",
+      "link": "/calculators?calc=Price+per+square+foot"
+    },
+    {
+      "url": "/calculators",
+      "name": "Paint needed (gallons)",
+      "link": "/calculators?calc=Paint+needed+%28gallons%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Tiles needed",
+      "link": "/calculators?calc=Tiles+needed"
+    },
+    {
+      "url": "/calculators",
+      "name": "Concrete for a slab (cubic yards)",
+      "link": "/calculators?calc=Concrete+for+a+slab+%28cubic+yards%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Pool volume (US gallons)",
+      "link": "/calculators?calc=Pool+volume+%28US+gallons%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Body fat, male (US Navy method, %)",
+      "link": "/calculators?calc=Body+fat%2C+male+%28US+Navy+method%2C+%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Body fat, female (US Navy method, %)",
+      "link": "/calculators?calc=Body+fat%2C+female+%28US+Navy+method%2C+%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ideal weight, male (Devine, kg)",
+      "link": "/calculators?calc=Ideal+weight%2C+male+%28Devine%2C+kg%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ideal weight, female (Devine, kg)",
+      "link": "/calculators?calc=Ideal+weight%2C+female+%28Devine%2C+kg%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Waist-to-height ratio",
+      "link": "/calculators?calc=Waist-to-height+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Calories burned (MET)",
+      "link": "/calculators?calc=Calories+burned+%28MET%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Weighted average (3 values)",
+      "link": "/calculators?calc=Weighted+average+%283+values%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Percent error (%)",
+      "link": "/calculators?calc=Percent+error+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Golden ratio (longer part)",
+      "link": "/calculators?calc=Golden+ratio+%28longer+part%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Height from aspect ratio",
+      "link": "/calculators?calc=Height+from+aspect+ratio"
+    },
+    {
+      "url": "/calculators",
+      "name": "Screen pixel density (PPI)",
+      "link": "/calculators?calc=Screen+pixel+density+%28PPI%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Download time (seconds)",
+      "link": "/calculators?calc=Download+time+%28seconds%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Battery life (hours)",
+      "link": "/calculators?calc=Battery+life+%28hours%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Electrical power from voltage and resistance (W)",
+      "link": "/calculators?calc=Electrical+power+from+voltage+and+resistance+%28W%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Wavelength from frequency (m)",
+      "link": "/calculators?calc=Wavelength+from+frequency+%28m%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Gravitational force (N)",
+      "link": "/calculators?calc=Gravitational+force+%28N%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Free fall time (s)",
+      "link": "/calculators?calc=Free+fall+time+%28s%29"
     }
   ],
-  "countingNote": "Every public tool and feature destination. The 253 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination. The 363 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
 }
