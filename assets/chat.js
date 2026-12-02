@@ -276,14 +276,40 @@
   $("who").addEventListener("click", details);
   $("who").addEventListener("keydown", (ev) => { if (ev.key === "Enter") details(); });
 
-  // New group
-  $("new-group-btn").addEventListener("click", () => { $("group-form").hidden = !$("group-form").hidden; if (!$("group-form").hidden) $("g-name").focus(); });
-  $("g-cancel").addEventListener("click", () => { $("group-form").hidden = true; });
+  // New group: centered popup, pick from friends with search
+  const gPick = new Set();
+  const gDraw = () => {
+    const q = $("g-search").value.trim().toLowerCase();
+    const friends = rooms.dms.map((d) => d.name).sort((a, b) => a.localeCompare(b));
+    const list = friends.filter((n) => n.toLowerCase().includes(q));
+    $("g-chips").replaceChildren(...[...gPick].map((n) => {
+      const b = el("button"); b.type = "button"; b.title = "Remove " + n; b.append(avatar(n), n, " \u00d7");
+      b.onclick = () => { gPick.delete(n); gDraw(); }; return b;
+    }));
+    $("g-list").replaceChildren(...(list.length ? list.map((n) => {
+      const li = el("li"), lb = el("label"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = gPick.has(n);
+      cb.onchange = () => { cb.checked ? gPick.add(n) : gPick.delete(n); gDraw(); };
+      lb.append(avatar(n), el("span", "nm", n), cb); li.append(lb); return li;
+    }) : [el("li", "empty", friends.length ? "No friends match that." : "Add some friends first, then you can put them in a group.")]));
+    $("g-count").textContent = gPick.size ? gPick.size + " selected" : "Pick friends to add.";
+  };
+  const gClose = () => { $("group-modal").hidden = true; $("new-group-btn").focus(); };
+  $("new-group-btn").addEventListener("click", () => {
+    gPick.clear(); $("g-name").value = $("g-search").value = ""; gDraw();
+    $("group-modal").hidden = false; $("g-name").focus();
+  });
+  $("g-search").addEventListener("input", gDraw);
+  $("g-search").addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.preventDefault(); });
+  $("g-cancel").addEventListener("click", gClose); $("g-cancel2").addEventListener("click", gClose);
+  $("group-modal").addEventListener("mousedown", (ev) => { if (ev.target === ev.currentTarget) gClose(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("group-modal").hidden) gClose(); });
   $("group-form").addEventListener("submit", (ev) => {
     ev.preventDefault();
+    if (!$("g-name").value.trim()) { $("g-name").focus(); return showErr($("err"), "Give the group a name."); }
     run(async () => {
-      const j = await api("group/new", { name: $("g-name").value.trim(), members: $("g-members").value.split(/[,\s]+/).filter(Boolean) });
-      $("g-name").value = $("g-members").value = ""; $("group-form").hidden = true;
+      const j = await api("group/new", { name: $("g-name").value.trim(), members: [...gPick] });
+      $("group-modal").hidden = true; gPick.clear();
       await loadRooms(); open(j.room);
     });
   });
