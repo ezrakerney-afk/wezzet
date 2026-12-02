@@ -52,7 +52,7 @@
   let pal, input, list, tools = null, shown = [], sel = 0;
   const recent = () => { try { return JSON.parse(localStorage.getItem("wz-recent") || "[]").filter((r) => r && r.u && r.n).map((r) => ({ url: r.u, name: r.n })); } catch (e) { return []; } };
   const POPULAR = [["/heic-to-jpg", "HEIC to JPG"], ["/compress-pdf", "Compress PDF"], ["/mp4-to-mp3", "MP4 to MP3"], ["/units", "Unit converter"], ["/transport", "Live transport tracker"], ["/qr", "QR code generator"], ["/ai", "WezzetAI"]].map(([url, name]) => ({ url, name }));
-  const load = () => tools ? Promise.resolve(tools) : fetch("/assets/tool-catalog.json").then((r) => r.json()).then((j) => (tools = j.pages || [])).catch(() => (tools = POPULAR));
+  const load = () => tools ? Promise.resolve(tools) : fetch("/assets/tool-catalog.json").then((r) => r.json()).then((j) => (tools = (j.pages || []).concat((j.features || []).map((f) => ({ url: f.link, name: f.name }))))).catch(() => (tools = POPULAR));
   function find(q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
     for (const t of tools) {

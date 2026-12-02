@@ -1,6 +1,22 @@
 {
-  "count": 897,
+  "count": 1072,
   "pages": [
+    {
+      "url": "/image-effects",
+      "name": "image effects and social media sizes"
+    },
+    {
+      "url": "/text-tools",
+      "name": "text tools"
+    },
+    {
+      "url": "/data-tools",
+      "name": "data tools: csv, json, numbers and lists"
+    },
+    {
+      "url": "/css-generators",
+      "name": "css generators"
+    },
     {
       "url": "/agents",
       "name": "agent kit: tools for ai agents"
@@ -71,7 +87,7 @@
     },
     {
       "url": "/calculators",
-      "name": "everyday calculators"
+      "name": "free calculators"
     },
     {
       "url": "/transcribe",
@@ -3274,10 +3290,6 @@
       "name": "Wezzet Extension: Help and Support"
     },
     {
-      "url": "/guides",
-      "name": "Guides: file formats, PDFs and converting safely"
-    },
-    {
       "url": "/pro",
       "name": "Wezzet Pro"
     },
@@ -3286,315 +3298,1659 @@
       "name": "Chain Watch"
     }
   ],
+  "features": [
+    {
+      "url": "/calculators",
+      "name": "Percentage",
+      "link": "/calculators?calc=Percentage"
+    },
+    {
+      "url": "/calculators",
+      "name": "Percentage change",
+      "link": "/calculators?calc=Percentage+change"
+    },
+    {
+      "url": "/calculators",
+      "name": "Circle area",
+      "link": "/calculators?calc=Circle+area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cylinder volume",
+      "link": "/calculators?calc=Cylinder+volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sphere volume",
+      "link": "/calculators?calc=Sphere+volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Triangle area",
+      "link": "/calculators?calc=Triangle+area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Right triangle hypotenuse",
+      "link": "/calculators?calc=Right+triangle+hypotenuse"
+    },
+    {
+      "url": "/calculators",
+      "name": "Average speed",
+      "link": "/calculators?calc=Average+speed"
+    },
+    {
+      "url": "/calculators",
+      "name": "Density",
+      "link": "/calculators?calc=Density"
+    },
+    {
+      "url": "/calculators",
+      "name": "Kinetic energy (J)",
+      "link": "/calculators?calc=Kinetic+energy+%28J%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ohm’s law: current (A)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+current+%28A%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Electrical power (W)",
+      "link": "/calculators?calc=Electrical+power+%28W%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Simple interest",
+      "link": "/calculators?calc=Simple+interest"
+    },
+    {
+      "url": "/calculators",
+      "name": "Compound interest (final amount)",
+      "link": "/calculators?calc=Compound+interest+%28final+amount%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Loan monthly payment",
+      "link": "/calculators?calc=Loan+monthly+payment"
+    },
+    {
+      "url": "/calculators",
+      "name": "Loan total interest",
+      "link": "/calculators?calc=Loan+total+interest"
+    },
+    {
+      "url": "/calculators",
+      "name": "Mortgage monthly payment",
+      "link": "/calculators?calc=Mortgage+monthly+payment"
+    },
+    {
+      "url": "/calculators",
+      "name": "Monthly savings needed for a goal",
+      "link": "/calculators?calc=Monthly+savings+needed+for+a+goal"
+    },
+    {
+      "url": "/calculators",
+      "name": "Future value of monthly savings",
+      "link": "/calculators?calc=Future+value+of+monthly+savings"
+    },
+    {
+      "url": "/calculators",
+      "name": "Tip per person",
+      "link": "/calculators?calc=Tip+per+person"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sale price after discount",
+      "link": "/calculators?calc=Sale+price+after+discount"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price with sales tax",
+      "link": "/calculators?calc=Price+with+sales+tax"
+    },
+    {
+      "url": "/calculators",
+      "name": "Price before tax (remove VAT)",
+      "link": "/calculators?calc=Price+before+tax+%28remove+VAT%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Selling price from markup",
+      "link": "/calculators?calc=Selling+price+from+markup"
+    },
+    {
+      "url": "/calculators",
+      "name": "Profit margin (%)",
+      "link": "/calculators?calc=Profit+margin+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Markup (%)",
+      "link": "/calculators?calc=Markup+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Break-even units",
+      "link": "/calculators?calc=Break-even+units"
+    },
+    {
+      "url": "/calculators",
+      "name": "Return on investment (%)",
+      "link": "/calculators?calc=Return+on+investment+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Compound annual growth rate (%)",
+      "link": "/calculators?calc=Compound+annual+growth+rate+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Value after inflation",
+      "link": "/calculators?calc=Value+after+inflation"
+    },
+    {
+      "url": "/calculators",
+      "name": "Years to double (rule of 72)",
+      "link": "/calculators?calc=Years+to+double+%28rule+of+72%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Hourly wage to yearly salary",
+      "link": "/calculators?calc=Hourly+wage+to+yearly+salary"
+    },
+    {
+      "url": "/calculators",
+      "name": "Yearly salary to hourly wage",
+      "link": "/calculators?calc=Yearly+salary+to+hourly+wage"
+    },
+    {
+      "url": "/calculators",
+      "name": "Overtime pay",
+      "link": "/calculators?calc=Overtime+pay"
+    },
+    {
+      "url": "/calculators",
+      "name": "Commission",
+      "link": "/calculators?calc=Commission"
+    },
+    {
+      "url": "/calculators",
+      "name": "Straight-line depreciation per year",
+      "link": "/calculators?calc=Straight-line+depreciation+per+year"
+    },
+    {
+      "url": "/calculators",
+      "name": "Unit price",
+      "link": "/calculators?calc=Unit+price"
+    },
+    {
+      "url": "/calculators",
+      "name": "Trip fuel cost",
+      "link": "/calculators?calc=Trip+fuel+cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Electricity cost",
+      "link": "/calculators?calc=Electricity+cost"
+    },
+    {
+      "url": "/calculators",
+      "name": "Split a bill evenly",
+      "link": "/calculators?calc=Split+a+bill+evenly"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMI (metric)",
+      "link": "/calculators?calc=BMI+%28metric%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMI (US units)",
+      "link": "/calculators?calc=BMI+%28US+units%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMR, male (Mifflin–St Jeor, kcal/day)",
+      "link": "/calculators?calc=BMR%2C+male+%28Mifflin%E2%80%93St+Jeor%2C+kcal%2Fday%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "BMR, female (Mifflin–St Jeor, kcal/day)",
+      "link": "/calculators?calc=BMR%2C+female+%28Mifflin%E2%80%93St+Jeor%2C+kcal%2Fday%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Estimated max heart rate",
+      "link": "/calculators?calc=Estimated+max+heart+rate"
+    },
+    {
+      "url": "/calculators",
+      "name": "Running pace (minutes per unit)",
+      "link": "/calculators?calc=Running+pace+%28minutes+per+unit%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Percent of a number",
+      "link": "/calculators?calc=Percent+of+a+number"
+    },
+    {
+      "url": "/calculators",
+      "name": "Increase or decrease by a percent",
+      "link": "/calculators?calc=Increase+or+decrease+by+a+percent"
+    },
+    {
+      "url": "/calculators",
+      "name": "Solve a ratio (a : b = c : ?)",
+      "link": "/calculators?calc=Solve+a+ratio+%28a+%3A+b+%3D+c+%3A+%3F%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Grade needed on the final (%)",
+      "link": "/calculators?calc=Grade+needed+on+the+final+%28%25%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Power (x to the y)",
+      "link": "/calculators?calc=Power+%28x+to+the+y%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Nth root",
+      "link": "/calculators?calc=Nth+root"
+    },
+    {
+      "url": "/calculators",
+      "name": "Logarithm (any base)",
+      "link": "/calculators?calc=Logarithm+%28any+base%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Combinations (n choose r)",
+      "link": "/calculators?calc=Combinations+%28n+choose+r%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Permutations (nPr)",
+      "link": "/calculators?calc=Permutations+%28nPr%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Factorial",
+      "link": "/calculators?calc=Factorial"
+    },
+    {
+      "url": "/calculators",
+      "name": "Rectangle area",
+      "link": "/calculators?calc=Rectangle+area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Rectangle perimeter",
+      "link": "/calculators?calc=Rectangle+perimeter"
+    },
+    {
+      "url": "/calculators",
+      "name": "Circle circumference",
+      "link": "/calculators?calc=Circle+circumference"
+    },
+    {
+      "url": "/calculators",
+      "name": "Trapezoid area",
+      "link": "/calculators?calc=Trapezoid+area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Box volume",
+      "link": "/calculators?calc=Box+volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Cone volume",
+      "link": "/calculators?calc=Cone+volume"
+    },
+    {
+      "url": "/calculators",
+      "name": "Sphere surface area",
+      "link": "/calculators?calc=Sphere+surface+area"
+    },
+    {
+      "url": "/calculators",
+      "name": "Right triangle missing leg",
+      "link": "/calculators?calc=Right+triangle+missing+leg"
+    },
+    {
+      "url": "/calculators",
+      "name": "Distance between two points",
+      "link": "/calculators?calc=Distance+between+two+points"
+    },
+    {
+      "url": "/calculators",
+      "name": "Slope between two points",
+      "link": "/calculators?calc=Slope+between+two+points"
+    },
+    {
+      "url": "/calculators",
+      "name": "Force (N)",
+      "link": "/calculators?calc=Force+%28N%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Momentum (kg·m/s)",
+      "link": "/calculators?calc=Momentum+%28kg%C2%B7m%2Fs%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Potential energy (J)",
+      "link": "/calculators?calc=Potential+energy+%28J%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Work (J)",
+      "link": "/calculators?calc=Work+%28J%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Pressure (Pa)",
+      "link": "/calculators?calc=Pressure+%28Pa%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Acceleration (m/s²)",
+      "link": "/calculators?calc=Acceleration+%28m%2Fs%C2%B2%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ohm’s law: voltage (V)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+voltage+%28V%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Ohm’s law: resistance (Ω)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+resistance+%28%CE%A9%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Frequency from wavelength (Hz)",
+      "link": "/calculators?calc=Frequency+from+wavelength+%28Hz%29"
+    },
+    {
+      "url": "/calculators",
+      "name": "Travel time",
+      "link": "/calculators?calc=Travel+time"
+    },
+    {
+      "url": "/calculators",
+      "name": "Distance travelled",
+      "link": "/calculators?calc=Distance+travelled"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Grayscale",
+      "link": "/image-effects?fx=grayscale"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Sepia",
+      "link": "/image-effects?fx=sepia"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Invert colors",
+      "link": "/image-effects?fx=invert"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Brightness",
+      "link": "/image-effects?fx=brightness"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Contrast",
+      "link": "/image-effects?fx=contrast"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Saturation",
+      "link": "/image-effects?fx=saturation"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Hue shift",
+      "link": "/image-effects?fx=hue-shift"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Warm or cool (temperature)",
+      "link": "/image-effects?fx=temperature"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Color tint",
+      "link": "/image-effects?fx=tint"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Duotone",
+      "link": "/image-effects?fx=duotone"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Posterize",
+      "link": "/image-effects?fx=posterize"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Black and white (threshold)",
+      "link": "/image-effects?fx=threshold"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Solarize",
+      "link": "/image-effects?fx=solarize"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Vintage photo",
+      "link": "/image-effects?fx=vintage"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Blur",
+      "link": "/image-effects?fx=blur"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Sharpen",
+      "link": "/image-effects?fx=sharpen"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Emboss",
+      "link": "/image-effects?fx=emboss"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Edge detect",
+      "link": "/image-effects?fx=edge-detect"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Outline drawing",
+      "link": "/image-effects?fx=outline"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Photo to pencil sketch",
+      "link": "/image-effects?fx=pencil-sketch"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Film grain (noise)",
+      "link": "/image-effects?fx=film-grain"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Pixelate",
+      "link": "/image-effects?fx=pixelate"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Halftone dots",
+      "link": "/image-effects?fx=halftone"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Vignette",
+      "link": "/image-effects?fx=vignette"
+    },
+    {
+      "url": "/image-effects",
+      "name": "RGB split (glitch)",
+      "link": "/image-effects?fx=rgb-split"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Mirror (symmetry)",
+      "link": "/image-effects?fx=mirror"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Flip horizontal",
+      "link": "/image-effects?fx=flip-horizontal"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Flip vertical",
+      "link": "/image-effects?fx=flip-vertical"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Rotate image",
+      "link": "/image-effects?fx=rotate"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Add a border",
+      "link": "/image-effects?fx=border"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Rounded corners",
+      "link": "/image-effects?fx=rounded-corners"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Circle crop",
+      "link": "/image-effects?fx=circle-crop"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Square image (pad to square)",
+      "link": "/image-effects?fx=square"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Drop shadow",
+      "link": "/image-effects?fx=drop-shadow"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Polaroid frame",
+      "link": "/image-effects?fx=polaroid"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Instagram post (1080 × 1080)",
+      "link": "/image-effects?fx=instagram-post"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Instagram portrait (1080 × 1350)",
+      "link": "/image-effects?fx=instagram-portrait"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Instagram and TikTok story (1080 × 1920)",
+      "link": "/image-effects?fx=story"
+    },
+    {
+      "url": "/image-effects",
+      "name": "YouTube thumbnail (1280 × 720)",
+      "link": "/image-effects?fx=youtube-thumbnail"
+    },
+    {
+      "url": "/image-effects",
+      "name": "YouTube channel banner (2560 × 1440)",
+      "link": "/image-effects?fx=youtube-banner"
+    },
+    {
+      "url": "/image-effects",
+      "name": "X post image (1600 × 900)",
+      "link": "/image-effects?fx=x-post"
+    },
+    {
+      "url": "/image-effects",
+      "name": "X header (1500 × 500)",
+      "link": "/image-effects?fx=x-header"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Facebook post (1200 × 630)",
+      "link": "/image-effects?fx=facebook-post"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Facebook cover (1640 × 624)",
+      "link": "/image-effects?fx=facebook-cover"
+    },
+    {
+      "url": "/image-effects",
+      "name": "LinkedIn post (1200 × 627)",
+      "link": "/image-effects?fx=linkedin-post"
+    },
+    {
+      "url": "/image-effects",
+      "name": "LinkedIn banner (1584 × 396)",
+      "link": "/image-effects?fx=linkedin-banner"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Pinterest pin (1000 × 1500)",
+      "link": "/image-effects?fx=pinterest-pin"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Profile picture (400 × 400)",
+      "link": "/image-effects?fx=profile-picture"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Open Graph link preview (1200 × 630)",
+      "link": "/image-effects?fx=og-image"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Discord server banner (960 × 540)",
+      "link": "/image-effects?fx=discord-banner"
+    },
+    {
+      "url": "/image-effects",
+      "name": "Twitch banner (1200 × 480)",
+      "link": "/image-effects?fx=twitch-banner"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove duplicate lines",
+      "link": "/text-tools?t=remove-duplicate-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove empty lines",
+      "link": "/text-tools?t=remove-empty-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Trim spaces on each line",
+      "link": "/text-tools?t=trim-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Sort lines Z to A",
+      "link": "/text-tools?t=sort-lines-z-a"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Sort lines by length",
+      "link": "/text-tools?t=sort-lines-by-length"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Shuffle lines",
+      "link": "/text-tools?t=shuffle-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Reverse line order",
+      "link": "/text-tools?t=reverse-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Number each line",
+      "link": "/text-tools?t=number-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Add text to the start and end of lines",
+      "link": "/text-tools?t=prefix-suffix-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Wrap lines in quotes",
+      "link": "/text-tools?t=quote-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Keep lines that contain",
+      "link": "/text-tools?t=keep-lines-containing"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove lines that contain",
+      "link": "/text-tools?t=remove-lines-containing"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Join lines",
+      "link": "/text-tools?t=join-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Split text into lines",
+      "link": "/text-tools?t=split-to-lines"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Wrap text at a width",
+      "link": "/text-tools?t=wrap-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove line breaks",
+      "link": "/text-tools?t=remove-line-breaks"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Find and replace",
+      "link": "/text-tools?t=find-and-replace"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove extra spaces",
+      "link": "/text-tools?t=remove-extra-spaces"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove all spaces",
+      "link": "/text-tools?t=remove-all-spaces"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Tabs to spaces",
+      "link": "/text-tools?t=tabs-to-spaces"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Spaces to tabs",
+      "link": "/text-tools?t=spaces-to-tabs"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove punctuation",
+      "link": "/text-tools?t=remove-punctuation"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove numbers",
+      "link": "/text-tools?t=remove-numbers"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove emojis",
+      "link": "/text-tools?t=remove-emojis"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove accents",
+      "link": "/text-tools?t=remove-accents"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove non-ASCII characters",
+      "link": "/text-tools?t=remove-non-ascii"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Strip HTML tags",
+      "link": "/text-tools?t=strip-html-tags"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Smart quotes to straight quotes",
+      "link": "/text-tools?t=straight-quotes"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Reverse text",
+      "link": "/text-tools?t=reverse-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Reverse each word",
+      "link": "/text-tools?t=reverse-each-word"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Reverse word order",
+      "link": "/text-tools?t=reverse-word-order"
+    },
+    {
+      "url": "/text-tools",
+      "name": "aLtErNaTiNg case",
+      "link": "/text-tools?t=alternating-case"
+    },
+    {
+      "url": "/text-tools",
+      "name": "iNVERSE case",
+      "link": "/text-tools?t=inverse-case"
+    },
+    {
+      "url": "/text-tools",
+      "name": "rAnDoM case",
+      "link": "/text-tools?t=random-case"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Text to URL slug",
+      "link": "/text-tools?t=text-to-slug"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Leetspeak",
+      "link": "/text-tools?t=leetspeak"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Pig Latin",
+      "link": "/text-tools?t=pig-latin"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Repeat text",
+      "link": "/text-tools?t=repeat-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Remove vowels",
+      "link": "/text-tools?t=remove-vowels"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Bold text (𝐁𝐨𝐥𝐝)",
+      "link": "/text-tools?t=bold-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Italic text (𝐼𝑡𝑎𝑙𝑖𝑐)",
+      "link": "/text-tools?t=italic-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Bold italic text",
+      "link": "/text-tools?t=bold-italic-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Bold sans text (𝗕𝗼𝗹𝗱)",
+      "link": "/text-tools?t=bold-sans-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Cursive text (𝓒𝓾𝓻𝓼𝓲𝓿𝓮)",
+      "link": "/text-tools?t=cursive-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Gothic text (𝕲𝖔𝖙𝖍𝖎𝖈)",
+      "link": "/text-tools?t=gothic-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Double-struck text (𝔻𝕠𝕦𝕓𝕝𝕖)",
+      "link": "/text-tools?t=double-struck-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Monospace text (𝚖𝚘𝚗𝚘)",
+      "link": "/text-tools?t=monospace-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Bubble text (Ⓑⓤⓑⓑⓛⓔ)",
+      "link": "/text-tools?t=bubble-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Square text (🅂🅀🅄🄰🅁🄴)",
+      "link": "/text-tools?t=square-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Small caps (ꜱᴍᴀʟʟ ᴄᴀᴘꜱ)",
+      "link": "/text-tools?t=small-caps"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Wide text (Ｗｉｄｅ)",
+      "link": "/text-tools?t=wide-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Superscript text (ˢᵘᵖᵉʳ)",
+      "link": "/text-tools?t=superscript-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Strikethrough text (s̶t̶r̶i̶k̶e̶)",
+      "link": "/text-tools?t=strikethrough-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Underline text (u̲n̲d̲e̲r̲)",
+      "link": "/text-tools?t=underline-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Glitch text (zalgo)",
+      "link": "/text-tools?t=glitch-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract email addresses",
+      "link": "/text-tools?t=extract-emails"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract URLs",
+      "link": "/text-tools?t=extract-urls"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract numbers",
+      "link": "/text-tools?t=extract-numbers"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract hashtags",
+      "link": "/text-tools?t=extract-hashtags"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract @mentions",
+      "link": "/text-tools?t=extract-mentions"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract phone numbers",
+      "link": "/text-tools?t=extract-phone-numbers"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Extract IP addresses",
+      "link": "/text-tools?t=extract-ip-addresses"
+    },
+    {
+      "url": "/text-tools",
+      "name": "HTML escape",
+      "link": "/text-tools?t=html-escape"
+    },
+    {
+      "url": "/text-tools",
+      "name": "HTML unescape",
+      "link": "/text-tools?t=html-unescape"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Text to hex",
+      "link": "/text-tools?t=text-to-hex"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Hex to text",
+      "link": "/text-tools?t=hex-to-text"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Character frequency",
+      "link": "/text-tools?t=character-frequency"
+    },
+    {
+      "url": "/text-tools",
+      "name": "Count lines, words and characters",
+      "link": "/text-tools?t=text-stats"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Remove duplicate CSV rows",
+      "link": "/data-tools?t=csv-remove-duplicates"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Transpose CSV (swap rows and columns)",
+      "link": "/data-tools?t=csv-transpose"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Sort CSV by a column",
+      "link": "/data-tools?t=csv-sort"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Extract CSV columns",
+      "link": "/data-tools?t=csv-extract-columns"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Remove CSV columns",
+      "link": "/data-tools?t=csv-remove-columns"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Filter CSV rows",
+      "link": "/data-tools?t=csv-filter-rows"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Change CSV delimiter",
+      "link": "/data-tools?t=csv-change-delimiter"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Add row numbers to CSV",
+      "link": "/data-tools?t=csv-add-row-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Trim spaces in CSV cells",
+      "link": "/data-tools?t=csv-trim-cells"
+    },
+    {
+      "url": "/data-tools",
+      "name": "CSV column summary",
+      "link": "/data-tools?t=csv-summary"
+    },
+    {
+      "url": "/data-tools",
+      "name": "CSV to plain text table",
+      "link": "/data-tools?t=csv-to-text-table"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON unflatten (dotted keys to nested)",
+      "link": "/data-tools?t=json-unflatten"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Remove empty values from JSON",
+      "link": "/data-tools?t=json-remove-empty"
+    },
+    {
+      "url": "/data-tools",
+      "name": "List every JSON path",
+      "link": "/data-tools?t=json-paths"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON to query string",
+      "link": "/data-tools?t=json-to-query-string"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Query string to JSON",
+      "link": "/data-tools?t=query-string-to-json"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON structure summary",
+      "link": "/data-tools?t=json-summary"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON keys to camelCase",
+      "link": "/data-tools?t=json-keys-camel-case"
+    },
+    {
+      "url": "/data-tools",
+      "name": "JSON keys to snake_case",
+      "link": "/data-tools?t=json-keys-snake-case"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Sum of numbers",
+      "link": "/data-tools?t=sum-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Average (mean)",
+      "link": "/data-tools?t=average"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Median",
+      "link": "/data-tools?t=median"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Mode (most common)",
+      "link": "/data-tools?t=mode"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Standard deviation",
+      "link": "/data-tools?t=standard-deviation"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Variance",
+      "link": "/data-tools?t=variance"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Minimum, maximum and range",
+      "link": "/data-tools?t=min-max-range"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Number list statistics",
+      "link": "/data-tools?t=number-statistics"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Sort numbers",
+      "link": "/data-tools?t=sort-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Percent of total",
+      "link": "/data-tools?t=percent-of-total"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Running total",
+      "link": "/data-tools?t=running-total"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Round numbers",
+      "link": "/data-tools?t=round-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Z-scores",
+      "link": "/data-tools?t=z-scores"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Random number list",
+      "link": "/data-tools?t=random-numbers"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Items in both lists",
+      "link": "/data-tools?t=list-intersection"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Items only in the first list",
+      "link": "/data-tools?t=list-difference"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Merge lists without duplicates",
+      "link": "/data-tools?t=list-merge"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Compare two lists",
+      "link": "/data-tools?t=list-compare"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Random pick from a list",
+      "link": "/data-tools?t=random-pick"
+    },
+    {
+      "url": "/data-tools",
+      "name": "Count items in a list",
+      "link": "/data-tools?t=count-list-items"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Box shadow",
+      "link": "/css-generators?g=box-shadow"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Text shadow",
+      "link": "/css-generators?g=text-shadow"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Glassmorphism",
+      "link": "/css-generators?g=glassmorphism"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Neumorphism (soft UI)",
+      "link": "/css-generators?g=neumorphism"
+    },
+    {
+      "url": "/css-generators",
+      "name": "CSS filter",
+      "link": "/css-generators?g=css-filter"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Linear gradient",
+      "link": "/css-generators?g=linear-gradient"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Radial gradient",
+      "link": "/css-generators?g=radial-gradient"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Conic gradient",
+      "link": "/css-generators?g=conic-gradient"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Gradient text",
+      "link": "/css-generators?g=gradient-text"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Border radius",
+      "link": "/css-generators?g=border-radius"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Clip-path shapes",
+      "link": "/css-generators?g=clip-path"
+    },
+    {
+      "url": "/css-generators",
+      "name": "CSS triangle",
+      "link": "/css-generators?g=css-triangle"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Border and outline",
+      "link": "/css-generators?g=border"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Button styles",
+      "link": "/css-generators?g=css-button"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Transform",
+      "link": "/css-generators?g=css-transform"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Grid layout",
+      "link": "/css-generators?g=css-grid"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Flexbox layout",
+      "link": "/css-generators?g=css-flexbox"
+    },
+    {
+      "url": "/css-generators",
+      "name": "Cubic-bezier easing",
+      "link": "/css-generators?g=cubic-bezier"
+    }
+  ],
   "calculatorFeatures": [
     {
       "url": "/calculators",
-      "name": "Percentage"
+      "name": "Percentage",
+      "link": "/calculators?calc=Percentage"
     },
     {
       "url": "/calculators",
-      "name": "Percentage change"
+      "name": "Percentage change",
+      "link": "/calculators?calc=Percentage+change"
     },
     {
       "url": "/calculators",
-      "name": "Circle area"
+      "name": "Circle area",
+      "link": "/calculators?calc=Circle+area"
     },
     {
       "url": "/calculators",
-      "name": "Cylinder volume"
+      "name": "Cylinder volume",
+      "link": "/calculators?calc=Cylinder+volume"
     },
     {
       "url": "/calculators",
-      "name": "Sphere volume"
+      "name": "Sphere volume",
+      "link": "/calculators?calc=Sphere+volume"
     },
     {
       "url": "/calculators",
-      "name": "Triangle area"
+      "name": "Triangle area",
+      "link": "/calculators?calc=Triangle+area"
     },
     {
       "url": "/calculators",
-      "name": "Right triangle hypotenuse"
+      "name": "Right triangle hypotenuse",
+      "link": "/calculators?calc=Right+triangle+hypotenuse"
     },
     {
       "url": "/calculators",
-      "name": "Average speed"
+      "name": "Average speed",
+      "link": "/calculators?calc=Average+speed"
     },
     {
       "url": "/calculators",
-      "name": "Density"
+      "name": "Density",
+      "link": "/calculators?calc=Density"
     },
     {
       "url": "/calculators",
-      "name": "Kinetic energy (J)"
+      "name": "Kinetic energy (J)",
+      "link": "/calculators?calc=Kinetic+energy+%28J%29"
     },
     {
       "url": "/calculators",
-      "name": "Ohm’s law: current (A)"
+      "name": "Ohm’s law: current (A)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+current+%28A%29"
     },
     {
       "url": "/calculators",
-      "name": "Electrical power (W)"
+      "name": "Electrical power (W)",
+      "link": "/calculators?calc=Electrical+power+%28W%29"
     },
     {
       "url": "/calculators",
-      "name": "Simple interest"
+      "name": "Simple interest",
+      "link": "/calculators?calc=Simple+interest"
     },
     {
       "url": "/calculators",
-      "name": "Compound interest (final amount)"
+      "name": "Compound interest (final amount)",
+      "link": "/calculators?calc=Compound+interest+%28final+amount%29"
     },
     {
       "url": "/calculators",
-      "name": "Loan monthly payment"
+      "name": "Loan monthly payment",
+      "link": "/calculators?calc=Loan+monthly+payment"
     },
     {
       "url": "/calculators",
-      "name": "Loan total interest"
+      "name": "Loan total interest",
+      "link": "/calculators?calc=Loan+total+interest"
     },
     {
       "url": "/calculators",
-      "name": "Mortgage monthly payment"
+      "name": "Mortgage monthly payment",
+      "link": "/calculators?calc=Mortgage+monthly+payment"
     },
     {
       "url": "/calculators",
-      "name": "Monthly savings needed for a goal"
+      "name": "Monthly savings needed for a goal",
+      "link": "/calculators?calc=Monthly+savings+needed+for+a+goal"
     },
     {
       "url": "/calculators",
-      "name": "Future value of monthly savings"
+      "name": "Future value of monthly savings",
+      "link": "/calculators?calc=Future+value+of+monthly+savings"
     },
     {
       "url": "/calculators",
-      "name": "Tip per person"
+      "name": "Tip per person",
+      "link": "/calculators?calc=Tip+per+person"
     },
     {
       "url": "/calculators",
-      "name": "Sale price after discount"
+      "name": "Sale price after discount",
+      "link": "/calculators?calc=Sale+price+after+discount"
     },
     {
       "url": "/calculators",
-      "name": "Price with sales tax"
+      "name": "Price with sales tax",
+      "link": "/calculators?calc=Price+with+sales+tax"
     },
     {
       "url": "/calculators",
-      "name": "Price before tax (remove VAT)"
+      "name": "Price before tax (remove VAT)",
+      "link": "/calculators?calc=Price+before+tax+%28remove+VAT%29"
     },
     {
       "url": "/calculators",
-      "name": "Selling price from markup"
+      "name": "Selling price from markup",
+      "link": "/calculators?calc=Selling+price+from+markup"
     },
     {
       "url": "/calculators",
-      "name": "Profit margin (%)"
+      "name": "Profit margin (%)",
+      "link": "/calculators?calc=Profit+margin+%28%25%29"
     },
     {
       "url": "/calculators",
-      "name": "Markup (%)"
+      "name": "Markup (%)",
+      "link": "/calculators?calc=Markup+%28%25%29"
     },
     {
       "url": "/calculators",
-      "name": "Break-even units"
+      "name": "Break-even units",
+      "link": "/calculators?calc=Break-even+units"
     },
     {
       "url": "/calculators",
-      "name": "Return on investment (%)"
+      "name": "Return on investment (%)",
+      "link": "/calculators?calc=Return+on+investment+%28%25%29"
     },
     {
       "url": "/calculators",
-      "name": "Compound annual growth rate (%)"
+      "name": "Compound annual growth rate (%)",
+      "link": "/calculators?calc=Compound+annual+growth+rate+%28%25%29"
     },
     {
       "url": "/calculators",
-      "name": "Value after inflation"
+      "name": "Value after inflation",
+      "link": "/calculators?calc=Value+after+inflation"
     },
     {
       "url": "/calculators",
-      "name": "Years to double (rule of 72)"
+      "name": "Years to double (rule of 72)",
+      "link": "/calculators?calc=Years+to+double+%28rule+of+72%29"
     },
     {
       "url": "/calculators",
-      "name": "Hourly wage to yearly salary"
+      "name": "Hourly wage to yearly salary",
+      "link": "/calculators?calc=Hourly+wage+to+yearly+salary"
     },
     {
       "url": "/calculators",
-      "name": "Yearly salary to hourly wage"
+      "name": "Yearly salary to hourly wage",
+      "link": "/calculators?calc=Yearly+salary+to+hourly+wage"
     },
     {
       "url": "/calculators",
-      "name": "Overtime pay"
+      "name": "Overtime pay",
+      "link": "/calculators?calc=Overtime+pay"
     },
     {
       "url": "/calculators",
-      "name": "Commission"
+      "name": "Commission",
+      "link": "/calculators?calc=Commission"
     },
     {
       "url": "/calculators",
-      "name": "Straight-line depreciation per year"
+      "name": "Straight-line depreciation per year",
+      "link": "/calculators?calc=Straight-line+depreciation+per+year"
     },
     {
       "url": "/calculators",
-      "name": "Unit price"
+      "name": "Unit price",
+      "link": "/calculators?calc=Unit+price"
     },
     {
       "url": "/calculators",
-      "name": "Trip fuel cost"
+      "name": "Trip fuel cost",
+      "link": "/calculators?calc=Trip+fuel+cost"
     },
     {
       "url": "/calculators",
-      "name": "Electricity cost"
+      "name": "Electricity cost",
+      "link": "/calculators?calc=Electricity+cost"
     },
     {
       "url": "/calculators",
-      "name": "Split a bill evenly"
+      "name": "Split a bill evenly",
+      "link": "/calculators?calc=Split+a+bill+evenly"
     },
     {
       "url": "/calculators",
-      "name": "BMI (metric)"
+      "name": "BMI (metric)",
+      "link": "/calculators?calc=BMI+%28metric%29"
     },
     {
       "url": "/calculators",
-      "name": "BMI (US units)"
+      "name": "BMI (US units)",
+      "link": "/calculators?calc=BMI+%28US+units%29"
     },
     {
       "url": "/calculators",
-      "name": "BMR, male (Mifflin–St Jeor, kcal/day)"
+      "name": "BMR, male (Mifflin–St Jeor, kcal/day)",
+      "link": "/calculators?calc=BMR%2C+male+%28Mifflin%E2%80%93St+Jeor%2C+kcal%2Fday%29"
     },
     {
       "url": "/calculators",
-      "name": "BMR, female (Mifflin–St Jeor, kcal/day)"
+      "name": "BMR, female (Mifflin–St Jeor, kcal/day)",
+      "link": "/calculators?calc=BMR%2C+female+%28Mifflin%E2%80%93St+Jeor%2C+kcal%2Fday%29"
     },
     {
       "url": "/calculators",
-      "name": "Estimated max heart rate"
+      "name": "Estimated max heart rate",
+      "link": "/calculators?calc=Estimated+max+heart+rate"
     },
     {
       "url": "/calculators",
-      "name": "Running pace (minutes per unit)"
+      "name": "Running pace (minutes per unit)",
+      "link": "/calculators?calc=Running+pace+%28minutes+per+unit%29"
     },
     {
       "url": "/calculators",
-      "name": "Percent of a number"
+      "name": "Percent of a number",
+      "link": "/calculators?calc=Percent+of+a+number"
     },
     {
       "url": "/calculators",
-      "name": "Increase or decrease by a percent"
+      "name": "Increase or decrease by a percent",
+      "link": "/calculators?calc=Increase+or+decrease+by+a+percent"
     },
     {
       "url": "/calculators",
-      "name": "Solve a ratio (a : b = c : ?)"
+      "name": "Solve a ratio (a : b = c : ?)",
+      "link": "/calculators?calc=Solve+a+ratio+%28a+%3A+b+%3D+c+%3A+%3F%29"
     },
     {
       "url": "/calculators",
-      "name": "Grade needed on the final (%)"
+      "name": "Grade needed on the final (%)",
+      "link": "/calculators?calc=Grade+needed+on+the+final+%28%25%29"
     },
     {
       "url": "/calculators",
-      "name": "Power (x to the y)"
+      "name": "Power (x to the y)",
+      "link": "/calculators?calc=Power+%28x+to+the+y%29"
     },
     {
       "url": "/calculators",
-      "name": "Nth root"
+      "name": "Nth root",
+      "link": "/calculators?calc=Nth+root"
     },
     {
       "url": "/calculators",
-      "name": "Logarithm (any base)"
+      "name": "Logarithm (any base)",
+      "link": "/calculators?calc=Logarithm+%28any+base%29"
     },
     {
       "url": "/calculators",
-      "name": "Combinations (n choose r)"
+      "name": "Combinations (n choose r)",
+      "link": "/calculators?calc=Combinations+%28n+choose+r%29"
     },
     {
       "url": "/calculators",
-      "name": "Permutations (nPr)"
+      "name": "Permutations (nPr)",
+      "link": "/calculators?calc=Permutations+%28nPr%29"
     },
     {
       "url": "/calculators",
-      "name": "Factorial"
+      "name": "Factorial",
+      "link": "/calculators?calc=Factorial"
     },
     {
       "url": "/calculators",
-      "name": "Rectangle area"
+      "name": "Rectangle area",
+      "link": "/calculators?calc=Rectangle+area"
     },
     {
       "url": "/calculators",
-      "name": "Rectangle perimeter"
+      "name": "Rectangle perimeter",
+      "link": "/calculators?calc=Rectangle+perimeter"
     },
     {
       "url": "/calculators",
-      "name": "Circle circumference"
+      "name": "Circle circumference",
+      "link": "/calculators?calc=Circle+circumference"
     },
     {
       "url": "/calculators",
-      "name": "Trapezoid area"
+      "name": "Trapezoid area",
+      "link": "/calculators?calc=Trapezoid+area"
     },
     {
       "url": "/calculators",
-      "name": "Box volume"
+      "name": "Box volume",
+      "link": "/calculators?calc=Box+volume"
     },
     {
       "url": "/calculators",
-      "name": "Cone volume"
+      "name": "Cone volume",
+      "link": "/calculators?calc=Cone+volume"
     },
     {
       "url": "/calculators",
-      "name": "Sphere surface area"
+      "name": "Sphere surface area",
+      "link": "/calculators?calc=Sphere+surface+area"
     },
     {
       "url": "/calculators",
-      "name": "Right triangle missing leg"
+      "name": "Right triangle missing leg",
+      "link": "/calculators?calc=Right+triangle+missing+leg"
     },
     {
       "url": "/calculators",
-      "name": "Distance between two points"
+      "name": "Distance between two points",
+      "link": "/calculators?calc=Distance+between+two+points"
     },
     {
       "url": "/calculators",
-      "name": "Slope between two points"
+      "name": "Slope between two points",
+      "link": "/calculators?calc=Slope+between+two+points"
     },
     {
       "url": "/calculators",
-      "name": "Force (N)"
+      "name": "Force (N)",
+      "link": "/calculators?calc=Force+%28N%29"
     },
     {
       "url": "/calculators",
-      "name": "Momentum (kg·m/s)"
+      "name": "Momentum (kg·m/s)",
+      "link": "/calculators?calc=Momentum+%28kg%C2%B7m%2Fs%29"
     },
     {
       "url": "/calculators",
-      "name": "Potential energy (J)"
+      "name": "Potential energy (J)",
+      "link": "/calculators?calc=Potential+energy+%28J%29"
     },
     {
       "url": "/calculators",
-      "name": "Work (J)"
+      "name": "Work (J)",
+      "link": "/calculators?calc=Work+%28J%29"
     },
     {
       "url": "/calculators",
-      "name": "Pressure (Pa)"
+      "name": "Pressure (Pa)",
+      "link": "/calculators?calc=Pressure+%28Pa%29"
     },
     {
       "url": "/calculators",
-      "name": "Acceleration (m/s²)"
+      "name": "Acceleration (m/s²)",
+      "link": "/calculators?calc=Acceleration+%28m%2Fs%C2%B2%29"
     },
     {
       "url": "/calculators",
-      "name": "Ohm’s law: voltage (V)"
+      "name": "Ohm’s law: voltage (V)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+voltage+%28V%29"
     },
     {
       "url": "/calculators",
-      "name": "Ohm’s law: resistance (Ω)"
+      "name": "Ohm’s law: resistance (Ω)",
+      "link": "/calculators?calc=Ohm%E2%80%99s+law%3A+resistance+%28%CE%A9%29"
     },
     {
       "url": "/calculators",
-      "name": "Frequency from wavelength (Hz)"
+      "name": "Frequency from wavelength (Hz)",
+      "link": "/calculators?calc=Frequency+from+wavelength+%28Hz%29"
     },
     {
       "url": "/calculators",
-      "name": "Travel time"
+      "name": "Travel time",
+      "link": "/calculators?calc=Travel+time"
     },
     {
       "url": "/calculators",
-      "name": "Distance travelled"
+      "name": "Distance travelled",
+      "link": "/calculators?calc=Distance+travelled"
     }
   ],
-  "countingNote": "Every public tool and feature destination, with the 77 calculators counted individually. Repeated links, account and information pages are excluded."
+  "countingNote": "Every public tool and feature destination. The 253 tools inside the calculator, image effects, text, data and CSS studios are counted individually, and their studio pages are not counted again. Repeated links, account and information pages are excluded."
 }

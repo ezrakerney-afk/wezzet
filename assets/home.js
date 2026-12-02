@@ -1,6 +1,10 @@
 /* Home page tool search. Keywords cover the words people actually type. */
 (() => {
   const TOOLS = [
+    ["image effects and social media sizes", "/image-effects", "photo filters sepia blur pixelate halftone vignette duotone posterize pencil sketch emboss invert grayscale film grain glitch border rounded corners circle crop flip rotate polaroid drop shadow instagram youtube thumbnail banner tiktok story facebook cover linkedin pinterest x header profile picture resize"],
+    ["text tools", "/text-tools", "remove duplicate lines empty lines trim shuffle reverse number lines prefix suffix join split wrap find and replace remove spaces punctuation emojis accents strip html smart quotes slug leetspeak pig latin fancy text bold italic cursive gothic bubble small caps wide strikethrough underline zalgo glitch extract emails urls hashtags mentions phone numbers html escape hex character frequency"],
+    ["data tools: csv, json, numbers and lists", "/data-tools", "csv remove duplicates transpose sort filter columns delimiter json unflatten remove empty paths query string camelcase snake_case sum average mean median mode standard deviation variance min max range statistics percent running total round z-score random numbers compare lists intersection difference merge random pick"],
+    ["css generators", "/css-generators", "box shadow text shadow glassmorphism neumorphism css filter linear radial conic gradient gradient text border radius clip-path triangle border outline button transform grid flexbox cubic bezier easing"],
     ["agent kit: tools for ai agents", "/agents", "ai agent tools claude chatgpt mcp agents kit developer tools webhook share approval secret mock api database forms monitor cron"],
     ["webhook inbox (webhook tester)", "/webhook", "webhook tester inbox request catcher requestbin callback url receive webhooks inspect http requests stripe github slack"],
     ["share link (markdown, html, csv)", "/share", "share link publish markdown html page csv table json report paste public link pastebin share ai report"],
@@ -18,7 +22,7 @@
     ["image editor", "/image-editor", "crop, resize, rotate and adjust images"],
     ["video clipper", "/video-clipper", "trim video and export mp4"],
     ["audio noise remover", "/noise-remover", "reduce steady hiss and background noise"],
-    ["everyday calculators", "/calculators", "12 original math and physics calculators"],
+    ["free calculators", "/calculators", "77 calculators loan mortgage interest compound savings tip discount sales tax vat markup margin break-even roi cagr inflation salary hourly overtime commission depreciation unit price fuel electricity bmi bmr heart rate pace percent ratio grade exponent root logarithm combinations permutations factorial area perimeter volume circle triangle force momentum energy work pressure acceleration ohm frequency speed distance time"],
     ["transcribe audio & video to text", "/transcribe", "transcribe transcription speech to text audio to text video to text voice to text subtitles captions srt vtt whisper ai mp3 mp4 interview lecture meeting translate"],
     ["image to text (OCR)", "/image-to-text", "ocr image to text extract text from image photo picture screenshot scan copy text read text jpg png to text tesseract"],
     ["image upscaler", "/upscale", "upscale upscaler enlarge image increase resolution sharpen blurry photo enhance 2x 4x super resolution ai real-esrgan hd"],

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Effects: 50+ Free Photo Filters and Social Sizes | Wezzet</title>
+<meta name="description" content="Free photo effects in your browser: sepia, blur, pixelate, halftone, duotone, pencil sketch, vignette, rounded corners, plus Instagram, YouTube and X sizes. Nothing uploaded.">
+<link rel="canonical" href="https://wezzet.com/image-effects">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Image Effects: 50+ Free Photo Filters and Social Sizes | Wezzet">
+<meta property="og:url" content="https://wezzet.com/image-effects">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Image effects | Wezzet", "url": "https://wezzet.com/image-effects", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool here is 0% cost: no paid plan, no sign-up, no watermark and no limit on how often you use it."}}, {"@type": "Question", "name": "Is my data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs with JavaScript in your own browser, so what you open or paste stays on your device."}}, {"@type": "Question", "name": "Which image formats can I open?", "acceptedAnswer": {"@type": "Answer", "text": "JPG, PNG, WebP, GIF, BMP, AVIF and SVG, as long as your browser can display them. HEIC photos can be converted first with the HEIC to JPG tool."}}, {"@type": "Question", "name": "Is there a size limit?", "acceptedAnswer": {"@type": "Answer", "text": "Very large photos are scaled to 4096 pixels on the longest side so the effects stay fast. That is still sharper than most screens and social sites."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/assets/tool-studio.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Image effects</h1>
+      <p class="lede">More than 50 photo effects, frames and social media sizes. Pick one, adjust it, download it.</p>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No watermarks</li><li>No file limits</li><li>Files stay on your device</li></ul>
+    </div>
+    <div class="dropzone" id="drop">
+      <button class="btn" type="button" id="choose">Choose an image</button>
+      <p>or drop it here, or paste it with Ctrl V</p>
+      <input type="file" id="files" accept="image/*" hidden>
+    </div>
+    <p class="note error" id="msg" role="alert" hidden></p>
+    <div class="fx-app">
+      <nav class="fx-list" id="fx-list" aria-label="Effects"></nav>
+      <section class="fx-main" aria-labelledby="fx-name">
+        <h2 id="fx-name" class="fx-title">Effect</h2>
+        <div class="fx-opts" id="fx-opts"></div>
+        <p id="fx-empty" class="fx-empty">Choose an image above to see the effect, or <button type="button" class="linkish" id="fx-sample">try it on a sample picture</button>.</p>
+        <div id="fx-work" hidden>
+          <div class="fx-view"><canvas id="fx-stage" aria-label="Preview of the edited image"></canvas></div>
+          <div class="fx-actions"><button class="btn" id="dl-png" type="button">Download PNG</button><button class="btn btn-quiet" id="dl-jpg" type="button">Download JPG</button><button class="btn btn-quiet" id="fx-compare" type="button">Hold to compare</button><span id="fx-size" class="fx-size"></span></div>
+        </div>
+      </section>
+    </div>
+    <section class="guide" aria-labelledby="how"><h2 id="how">How the effects work</h2>
+<p>Every effect is drawn on an HTML canvas in your browser. The picture is read pixel by pixel and each effect changes those pixels with a small, well-known formula, so the result is the same on a phone or a laptop and your photo is never sent anywhere.</p>
+<h3>Color effects</h3>
+<p>Grayscale, sepia, saturation and hue shift use a 3 × 3 color matrix, the same math browsers use for CSS filters. Grayscale weights green most, because eyes are most sensitive to it. Posterize rounds each channel to a few levels, threshold turns every pixel pure black or white, and duotone maps dark pixels to one color and bright pixels to another.</p>
+<h3>Detail effects</h3>
+<p>Blur averages each pixel with its neighbours three times over, which looks almost like a Gaussian blur but runs fast. Sharpen, emboss and edge detect use 3 × 3 convolution kernels. The pencil sketch effect is a classic trick: blur an inverted copy of the photo, then use a color-dodge blend so only the edges stay dark.</p>
+<h3>Social media sizes</h3>
+<p>The social sizes crop your photo to fill the exact pixel size each site recommends, keeping the center, or fit the whole photo inside it on a background color you choose. Sites change their recommendations from time to time, so check the platform's help page if a size looks off.</p>
+<h3>Tips</h3>
+<p>Hold the compare button to see the original. Use PNG when you need transparency (rounded corners and circle crops) and JPG for smaller photos. You can link straight to any effect: the address bar updates as you pick one.</p>
+</section>
+    <section class="section faq" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. Every tool here is 0% cost: no paid plan, no sign-up, no watermark and no limit on how often you use it.</p></details>
+      <details><summary>Is my data uploaded?</summary><p>No. Everything runs with JavaScript in your own browser, so what you open or paste stays on your device.</p></details>
+      <details><summary>Which image formats can I open?</summary><p>JPG, PNG, WebP, GIF, BMP, AVIF and SVG, as long as your browser can display them. HEIC photos can be converted first with the <a href="/heic-to-jpg">HEIC to JPG</a> tool.</p></details>
+      <details><summary>Is there a size limit?</summary><p>Very large photos are scaled to 4096 pixels on the longest side so the effects stay fast. That is still sharper than most screens and social sites.</p></details>
+    </section>
+    <section class="section" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/image-editor">Image editor</a></li><li><a href="/art-studio">Art studio</a></li><li><a href="/image-to-grayscale">Image to grayscale</a></li><li><a href="/image-to-ascii">Image to ASCII art</a></li><li><a href="/convert">Convert any file</a></li><li><a href="/css-generators">CSS generators</a></li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/handoff.js?v=1" defer></script>
+<script src="/assets/image-effects.js?v=1" defer></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

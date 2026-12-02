@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Tools: Free CSV, JSON, List and Statistics Tools | Wezzet</title>
+<meta name="description" content="Free data tools in your browser: clean and sort CSV, transpose, filter rows, unflatten JSON, list JSON paths, average, median, standard deviation, compare lists and more.">
+<link rel="canonical" href="https://wezzet.com/data-tools">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Data Tools: Free CSV, JSON, List and Statistics Tools | Wezzet">
+<meta property="og:url" content="https://wezzet.com/data-tools">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Data tools | Wezzet", "url": "https://wezzet.com/data-tools", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every tool here is 0% cost: no paid plan, no sign-up, no watermark and no limit on how often you use it."}}, {"@type": "Question", "name": "Is my data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs with JavaScript in your own browser, so what you open or paste stays on your device."}}, {"@type": "Question", "name": "How big a file can it handle?", "acceptedAnswer": {"@type": "Answer", "text": "Tens of thousands of rows work well in a modern browser. For very large files, a spreadsheet or database will be faster."}}, {"@type": "Question", "name": "Does it change my numbers?", "acceptedAnswer": {"@type": "Answer", "text": "Only the round tool rounds numbers. The other tools show results with up to 12 significant digits."}}]}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/assets/tool-studio.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Data tools</h1>
+      <p class="lede">About 40 tools for CSV, JSON, number lists and plain lists. Paste your data, pick a tool, copy the result.</p>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No watermarks</li><li>No file limits</li><li>Files stay on your device</li></ul>
+    </div>
+    <div id="tt" data-set="data" class="fx-app">
+      <nav class="fx-list" id="tt-list" aria-label="Tools"></nav>
+      <section class="fx-main" aria-labelledby="tt-name">
+        <h2 id="tt-name" class="fx-title">Tool</h2>
+        <div class="fx-opts" id="tt-opts"></div>
+        <div class="tt-io">
+          <div class="tt-box"><span><label for="tt-in">Your data</label> · <button type="button" class="linkish" id="tt-open">open a file</button> · <button type="button" class="linkish" id="tt-clear">clear</button></span><textarea id="tt-in" spellcheck="false"></textarea></div>
+          <div class="tt-box"><span><label for="tt-out">Result</label></span><textarea id="tt-out" readonly spellcheck="false"></textarea></div>
+        </div>
+        <p class="note error" id="tt-err" role="alert" hidden></p>
+        <div class="fx-actions"><button class="btn" id="tt-copy" type="button">Copy result</button><button class="btn btn-quiet" id="tt-use" type="button">Use result as input</button><button class="btn btn-quiet" id="tt-save" type="button">Download</button><span class="fx-size" id="tt-count"></span></div>
+        <input type="file" id="tt-file" accept=".txt,.csv,.tsv,.json,.md,.log,.xml,.html,text/*" hidden>
+      </section>
+    </div>
+    <section class="guide" aria-labelledby="how"><h2 id="how">About these data tools</h2>
+<p>These tools are for quick jobs that are awkward in a spreadsheet: removing duplicate rows, swapping rows and columns, pulling out a few columns, or getting the average and spread of a list of numbers. Everything runs in your browser, so the data never leaves your device.</p>
+<h3>CSV</h3>
+<p>The CSV tools understand quoted fields, so commas and line breaks inside quotes are kept safe. Commas, semicolons and tabs are detected from the first line. Column numbers start at 1, counting from the left.</p>
+<h3>Numbers</h3>
+<p>The number tools read every number in what you paste, one per line or separated by spaces or commas. Sample standard deviation divides by n − 1 and is the right choice when your numbers are a sample of something bigger; population standard deviation divides by n.</p>
+<h3>Lists</h3>
+<p>To compare two lists, paste the first list, then a line with three dashes (---), then the second list. Each line is one item, and spaces at the start and end of a line are ignored.</p>
+</section>
+    <section class="section faq" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. Every tool here is 0% cost: no paid plan, no sign-up, no watermark and no limit on how often you use it.</p></details>
+      <details><summary>Is my data uploaded?</summary><p>No. Everything runs with JavaScript in your own browser, so what you open or paste stays on your device.</p></details>
+      <details><summary>How big a file can it handle?</summary><p>Tens of thousands of rows work well in a modern browser. For very large files, a spreadsheet or database will be faster.</p></details>
+      <details><summary>Does it change my numbers?</summary><p>Only the round tool rounds numbers. The other tools show results with up to 12 significant digits.</p></details>
+    </section>
+    <section class="section" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/csv-to-json">CSV to JSON</a></li><li><a href="/json-to-csv">JSON to CSV</a></li><li><a href="/json">JSON formatter</a></li><li><a href="/json-flatten">JSON flatten</a></li><li><a href="/text-tools">Text tools</a></li><li><a href="/calculators">Calculators</a></li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/text-tools.js?v=1" defer></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

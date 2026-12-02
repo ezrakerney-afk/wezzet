@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Countdown","url":"https://wezzet.com/countdown","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Count down the days, hours and minutes to any date. Share the link. Free, no sign up."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
@@ -43,7 +43,7 @@
     <div class="tool-head">
       <h1>Countdown</h1>
       <p class="lede">Count down the days, hours and minutes to any date. Share the link.</p>
-      <ul class="free-line" aria-label="Free to use"><li>100% free</li><li>No sign-up</li><li>No paid plan</li><li>Use it as much as you like</li></ul>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No paid plan</li><li>Use it as much as you like</li></ul>
     </div>
     <div class="tight" style="display:grid;gap:16px"><div class="tight" style="display:grid;gap:16px"><div class="field"><label for="d">Date and time</label><input type="datetime-local" id="d"></div><div class="field"><label for="lbl">Name (optional)</label><input id="lbl" placeholder="Birthday"></div></div><h2 id="title"></h2><div class="stats" aria-live="polite"><div class="stat"><b id="dd">-</b><span>Days</span></div><div class="stat"><b id="hh">-</b><span>Hours</span></div><div class="stat"><b id="mm">-</b><span>Minutes</span></div><div class="stat"><b id="ss">-</b><span>Seconds</span></div></div><div class="row-actions"><button class="btn" type="button" id="share">Copy link</button></div></div>
     <section class="guide" aria-labelledby="how"><h2 id="how">About countdowns</h2>
@@ -63,10 +63,10 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="wz-foot">
-      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>100% free tools for the work in front of you: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up, no paid plan, no limits. Built by Ezra Kerney and Noah Puckett.</p></div>
       <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
-      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
-      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
     </div>
     <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
   </div>
@@ -76,7 +76,7 @@ const q=new URLSearchParams(location.search);if(q.get("t"))$("d").value=q.get("t
 setInterval(()=>{const t=new Date($("d").value)-Date.now();$("title").textContent=$("lbl").value;if(isNaN(t))return;const s=Math.max(0,t/1000|0);$("dd").textContent=s/86400|0;$("hh").textContent=s%86400/3600|0;$("mm").textContent=s%3600/60|0;$("ss").textContent=s%60},250);
 $("share").onclick=()=>{const u=location.pathname+"?t="+encodeURIComponent($("d").value)+"&n="+encodeURIComponent($("lbl").value);history.replaceState(null,"",u);navigator.clipboard.writeText(location.href);$("share").textContent="Copied"};
 })();</script>
-<script src="/assets/ui.js?v=1" defer></script>
+<script src="/assets/ui.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>
