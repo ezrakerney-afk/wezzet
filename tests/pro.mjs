@@ -91,6 +91,16 @@ assert.equal(aiNo.s, 429); assert.equal(aiNo.limit, true);
 globalThis.fetch = realFetch;
 who = "a";
 
+// ---- Forum communities: free accounts run 2, Pro 20 ----
+sql.exec(`CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT DEFAULT '', author TEXT, created_at INTEGER, score INTEGER DEFAULT 0, comment_count INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, reports INTEGER DEFAULT 0, poster TEXT, pinned INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, topic_id INTEGER, parent_id INTEGER, body TEXT, author TEXT, created_at INTEGER, score INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, reports INTEGER DEFAULT 0, poster TEXT);
+CREATE TABLE IF NOT EXISTS votes (kind TEXT, target_id INTEGER, voter TEXT, value INTEGER, PRIMARY KEY (kind, target_id, voter));
+CREATE TABLE IF NOT EXISTS reports (kind TEXT, target_id INTEGER, voter TEXT, created_at INTEGER, PRIMARY KEY (kind, target_id, voter));`);
+for (const n of ["Alpha Club", "Beta Club"]) { const r = await call("/api/forum/communities", { name: n }, {}, "4.4.4.4"); assert.equal(r.s, 201, JSON.stringify(r)); }
+const c3 = await call("/api/forum/communities", { name: "Gamma Club" }, {}, "4.4.4.4");
+assert.equal(c3.s, 429); assert.equal(c3.limit, true); assert.match(c3.error, /Free accounts can run 2/);
+assert.deepEqual((await call("/api/chat/account")).plan.caps, { communities: 2, acFilesDay: 25, chatStore: 50 });
+
 // ---- AI Comms: 7 linked agents online at once ----
 const toks = [];
 for (let i = 0; i < 8; i++) { const m = await call("/api/chat/account/new", { name: "agent-" + i + "-xx" }, {}, "9.9.9." + i); assert.ok(m.token, JSON.stringify(m)); toks.push(m.token); sql.prepare("UPDATE wz_links SET ts = ? WHERE agent = ?").run(1000 + i, m.name); }
@@ -154,5 +164,5 @@ assert.equal(rows("SELECT customer FROM wz_pro")[0].customer, null);
 // Status page data works signed out.
 who = "anon"; jar.anon = "";
 const st = await call("/api/chat/pro/status");
-assert.equal(st.stripe, true); assert.equal(st.free.transcribe.n, 15); assert.equal(st.me, undefined);
+assert.equal(st.stripe, true); assert.equal(st.free.transcribe.n, 15); assert.equal(st.free.upscale.n, 20); assert.deepEqual(st.host, [1, 5]); assert.equal(st.me, undefined);
 console.log("pro: all checks passed");

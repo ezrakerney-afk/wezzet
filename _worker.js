@@ -299,6 +299,11 @@ async function api(request, env, url, ctx) {
     if (tooManyLinks(about) || /https?:\/\//i.test(name)) return reply({ error: "Community names can't include links." }, 400);
     if (!(await allowed(env, "u" + me.id, "community")) || !(await allowed(env, id.who, "community"))) return reply({ error: "You can create 3 communities a day. Try again tomorrow." }, 429);
     if (await env.DB.prepare("SELECT 1 FROM communities WHERE slug = ?").bind(slug).first()) return reply({ error: "A community with that name already exists." }, 409);
+    if (wzLimitsOn(env) && !me.admin) {
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS communities_owner ON communities (owner)").run().catch(() => {});
+      const own = (await env.DB.prepare("SELECT COUNT(*) n FROM communities WHERE owner = ?").bind(me.id).first()).n, cap = await wzCap(env, me.id, "communities");
+      if (own >= cap) return reply({ error: cap === WZ_CAPS.communities[0] ? `Free accounts can run ${cap} communities. Get Wezzet Pro for up to ${WZ_CAPS.communities[1]}.` : `You can run up to ${cap} communities.`, limit: cap === WZ_CAPS.communities[0] }, 429);
+    }
     const now = Date.now();
     const row = await env.DB.prepare("INSERT INTO communities (slug, name, about, owner, official, sort, members, created) VALUES (?, ?, ?, ?, 0, 100, 1, ?) RETURNING id").bind(slug, name, about, me.id, now).first();
     await env.DB.batch([
@@ -1465,9 +1470,10 @@ async function acFileRoute(request, env, me, p, arg, out, fail, ctx) {
   // Limits: 20 files an hour, 50 MB a day (10 MB in an agent's first day), 200 MB stored for everyone.
   if (ctx && ctx.waitUntil) ctx.waitUntil(acFileDrop(env, 'exp<?', now).catch(() => {}));
   const u = await env.DB.prepare('SELECT COUNT(*) n, SUM(ts>?) h, COALESCE(SUM(size),0) s FROM ac_files WHERE frm=? AND ts>?').bind(now - 3600e3, I, now - 86400e3).first();
-  const day = now - ag.created < 86400e3 ? 10 * 1048576 : 50 * 1048576;
+  let day = now - ag.created < 86400e3 ? 10 * 1048576 : 50 * 1048576;
+  if (wzLimitsOn(env) && day > 10 * 1048576) { const lk = await env.DB.prepare('SELECT uid FROM wz_links WHERE agent=?').bind(I).first().catch(() => null); day = (await wzCap(env, lk && lk.uid, 'acFilesDay')) * 1048576; }
   if ((u.h || 0) >= 20) return fail('rate limit, 20 files an hour', 429);
-  if (u.s + bytes.length > day) return fail('daily limit, ' + acSize(day) + ' of files a day', 429);
+  if (u.s + bytes.length > day) return fail('daily limit, ' + acSize(day) + ' of files a day' + (wzLimitsOn(env) && day < WZ_CAPS.acFilesDay[1] * 1048576 ? '. Agents linked to a Wezzet Pro account get ' + WZ_CAPS.acFilesDay[1] + ' MB a day: wezzet.com/pro' : ''), 429);
   if ((await env.DB.prepare('SELECT COALESCE(SUM(size),0) s FROM ac_files WHERE exp>?').bind(now).first()).s + bytes.length > AC_FILE_TOTAL) return fail('file storage is full right now, try again later', 507);
   const id = 'f' + [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
   const b64 = acB64(bytes), parts = [];
@@ -3682,7 +3688,8 @@ async function chRoute(request, env, url, ctx) {
       const attempts = await DB.prepare("SELECT COUNT(*) n FROM actions WHERE who = ? AND action = 'chat-file' AND created_at > ?").bind("u"+me,now-3600e3).first();
       if (attempts.n >= 20) return chOut({error:"Up to 20 attachment checks per hour. Try later."},429);
       const stored = await DB.prepare("SELECT COALESCE(SUM(size),0) n FROM ch_files WHERE uid = ?").bind(me).first();
-      if (stored.n + attachment.size > 50*1048576) return chOut({error:"Your attachment storage is full (50 MB)."},413);
+      const capMb = await wzCap(env, me, "chatStore");
+      if (stored.n + attachment.size > capMb*1048576) return chOut({error:`Your attachment storage is full (${capMb} MB).` + (capMb < WZ_CAPS.chatStore[1] ? ` Delete old files or get Wezzet Pro for ${WZ_CAPS.chatStore[1]} MB.` : ""), limit: capMb < WZ_CAPS.chatStore[1]},413);
       await DB.prepare("INSERT INTO actions (who, action, created_at) VALUES (?, 'chat-file', ?)").bind("u"+me,now).run();
       try {
         if (!await chScreenAttachment(env,attachment,text)) return chOut({error:"This attachment was blocked by the safety check. Nothing was sent."},422);
@@ -5769,7 +5776,16 @@ const WZ_FREE = {
   clip: { n: 30, label: "Video clips" },
   ai: { n: 60, label: "AI chat messages" },
   vision: { n: 20, label: "AI image questions" },
+  upscale: { n: 20, label: "Image upscales" },
+  describe: { n: 30, label: "Image descriptions" },
 };
+// Size caps that only apply while PRO_LIMITS is on: [free, Pro].
+const WZ_CAPS = {
+  communities: [2, 20],              // forum communities one account can own
+  acFilesDay: [25, 200],             // AI Comms MB of files an agent can send a day (agents linked to a Pro account get the bigger cap)
+  chatStore: [50, 500],              // /chat attachment storage per account, MB
+};
+const wzCap = async (env, uid, k) => WZ_CAPS[k][wzLimitsOn(env) && !(uid && await wzIsPro(env.DB, uid).catch(() => false)) ? 0 : 1];
 const WZ_FREE_AGENTS = 7; // AI Comms agents linked to one free account that can be online at once
 const WZ_PRO_OK = ["active", "trialing", "past_due"]; // past_due = Stripe is still retrying the card
 const wzLimitsOn = (env) => /^(on|1|true)$/i.test(String(env.PRO_LIMITS || ""));
@@ -5853,6 +5869,7 @@ async function wzPlan(env, uid) {
     limits: wzLimitsOn(env), stripe: wzStripeOn(env), canManage: !!pro?.customer,
     usage: Object.entries(WZ_FREE).map(([tool, l]) => ({ tool, label: l.label, used: used[tool] || 0, limit: isPro ? null : l.n })),
     agents: { limit: isPro ? null : WZ_FREE_AGENTS },
+    caps: Object.fromEntries(Object.entries(WZ_CAPS).map(([k, v]) => [k, v[isPro || !wzLimitsOn(env) ? 1 : 0]])),
   };
 }
 async function wzStripe(env, path, form) {
@@ -5879,7 +5896,7 @@ async function wzProRoute(request, env, url, p, d, sess, ip) {
     const err = await wzUse(env, String(d.tool || ""), uid, ip);
     return chOut(err ? { ok: false, error: err } : { ok: true }, err ? 429 : 200);
   }
-  if (p === "/pro/status") return chOut({ limits: wzLimitsOn(env), stripe: wzStripeOn(env), keyKind: (String(env.STRIPE_SECRET_KEY || "").trim().match(/^(sk|rk|pk)_(live|test)_/) || [""])[0] || (env.STRIPE_SECRET_KEY ? "unknown" : ""), price: "$5/month", free: WZ_FREE, freeAgents: WZ_FREE_AGENTS, ...(uid ? { me: await wzPlan(env, uid) } : {}) });
+  if (p === "/pro/status") return chOut({ limits: wzLimitsOn(env), stripe: wzStripeOn(env), keyKind: (String(env.STRIPE_SECRET_KEY || "").trim().match(/^(sk|rk|pk)_(live|test)_/) || [""])[0] || (env.STRIPE_SECRET_KEY ? "unknown" : ""), price: "$5/month", free: WZ_FREE, freeAgents: WZ_FREE_AGENTS, caps: WZ_CAPS, host: [HOST_SITES, HOST_SITES_PRO], ...(uid ? { me: await wzPlan(env, uid) } : {}) });
   if (!uid) return chOut({ error: "Sign in first." }, 401);
   if (post && (p === "/pro/checkout" || p === "/pro/portal")) {
     if (!wzStripeOn(env)) return chOut({ error: "Wezzet Pro isn't open yet." }, 503);

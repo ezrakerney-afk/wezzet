@@ -1,3 +1,4 @@
+import { wzUse } from "./limits.js?v=2";
 import { $, pickFiles, statusBar, mb, showError, hasWebGPU } from "./ai-common.js?v=1";
 /* Wezzet image upscaler: Real-ESRGAN (BSD 3-Clause) in the browser, tile by tile. Photos never leave the device. */
 const TILE = 128, PAD = 16, STEP = TILE - 2 * PAD, OUT = TILE * 4;
@@ -59,6 +60,7 @@ async function upscale(file) {
   busy = true; cancelled = false; lastFile = file; setBusy(true);
   const scale = +document.querySelector('input[name="scale"]:checked').value;
   try {
+    await wzUse("upscale");
     st.set("Opening the image", null);
     let bmp = await load(file);
     let W = bmp.width, H = bmp.height, note = "";
