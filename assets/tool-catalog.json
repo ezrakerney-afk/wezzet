@@ -1,5 +1,5 @@
 {
-  "count": 832,
+  "count": 831,
   "pages": [
     {
       "url": "/agents",
@@ -2332,10 +2332,6 @@
     {
       "url": "/psi-to-kpa",
       "name": "psi to kpa"
-    },
-    {
-      "url": "/tracker",
-      "name": "chain watch crypto tracker"
     },
     {
       "url": "/transport",
