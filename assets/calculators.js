@@ -122,7 +122,24 @@ export const calculations=[
  ['Electrical power from voltage and resistance (W)','voltage² ÷ resistance',[['Voltage (V)',12],['Resistance (Ω)',6,0]],([v,r])=>{if(!r)throw Error('Resistance must be above zero.');return v*v/r;}],
  ['Wavelength from frequency (m)','speed of light ÷ frequency (Hz)',[['Frequency (Hz)',100000000,0]],([f])=>{if(!f)throw Error('Frequency must be above zero.');return 299792458/f;}],
  ['Gravitational force (N)','G × m₁ × m₂ ÷ distance²',[['Mass 1 (kg)',5.97e24,0],['Mass 2 (kg)',70,0],['Distance (m)',6.371e6,0]],([a,b,r])=>{if(!r)throw Error('Distance must be above zero.');return 6.674e-11*a*b/r/r;}],
- ['Free fall time (s)','√(2 × height ÷ 9.81)',[['Height (m)',20,0]],([h])=>Math.sqrt(2*h/9.81)]
+ ['Free fall time (s)','√(2 × height ÷ 9.81)',[['Height (m)',20,0]],([h])=>Math.sqrt(2*h/9.81)],
+ ['SIP future value (monthly investing)','monthly × ((1 + i)^n − 1) ÷ i × (1 + i)',[['Monthly investment',500,0],['Expected yearly return (%)',12,0],['Years',10,0]],([p,r,y])=>{const i=r/1200,n=y*12;return i?p*((1+i)**n-1)/i*(1+i):p*n}],
+ ['Greatest common divisor (GCD)','gcd(a, b) = gcd(b, a mod b)',[['First whole number',84,0],['Second whole number',36,0]],([a,b])=>{a=Math.round(Math.abs(a));b=Math.round(Math.abs(b));while(b)[a,b]=[b,a%b];return a}],
+ ['Least common multiple (LCM)','a × b ÷ gcd(a, b)',[['First whole number',4,1],['Second whole number',6,1]],([a,b])=>{a=Math.round(Math.abs(a));b=Math.round(Math.abs(b));if(!a||!b)throw Error('Use whole numbers above zero.');let x=a,y=b;while(y)[x,y]=[y,x%y];return a/x*b}],
+ ['Modulo (remainder)','a mod n',[['Number',17,-1e15],['Divide by',5,-1e15]],([a,n])=>{if(!n)throw Error('You cannot divide by zero.');return ((a%n)+n)%n}],
+ ['Power (exponent)','base ^ exponent',[['Base',2,-1e15],['Exponent',10,-1e15]],([a,b])=>a**b],
+ ['Quadratic equation: larger root','(−b + √(b² − 4ac)) ÷ 2a',[['a',1,-1e15],['b',-3,-1e15],['c',2,-1e15]],([a,b,c])=>{if(!a)throw Error('a cannot be 0, or it is not a quadratic.');const d=b*b-4*a*c;if(d<0)throw Error(`No real roots: b² − 4ac is ${d}, so the roots are complex.`);return Math.max((-b+Math.sqrt(d))/(2*a),(-b-Math.sqrt(d))/(2*a))}],
+ ['Quadratic equation: smaller root','(−b − √(b² − 4ac)) ÷ 2a',[['a',1,-1e15],['b',-3,-1e15],['c',2,-1e15]],([a,b,c])=>{if(!a)throw Error('a cannot be 0, or it is not a quadratic.');const d=b*b-4*a*c;if(d<0)throw Error(`No real roots: b² − 4ac is ${d}, so the roots are complex.`);return Math.min((-b+Math.sqrt(d))/(2*a),(-b-Math.sqrt(d))/(2*a))}],
+ ['Freelance hourly rate','(income goal + yearly costs) ÷ (billable hours a week × working weeks)',[['Yearly income goal',80000,0],['Yearly business costs',10000,0],['Billable hours a week',25,0],['Working weeks a year',46,0]],([a,b,h,w])=>{if(!h||!w)throw Error('Hours and weeks must be above zero.');return (a+b)/(h*w)}],
+ ['Return on ad spend, ROAS','revenue from ads ÷ ad spend',[['Revenue from ads',5000,0],['Ad spend',1250,0]],([r,c])=>{if(!c)throw Error('Ad spend must be above zero.');return r/c}],
+ ['Cost per thousand impressions, CPM','cost ÷ impressions × 1000',[['Total cost',500,0],['Impressions',125000,0]],([c,i])=>{if(!i)throw Error('Impressions must be above zero.');return c/i*1000}],
+ ['Cost per click, CPC','cost ÷ clicks',[['Total cost',500,0],['Clicks',830,0]],([c,k])=>{if(!k)throw Error('Clicks must be above zero.');return c/k}],
+ ['Click-through rate, CTR (%)','clicks ÷ impressions × 100',[['Clicks',830,0],['Impressions',125000,0]],([k,i])=>{if(!i)throw Error('Impressions must be above zero.');return k/i*100}],
+ ['Cost per acquisition, CPA','cost ÷ conversions',[['Total cost',500,0],['Conversions',40,0]],([c,n])=>{if(!n)throw Error('Conversions must be above zero.');return c/n}],
+ ['Print size from pixels (inches)','pixels ÷ DPI',[['Pixels',3000,0],['DPI (dots per inch)',300,1]],([p,d])=>p/d],
+ ['Pixels needed for a print (px)','inches × DPI',[['Print size (inches)',8,0],['DPI (dots per inch)',300,1]],([i,d])=>Math.ceil(i*d)],
+ ['Revenue (price × units)','price × units sold',[['Price per unit',29,0],['Units sold',340,0]],([p,u])=>p*u],
+ ['Salary after a raise','salary × (1 + raise% ÷ 100)',[['Current salary',60000,0],['Raise (%)',5,-100]],([s,r])=>s*(1+r/100)],
 ];
 calculations.forEach((c,i)=>$('calculator').add(new Option(c[0],i)));
 function choose(){const c=calculations[Number($('calculator').value)];$('fields').replaceChildren();$('answer').textContent='';$('formula').textContent=c[1];c[2].forEach(([name,value,min],i)=>{const l=document.createElement('label');l.textContent=name;const input=document.createElement('input');input.type='number';input.step='any';input.required=true;input.value=value;input.name='v'+i;if(min!==undefined)input.min=min;l.append(input);$('fields').append(l);});}
