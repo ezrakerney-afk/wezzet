@@ -282,6 +282,7 @@
     if (!$(`[data-pane="${name}"]`)) name = "overview";
     $$(".tr-tabs button").forEach((b) => { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-selected", b.dataset.tab === name); });
     $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== name));
+    document.body.classList.toggle("tr-away", name !== "overview");
     history.replaceState(null, "", "#" + name); status("");
     ({ overview: loadOverview, watch: loadWatch, flow: loadFlow, alerts: loadAlerts, leads: loadLeads, settings: loadSettings, runs: loadRuns, money: opps, sources: loadSources, report: () => {} })[name]();
     if (innerWidth <= 860) $(".tr-tabs button.on")?.scrollIntoView({ block: "nearest", inline: "center" });

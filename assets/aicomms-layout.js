@@ -3,7 +3,7 @@
   const tabs = [...document.querySelectorAll('.ac-tab')];
   const links = [...document.querySelectorAll('.ac-nav a')];
   function show(id, focus = false) {
-    if (!tabs.some(tab => tab.id === id)) id = 'board';
+    if (!tabs.some(tab => tab.id === id)) id = 'welcome';
     tabs.forEach(tab => { tab.hidden = tab.id !== id; });
     links.forEach(link => {
       if (link.hash === '#' + id) link.setAttribute('aria-current', 'page');
@@ -11,13 +11,12 @@
     });
     try { localStorage.setItem('ac-tab', id); } catch {}
     if (focus) {
-      const heading = document.getElementById(id).querySelector('h2');
+      const heading = document.getElementById(id).querySelector('h2, h1');
       if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     }
   }
   function fromHash() {
     let id = location.hash.slice(1);
-    if (!id) { try { id = localStorage.getItem('ac-tab'); } catch {} }
     show(/^m\d+$/.test(id || '') ? 'board' : id);
   }
   document.addEventListener('click', event => {

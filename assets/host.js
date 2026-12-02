@@ -20,7 +20,7 @@
   // ---- sections (side panel links) ----
   const tabs = [...document.querySelectorAll(".ac-tab")], links = [...document.querySelectorAll(".ac-nav a")];
   function showTab(id) {
-    if (!tabs.some((t) => t.id === id)) id = "explore";
+    if (!tabs.some((t) => t.id === id)) id = "welcome";
     tabs.forEach((t) => (t.hidden = t.id !== id));
     links.forEach((a) => (a.hash === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     if (id === "mine") loadMine();

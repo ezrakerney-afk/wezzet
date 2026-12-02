@@ -17,9 +17,9 @@
 
   // ---- sections ----
   const tabs = [...document.querySelectorAll(".ac-tab")], links = [...document.querySelectorAll(".ac-nav a")];
-  let tab = "devices";
+  let tab = "welcome";
   function showTab(id) {
-    if (!tabs.some((t) => t.id === id)) id = "devices";
+    if (!tabs.some((t) => t.id === id)) id = "welcome";
     tab = id;
     tabs.forEach((t) => (t.hidden = t.id !== id));
     links.forEach((a) => (a.hash === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));

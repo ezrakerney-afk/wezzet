@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="/assets/dashboard.css?v=11">
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=2">
-<link rel="stylesheet" href="/assets/sidepanel.css?v=2">
+<link rel="stylesheet" href="/assets/sidepanel.css?v=4">
 <link rel="stylesheet" href="/assets/remote.css?v=1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wezzet Remote","url":"https://wezzet.com/remote","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, any web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free remote desktop in your browser for your own devices, with AI agent access."}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
@@ -43,9 +43,9 @@
   <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button><a class="account-link" id="rd-account" href="/signin">Sign in →</a></nav>
 </header>
 <aside class="sidebar comms-sidebar">
-  <p class="nav-caption">WORKSPACE</p>
+  <p class="nav-caption"><a href="/" title="Go to your workspace">WORKSPACE</a></p>
   <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/ai"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 16v4M17 18h4"/></svg>WezzetAI</a><a href="/chat"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>Messages</a></nav>
-  <p class="nav-caption">REMOTE</p>
+  <p class="nav-caption"><a href="#welcome" title="Wezzet Remote home">REMOTE</a></p>
   <nav class="ac-nav" aria-label="Wezzet Remote sections">
     <a href="#devices"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>My devices</a>
     <a href="#view"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6-5-16Z"/></svg>Remote screen</a>
@@ -58,14 +58,16 @@
 <main id="main" class="dash-main">
   <div class="comms-content">
     <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><span>Remote</span></div>
+    <div class="ac-tab" id="welcome">
     <div class="page-heading" id="rd-hero">
       <div><p class="eyebrow">WEZZET REMOTE</p><h1>Your computers, in any browser.</h1><p>Pair a Windows PC once, then see and control it from here. The picture goes straight between your devices, encrypted. Your AI agent can use it too, if you let it.</p></div>
       <a class="primary-link" href="#add">Add a device <span aria-hidden="true">＋</span></a>
     </div>
     <div class="host-start" id="rd-start"><a href="#add"><span>01 / PAIR</span><strong>Add a device</strong><p>One command on the PC. No admin needed.</p></a><a href="#devices"><span>02 / CONNECT</span><strong>Open its screen</strong><p>Mouse, keyboard and every display.</p></a><a href="#ai"><span>03 / AUTOMATE</span><strong>Let your AI help</strong><p>Screenshots, clicks and typing for agents you allow.</p></a></div>
+    </div>
     <div class="ac-layout"><div class="ac-pane-m">
 
-      <section class="ac-card ac-tab" id="devices" aria-labelledby="devices-h">
+      <section class="ac-card ac-tab" id="devices" aria-labelledby="devices-h" hidden>
         <div class="ac-card-h"><h2 id="devices-h">My devices</h2><span class="h-soft" id="d-n"></span></div>
         <div data-wz-account data-why="Sign in to add and open your devices." class="rd-pad"></div>
         <ul class="rd-grid" id="d-list" aria-live="polite"></ul>
@@ -136,7 +138,7 @@
 
 <footer class="comms-footer"><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
 <script src="/assets/account.js?v=3" defer></script>
-<script src="/assets/remote.js?v=2" defer></script>
+<script src="/assets/remote.js?v=3" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

@@ -217,3 +217,10 @@ body.tr-full main > .wrap.tr,body.tr-full .site-header .wrap,body.tr-full .site-
 @media (prefers-reduced-motion:reduce){.tr-side{transition:none}}
 
 .tr-rep-row{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.tr-rep-row p{margin:0 0 6px}.tr-rep-row.win{border-top-color:var(--good)}.tr-rep-row.win strong{color:var(--good)}
+
+/* Intro text only on Overview; "Chain Watch" caption in the side panel jumps back to it. */
+body.tr-away .tr-welcome{display:none}
+.tr-tabs .tr-navcap{all:unset;cursor:pointer;display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:6px 10px 2px;white-space:nowrap;overflow:hidden}
+.tr-tabs .tr-navcap:hover,.tr-tabs .tr-navcap:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:860px){.tr-tabs .tr-navcap{display:none}}
+@media (min-width:861px) and (hover:hover){.tr-side:not(:hover):not(:has(:focus-visible)) .tr-navcap{visibility:hidden}}
