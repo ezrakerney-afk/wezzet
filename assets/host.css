@@ -101,3 +101,5 @@
 .h-top li { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); font-size:13px; }
 .h-top li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media(max-width:760px) { .h-tops { grid-template-columns:1fr; } .h-stat-tiles select { margin-left:0; } }
+.host-page #m-list .h-top li { padding:5px 0; margin:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; min-height:0; }
+.host-page #m-list .h-stat-tiles select { width:auto; flex:0 0 auto; }

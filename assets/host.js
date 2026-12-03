@@ -220,7 +220,7 @@
     for (let i = 0; i < r.days; i++) { const t = r.from + i * 86400000; list.push(byDay.get(t) || { day: t, views: 0, visitors: 0 }); }
     const views = list.reduce((n, d) => n + d.views, 0), visitors = list.reduce((n, d) => n + d.visitors, 0), max = Math.max(1, ...list.map((d) => d.views));
     const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), W = 600, H = 140, bw = W / list.length;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "h-chart"); svg.setAttribute("role", "img");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("class", "h-chart"); svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", `Views per day for the last ${r.days} days`);
     list.forEach((d, i) => {
       const mk = (v, cls) => { const h = Math.round((v / max) * (H - 6)); const rc = document.createElementNS(ns, "rect"); rc.setAttribute("x", (i * bw + 1).toFixed(1)); rc.setAttribute("width", Math.max(1, bw - 2).toFixed(1)); rc.setAttribute("y", H - h); rc.setAttribute("height", h); rc.setAttribute("rx", 2); rc.setAttribute("class", cls); return rc; };
