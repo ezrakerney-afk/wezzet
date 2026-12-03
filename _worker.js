@@ -46,6 +46,8 @@ export default {
       try { return await api(request, env, fu, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); }
     }
     if (url.pathname.startsWith("/api/chat/host/") && env.DB) { try { return await hostApi(request, env, url, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); } }
+    // Raw game files are only served inside the sandboxed /host/<name>/ frame, never same-origin.
+    if (url.pathname.startsWith("/host-games/")) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
     if (url.pathname.startsWith("/host/") && env.DB) return hostServe(request, env, url, ctx).catch(() => hostGone("Something went wrong. Try again in a moment.", 500));
     if (url.pathname.startsWith("/api/chat/remote/") || url.pathname.startsWith("/api/remote/")) return rdApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500));
     if (url.pathname === "/dl/remote.ps1") return new Response(rdInstall(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
@@ -6339,6 +6341,19 @@ async function hostServe(request, env, url, ctx) {
   if (!s || s.hidden) return new Response("Not found", { status: 404, headers: { "content-security-policy": HOST_SANDBOX, "cache-control": "no-store" } });
   if (m[2] !== hostVer(s)) return Response.redirect(`${url.origin}/host/${name}/${hostVer(s)}${m[3] || "/"}`, 302);
   const f = file && await env.DB.prepare("SELECT type, parts FROM host_files WHERE site = ? AND path = ?").bind(name, file).first();
+  // Featured games (Wezzet account) keep their files in the repo under /host-games/<name>/, served here with the same sandbox.
+  if (!f && file) {
+    const ext = (file.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase(), type = HOST_TYPES[ext];
+    const a = type && await env.ASSETS.fetch(new Request(url.origin + "/host-games/" + name + "/" + file.split("/").map(encodeURIComponent).join("/").replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")));
+    if (a && a.ok) {
+      const res = new Response(a.body, { headers: {
+        "content-type": type, "content-security-policy": HOST_SANDBOX, "x-content-type-options": "nosniff", "access-control-allow-origin": "*",
+        "cross-origin-resource-policy": "cross-origin", "referrer-policy": "no-referrer", "x-robots-tag": "noindex", "cache-control": "public, max-age=600",
+      } });
+      ctx.waitUntil(cache.put(key, res.clone()).catch(() => {}));
+      return res;
+    }
+  }
   if (!f) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "content-security-policy": HOST_SANDBOX, "cache-control": "public, max-age=60", "access-control-allow-origin": "*" } });
   const parts = (await env.DB.prepare("SELECT data FROM host_parts WHERE site = ? AND path = ? ORDER BY n").bind(name, file).all()).results || [];
   const res = new Response(acUnB64(parts.map((p) => p.data).join("")), { headers: {
