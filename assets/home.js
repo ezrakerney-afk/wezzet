@@ -204,6 +204,8 @@
     ["particle clicker game", "/host/particle-clicker", "particle clicker idle clicker physics cern incremental game play free html game browser game online game"],
     ["radius raid game", "/host/radius-raid", "radius raid space shooter arcade game play free html game browser game online game"],
     ["tower building game game", "/host/tower-game", "tower building stacking blocks game play free html game browser game online game"],
+    ["the evolution of trust game", "/host/trust", "the evolution of trust nicky case game theory prisoners dilemma interactive game html game browser game online game"],
+    ["we become what we behold game", "/host/we-become-what-we-behold", "we become what we behold nicky case short game news media html game browser game online game"],
     ["host html pages", "/host", "wezzet host html page website game upload free web hosting publish site share html static site editor make a website"],
     ["paste bin", "/paste", "paste bin pastebin share text notes link save text clipboard online notepad memory"],
     ["pdf to jpg", "/pdf-to-jpg", "pdf to jpg png image picture convert pages export"],

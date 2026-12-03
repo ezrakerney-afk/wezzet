@@ -1,10 +1,19 @@
 <!DOCTYPE html> 
 
 <html>
-<head><script>/* Wezzet Host: sandboxed pages have no storage, so keep saves in memory for this visit */(function(){var w=window;w.ga=w.ga||function(){};w.gtag=w.gtag||function(){};function m(){var d={},o=Object.create(w.Storage?Storage.prototype:Object.prototype);var x={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}};Object.keys(x).forEach(function(k){Object.defineProperty(o,k,Object.getOwnPropertyDescriptor(x,k))});return o}["localStorage","sessionStorage"].forEach(function(n){try{w[n].getItem("x")}catch(e){try{Object.defineProperty(w,n,{value:m(),configurable:true})}catch(e2){}}});try{document.cookie}catch(e){var c="";try{Object.defineProperty(document,"cookie",{get:function(){return c},set:function(v){var p=String(v).split(";")[0];c=c?c+"; "+p:p},configurable:true})}catch(e2){}}})();</script>
-  <title>Javascript Racer - v4 (final)</title>
+<head><script>/* Wezzet Host: sandboxed pages have no storage, so keep saves in memory for this visit */(function(){var w=window;w.ga=w.ga||function(){};w.gtag=w.gtag||function(){};var I=w.Image;if(I){w.Image=function(a,b){var i=new I(a,b);i.crossOrigin="anonymous";return i};w.Image.prototype=I.prototype}var ce=document.createElement;document.createElement=function(t){var e=ce.apply(document,arguments);if(String(t).toLowerCase()==="img")e.crossOrigin="anonymous";return e};function m(){var d={},o=Object.create(w.Storage?Storage.prototype:Object.prototype);var x={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}};Object.keys(x).forEach(function(k){Object.defineProperty(o,k,Object.getOwnPropertyDescriptor(x,k))});return o}["localStorage","sessionStorage"].forEach(function(n){try{w[n].getItem("x")}catch(e){try{Object.defineProperty(w,n,{value:m(),configurable:true})}catch(e2){}}});try{document.cookie}catch(e){var c="";try{Object.defineProperty(document,"cookie",{get:function(){return c},set:function(v){var p=String(v).split(";")[0];c=c?c+"; "+p:p},configurable:true})}catch(e2){}}})();</script>
+  <title>Racer</title>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
   <link href="common.css" rel="stylesheet" type="text/css" />
+<style>/* Wezzet Host: full-window layout, settings panel hidden */
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:Verdana,Geneva,sans-serif}
+#controls{display:none}
+#instructions{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);float:none;width:auto;margin:0;padding:6px 14px;border:0;box-shadow:none;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;z-index:5}
+#instructions p{margin:0}
+#racer{position:absolute;left:50%;top:50%;margin:0;border:0;transform:translate(-50%,-50%) scale(var(--s,1));color:#111}
+#mute{position:fixed;right:12px;bottom:12px;margin:0;z-index:5}
+</style>
+<script>(function(){function f(){document.documentElement.style.setProperty("--s",Math.min(innerWidth/640,innerHeight/480))}f();addEventListener("resize",f)})();</script>
 </head> 
 
 <body> 

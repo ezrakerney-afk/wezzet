@@ -6024,7 +6024,7 @@ const HOST_TYPES = {
   html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
   json: "application/json; charset=utf-8", txt: "text/plain; charset=utf-8", md: "text/plain; charset=utf-8", csv: "text/csv; charset=utf-8", xml: "application/xml; charset=utf-8",
   svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", ico: "image/x-icon", bmp: "image/bmp",
-  mp3: "audio/mpeg", ogg: "audio/ogg", oga: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4", flac: "audio/flac", mp4: "video/mp4", webm: "video/webm",
+  mp3: "audio/mpeg", ogg: "audio/ogg", opus: "audio/ogg", oga: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4", flac: "audio/flac", mp4: "video/mp4", webm: "video/webm",
   woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", wasm: "application/wasm", glb: "model/gltf-binary", gltf: "model/gltf+json",
   bin: "application/octet-stream", map: "application/json; charset=utf-8", webmanifest: "application/manifest+json",
 };
@@ -6040,6 +6040,9 @@ async function hostInit(env) {
     "CREATE TABLE IF NOT EXISTS host_stats (k TEXT PRIMARY KEY, v INTEGER)",
     "CREATE TABLE IF NOT EXISTS host_keys (hash TEXT PRIMARY KEY, uid INTEGER, site TEXT, created INTEGER, expires INTEGER, UNIQUE(uid,site))",
     "CREATE INDEX IF NOT EXISTS actions_who ON actions (who, action, created_at)",
+    // Page analytics: daily totals and daily counts per referrer site (r), country (c) and device (d). No IPs or personal data stored.
+    "CREATE TABLE IF NOT EXISTS host_daily (site TEXT, day INTEGER, views INTEGER DEFAULT 0, visitors INTEGER DEFAULT 0, PRIMARY KEY (site, day))",
+    "CREATE TABLE IF NOT EXISTS host_dims (site TEXT, day INTEGER, kind TEXT, k TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (site, day, kind, k))",
   ].map((q) => env.DB.prepare(q)));
   if (!(await env.DB.prepare("SELECT 1 FROM pragma_table_info('host_sites') WHERE name = 'listed'").first())) {
     for (const q of ["ALTER TABLE host_sites ADD COLUMN views INTEGER DEFAULT 0", "ALTER TABLE host_sites ADD COLUMN listed INTEGER DEFAULT 1", "ALTER TABLE host_sites ADD COLUMN about TEXT"]) { try { await env.DB.prepare(q).run(); } catch {} }
@@ -6075,6 +6078,7 @@ async function hostDelete(env, name) {
     env.DB.prepare("DELETE FROM host_keys WHERE site = ?").bind(name),
     env.DB.prepare("DELETE FROM host_parts WHERE site = ?").bind(name), env.DB.prepare("DELETE FROM host_files WHERE site = ?").bind(name),
     env.DB.prepare("DELETE FROM host_reports WHERE site = ?").bind(name), env.DB.prepare("DELETE FROM host_sites WHERE name = ?").bind(name),
+    env.DB.prepare("DELETE FROM host_daily WHERE site = ?").bind(name), env.DB.prepare("DELETE FROM host_dims WHERE site = ?").bind(name),
     env.DB.prepare("UPDATE host_stats SET v = MAX(0, v - ?) WHERE k = 'bytes'").bind(s.size),
     env.DB.prepare("UPDATE host_stats SET v = MAX(0, v - 1) WHERE k = 'sites'"),
   ]);
@@ -6162,6 +6166,22 @@ async function hostApi(request, env, url, ctx, asUid) {
     let text = "";
     try { text = new TextDecoder().decode(acUnB64(parts.map((x) => x.data).join(""))); } catch {}
     return json({ name, title: s.title, about: s.about || "", listed: !!s.listed, files, file, text, updated: s.updated });
+  }
+  if (path === "stats" && method === "GET") {
+    if (!me) return json({ error: "Sign in first." }, 401);
+    const name = String(url.searchParams.get("name") || "").toLowerCase();
+    const s = await env.DB.prepare("SELECT uid, views, created FROM host_sites WHERE name = ?").bind(name).first();
+    if (!s) return json({ error: "That page doesn't exist." }, 404);
+    if (s.uid !== me.id && !me.admin) return json({ error: "Only the owner can see this page's stats." }, 403);
+    const days = Math.min(90, Math.max(7, Number(url.searchParams.get("days")) || 30)), today = Math.floor(Date.now() / 86400000), from = today - days + 1;
+    // Both reads use the primary key range (site, day...), so they only touch this page's rows for the period.
+    const [d, m] = await env.DB.batch([
+      env.DB.prepare("SELECT day, views, visitors FROM host_daily WHERE site = ? AND day >= ? ORDER BY day").bind(name, from),
+      env.DB.prepare("SELECT kind, k, SUM(n) AS n FROM host_dims WHERE site = ? AND day >= ? GROUP BY kind, k ORDER BY n DESC").bind(name, from),
+    ]);
+    if (Math.random() < 0.1) ctx.waitUntil(env.DB.batch([env.DB.prepare("DELETE FROM host_daily WHERE site = ? AND day < ?").bind(name, today - 400), env.DB.prepare("DELETE FROM host_dims WHERE site = ? AND day < ?").bind(name, today - 90)]).catch(() => {}));
+    const top = (kind) => (m.results || []).filter((r) => r.kind === kind).slice(0, 10).map((r) => ({ k: r.k, n: r.n }));
+    return json({ name, days, from: from * 86400000, total: s.views || 0, daily: (d.results || []).map((r) => ({ day: r.day * 86400000, views: r.views, visitors: r.visitors })), referrers: top("r"), countries: top("c"), devices: top("d") }, 200, { "cache-control": "no-store" });
   }
   if (path === "settings" && method === "POST") {
     if (!me) return json({ error: "Sign in first." }, 401);
@@ -6320,13 +6340,24 @@ async function hostServe(request, env, url, ctx) {
     const s = await env.DB.prepare("SELECT name, title, hidden, updated FROM host_sites WHERE name = ?").bind(name).first();
     if (!s) return hostGone("This page doesn't exist yet.", 404);
     if (s.hidden) return hostGone("This page was taken down.", 410);
+    let fresh = false, setDay = 0;
     if (request.method === "GET" && request.headers.get("sec-fetch-dest") === "document" && !/bot|crawler|spider|headless/i.test(request.headers.get("user-agent") || "") && !/prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "")) {
-      ctx.waitUntil(env.DB.batch([env.DB.prepare("UPDATE host_sites SET views = COALESCE(views, 0) + 1 WHERE name = ?").bind(name), env.DB.prepare("INSERT INTO host_stats (k, v) VALUES ('views', 1) ON CONFLICT(k) DO UPDATE SET v = v + 1")]).catch(() => {}));
+      const day = Math.floor(Date.now() / 86400000), seen = (request.headers.get("cookie") || "").match(/(?:^|;\s*)wzhv=(\d+)/);
+      fresh = !seen || Number(seen[1]) !== day;
+      let ref = "(direct)"; try { const r = request.headers.get("referer"); if (r) ref = new URL(r).hostname.replace(/^www\./, "").slice(0, 80) || ref; } catch {}
+      const ua = request.headers.get("user-agent") || "", dev = /ipad|tablet/i.test(ua) ? "Tablet" : /mobi|android|iphone/i.test(ua) ? "Mobile" : "Desktop";
+      const dim = (kind, k) => env.DB.prepare("INSERT INTO host_dims (site, day, kind, k, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(site, day, kind, k) DO UPDATE SET n = n + 1").bind(name, day, kind, k);
+      ctx.waitUntil(env.DB.batch([env.DB.prepare("UPDATE host_sites SET views = COALESCE(views, 0) + 1 WHERE name = ?").bind(name), env.DB.prepare("INSERT INTO host_stats (k, v) VALUES ('views', 1) ON CONFLICT(k) DO UPDATE SET v = v + 1"),
+        env.DB.prepare("INSERT INTO host_daily (site, day, views, visitors) VALUES (?, ?, 1, ?) ON CONFLICT(site, day) DO UPDATE SET views = views + 1, visitors = visitors + excluded.visitors").bind(name, day, fresh ? 1 : 0),
+        dim("r", ref), ...(fresh ? [dim("c", String((request.cf && request.cf.country) || "XX")), dim("d", dev)] : [])]).catch(() => {}));
+      setDay = day;
     }
     const t = hostEsc(s.title || name), src = `/host/${name}/${hostVer(s)}/`;
-    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>`;
+    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>`;
     return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-robots-tag": "noindex",
-      "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'" } });
+      "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'",
+      // A day-number cookie so a visitor is counted once per day for this page. It holds no ID.
+      ...(fresh ? { "set-cookie": `wzhv=${setDay}; Path=/host/${name}; Max-Age=172800; Secure; HttpOnly; SameSite=Lax` } : {}) } });
   }
   // Files: cached at the edge by URL. The version in the path changes on every upload, so old copies are never used.
   const cache = caches.default, key = new Request(url.origin + url.pathname, { method: "GET" });
@@ -6342,7 +6373,7 @@ async function hostServe(request, env, url, ctx) {
   if (m[2] !== hostVer(s)) return Response.redirect(`${url.origin}/host/${name}/${hostVer(s)}${m[3] || "/"}`, 302);
   const f = file && await env.DB.prepare("SELECT type, parts FROM host_files WHERE site = ? AND path = ?").bind(name, file).first();
   // Featured games (Wezzet account) keep their files in the repo under /host-games/<name>/, served here with the same sandbox.
-  if (!f && file) {
+  if (!f && file && !(await env.DB.prepare("SELECT 1 FROM host_files WHERE site = ? LIMIT 1").bind(name).first())) {
     const ext = (file.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase(), type = HOST_TYPES[ext];
     const a = type && await env.ASSETS.fetch(new Request(url.origin + "/host-games/" + name + "/" + file.split("/").map(encodeURIComponent).join("/").replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")));
     if (a && a.ok) {

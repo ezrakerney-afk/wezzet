@@ -34,12 +34,14 @@
   });
   addEventListener("popstate", () => showTab(location.hash.slice(1)));
 
+  const FEATURED = ["2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
   // ---- Explore: everyone's listed pages, with sorting ----
   let xPage = 0, xRows = [];
   function drawExplore() {
     const q = $("x-q").value.trim().toLowerCase();
     const rows = xRows.filter((s) => !q || (s.name + " " + (s.title || "") + " " + (s.about || "") + " " + (s.by || "")).toLowerCase().includes(q));
     $("x-list").replaceChildren(...(rows.length ? rows.map((s) => el("li", {}, el("a", { href: "/host/" + s.name },
+      ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=1", alt: "", loading: "lazy", width: 480, height: 300 })] : []),
       el("b", { textContent: s.title || s.name }), el("div", { className: "h-url", textContent: "/host/" + s.name }),
       el("p", { textContent: s.about || "" }),
       el("small", { textContent: num(s.views) + (s.views === 1 ? " view" : " views") + (s.by ? " · by " + s.by : "") + " · " + ago($("x-sort").value === "new" ? s.created : s.updated) })))) : [el("li", { className: "h-empty", textContent: q ? "Nothing matches." : "No pages yet. Yours could be the first." })]));
@@ -207,6 +209,34 @@
   }
 
   // ---- My pages ----
+
+  // ---- Page stats: views per day, visitors, where people come from ----
+  const regionName = (() => { try { const d = new Intl.DisplayNames(undefined, { type: "region" }); return (c) => { try { return c === "XX" ? "Unknown" : d.of(c) || c; } catch { return c; } }; } catch { return (c) => c; } })();
+  async function drawStats(box, name, days) {
+    box.replaceChildren(el("p", { className: "h-soft", textContent: "Loading stats…" }));
+    const r = await call("stats?name=" + encodeURIComponent(name) + "&days=" + days);
+    if (r.error) { box.replaceChildren(el("p", { className: "h-soft", textContent: r.error })); return; }
+    const byDay = new Map(r.daily.map((d) => [d.day, d])), list = [];
+    for (let i = 0; i < r.days; i++) { const t = r.from + i * 86400000; list.push(byDay.get(t) || { day: t, views: 0, visitors: 0 }); }
+    const views = list.reduce((n, d) => n + d.views, 0), visitors = list.reduce((n, d) => n + d.visitors, 0), max = Math.max(1, ...list.map((d) => d.views));
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), W = 600, H = 140, bw = W / list.length;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "h-chart"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Views per day for the last ${r.days} days`);
+    list.forEach((d, i) => {
+      const mk = (v, cls) => { const h = Math.round((v / max) * (H - 6)); const rc = document.createElementNS(ns, "rect"); rc.setAttribute("x", (i * bw + 1).toFixed(1)); rc.setAttribute("width", Math.max(1, bw - 2).toFixed(1)); rc.setAttribute("y", H - h); rc.setAttribute("height", h); rc.setAttribute("rx", 2); rc.setAttribute("class", cls); return rc; };
+      const g = document.createElementNS(ns, "g"), tt = document.createElementNS(ns, "title");
+      tt.textContent = new Date(d.day).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }) + ": " + d.views + (d.views === 1 ? " view, " : " views, ") + d.visitors + (d.visitors === 1 ? " visitor" : " visitors");
+      g.append(tt, mk(d.views, "v"), mk(d.visitors, "u")); svg.append(g);
+    });
+    const tops = (title, rows, fmt) => el("div", { className: "h-top" }, el("b", { textContent: title }),
+      rows.length ? el("ol", {}, ...rows.slice(0, 6).map((x) => el("li", {}, el("span", { textContent: fmt ? fmt(x.k) : x.k }), el("small", { textContent: num(x.n) })))) : el("p", { className: "h-soft", textContent: "No data yet." }));
+    const pick = el("select", { ariaLabel: "Period", onchange: () => drawStats(box, name, Number(pick.value)) }, ...[7, 30, 90].map((n) => el("option", { value: n, textContent: "Last " + n + " days", selected: n === r.days })));
+    box.replaceChildren(
+      el("div", { className: "h-stat-tiles" }, ...[[num(views), "views"], [num(visitors), "visitors"], [num(r.total), "views all time"]].map(([v, l]) => el("div", { className: "ac-tile" }, el("b", { textContent: v }), el("span", { textContent: l }))), pick),
+      svg, el("p", { className: "h-legend" }, el("i", { className: "v" }), " Views ", el("i", { className: "u" }), " Visitors (counted once a day)"),
+      el("div", { className: "h-tops" }, tops("Where they came from", r.referrers), tops("Countries", r.countries, regionName), tops("Devices", r.devices)),
+      el("p", { className: "h-soft", textContent: "Stats start from December 3, 2026. No personal data is kept: just daily counts." }));
+  }
   async function loadMine() {
     const r = await call("mine");
     const sites = r.sites || [];
@@ -218,15 +248,16 @@
       const info = el("div", { className: "h-info" }, el("a", { href: "/host/" + s.name, target: "_blank", rel: "noopener", textContent: s.title || s.name }),
         el("div", { textContent: "/host/" + s.name + " · " + num(s.views) + (s.views === 1 ? " view" : " views") + " · " + kb(s.size) + ", " + s.files + (s.files === 1 ? " file" : " files") + " · updated " + ago(s.updated) + (s.hidden ? " · taken down after reports" : s.listed ? "" : " · not in Explore") }));
       const b = (t, fn) => el("button", { type: "button", className: "btn btn-quiet", textContent: t, onclick: fn });
-      const set = el("div", { className: "h-set", hidden: true });
+      const set = el("div", { className: "h-set", hidden: true }), st = el("div", { className: "h-stats-panel", hidden: true });
       const ti = el("input", { type: "text", value: s.title || "", maxLength: 80, placeholder: "Title" }), ab = el("input", { type: "text", value: s.about || "", maxLength: 160, placeholder: "Short description" });
       const li = el("input", { type: "checkbox", checked: s.listed });
       set.append(ti, ab, el("label", { className: "check" }, li, " Show in Explore"), b("Save", async () => { const d = await call("settings", { method: "POST", body: JSON.stringify({ name: s.name, title: ti.value, about: ab.value, listed: li.checked }) }); if (d.error) alert(d.error); else { loadMine(); loadExplore(true); } }));
       return el("li", {}, info,
         b("Copy link", (e) => copy(url, e.currentTarget)), b("Edit", () => openInEditor(s.name)),
         b("Replace", () => { $("name").value = s.name; $("name").dispatchEvent(new Event("input")); $("title").value = s.title || ""; $("about").value = s.about || ""; $("listed").checked = s.listed; history.pushState(null, "", "#new"); showTab("new"); }),
+        b("Stats", () => { st.hidden = !st.hidden; if (!st.hidden) drawStats(st, s.name, 30); }),
         b("Settings", () => (set.hidden = !set.hidden)),
-        b("Delete", async () => { if (!confirm("Delete /host/" + s.name + "? This can't be undone.")) return; const d = await call("delete", { method: "POST", body: JSON.stringify({ name: s.name }) }); if (d.error) alert(d.error); loadMine(); loadExplore(true); }), set);
+        b("Delete", async () => { if (!confirm("Delete /host/" + s.name + "? This can't be undone.")) return; const d = await call("delete", { method: "POST", body: JSON.stringify({ name: s.name }) }); if (d.error) alert(d.error); loadMine(); loadExplore(true); }), set, st);
     }));
   }
   async function loadKeys() {
