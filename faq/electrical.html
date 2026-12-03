@@ -3,17 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, follow">
-<title>Watts to dBm converter: formula, table and examples | Wezzet</title>
-<meta name="description" content="Convert watts to dbm, with a table of every other power unit. Free, no sign up.">
-<link rel="canonical" href="https://wezzet.com/watts-to-dbm">
+<title>Electrical converter FAQ | Wezzet</title>
+<meta name="description" content="Answers to common questions about Electrical converter on Wezzet: Where did the watts to amps and kVA pages go?; What power factor should I use?; Is it...">
+<link rel="canonical" href="https://wezzet.com/faq/electrical">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wezzet">
-<meta property="og:title" content="Watts to dBm: Free Online | Wezzet">
-<meta property="og:url" content="https://wezzet.com/watts-to-dbm">
+<meta property="og:title" content="Electrical converter FAQ | Wezzet">
+<meta property="og:url" content="https://wezzet.com/faq/electrical">
 <meta property="og:image" content="https://wezzet.com/assets/og/site.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wezzet.com/assets/og/site.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -28,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=6">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Watts to dBm","url":"https://wezzet.com/watts-to-dbm","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert watts to dbm, with a table of every other power unit. Free, no sign up."}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","url":"https://wezzet.com/faq/electrical","name":"Electrical converter FAQ","mainEntity":[{"@type":"Question","name":"Where did the watts to amps and kVA pages go?","acceptedAnswer":{"@type":"Answer","text":"They are all here now. Pick a type at the top, and the old addresses open this page with the same converter selected."}},{"@type":"Question","name":"What power factor should I use?","acceptedAnswer":{"@type":"Answer","text":"Use 1 for heaters, kettles and other resistive loads. Motors and many power supplies sit around 0.8 to 0.95; check the label if you need an exact answer."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs in your browser, with no sign-up."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Electrical converter","item":"https://wezzet.com/electrical"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://wezzet.com/faq/electrical"}]}]}</script>
 </head>
 <body>
 <header class="site-header">
@@ -38,34 +35,16 @@
   </div>
 </header>
 
-<main data-gen="1">
+<main data-faq>
   <div class="wrap">
-    <div class="tool-head">
-      <h1>Watts to dBm</h1>
-      <p class="lede">Convert watts to dbm, with a table of every other power unit.</p>
-      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
-    </div>
-    <div class="field tight" style="max-width:260px">
-      <label for="cat">Type</label>
-      <select id="cat" data-cat="Power" data-from="Watts" data-to="dBm"></select>
-    </div>
-    <div class="field-row three tight" style="margin-top:14px">
-      <div class="field"><label for="val">Value</label><input type="number" id="val" value="1" step="any"></div>
-      <div class="field"><label for="from">From</label><select id="from"></select></div>
-      <div class="field"><label for="to">To</label><select id="to"></select></div>
-    </div>
-    <div class="row-actions" style="margin-top:12px"><button class="btn btn-quiet" type="button" id="swap">Swap</button></div>
-    <p id="answer" role="status" style="font-size:1.4rem;font-weight:700;margin:18px 0 0"></p>
-    <table class="plain" style="margin-top:20px"><tbody id="table"></tbody></table>
-    <section class="guide" aria-labelledby="how"><h2 id="how">How to convert watts to dBm</h2>
-<p>The formula is <code>dBm = 10 × log₁₀(W) + 30</code>. The +30 accounts for the 1,000 milliwatts in a watt.</p>
-<h3>Worked example</h3>
-<p>For 5 W: log₁₀(5) = 0.699, times 10 is 6.99, plus 30 gives <strong>about 37 dBm</strong>.</p>
-<h3>Reference points</h3>
-<p>1 W is 30 dBm, 2 W is about 33 dBm, 10 W is 40 dBm and 100 W is 50 dBm.</p>
-</section>
-
-    <section class="section related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/units">All units converters</a></li><li><a href="/dbm-to-mw">dBm to mW</a></li><li><a href="/mw-to-dbm">mW to dBm</a></li><li><a href="/joules-to-kj">Joules to kJ</a></li><li><a href="/kj-to-joules">kJ to Joules</a></li><li><a href="/joules-to-btu">Joules to BTU</a></li><li><a href="/btu-to-joules">BTU to Joules</a></li><li><a href="/joules-to-calories">Joules to Calories</a></li><li><a href="/calories-to-joules">Calories to Joules</a></li><li><a href="/joules-to-kcal">Joules to kcal</a></li><li><a href="/kcal-to-joules">kcal to Joules</a></li><li><a href="/joules-to-kwh">Joules to kWh</a></li></ul></section>
+    <p style="margin:0 0 8px;font-size:.9rem"><a href="/electrical">&larr; Back to Electrical converter</a></p>
+    <h1>Electrical converter FAQ</h1>
+    <section class="section faq" aria-label="Questions" style="margin-top:28px">
+      <details><summary>Where did the watts to amps and kVA pages go?</summary><p>They are all here now. Pick a type at the top, and the old addresses open this page with the same converter selected.</p></details>
+      <details><summary>What power factor should I use?</summary><p>Use 1 for heaters, kettles and other resistive loads. Motors and many power supplies sit around 0.8 to 0.95; check the label if you need an exact answer.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. It runs in your browser, with no sign-up.</p></details>
+    </section>
+    <div class="row-actions"><a class="btn" href="/electrical">Open Electrical converter</a></div>
   </div>
 </main>
 
@@ -80,8 +59,7 @@
     <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
   </div>
 </footer>
-<script src="/assets/units.js?v=6" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/theme.js?v=5" defer></script>
+<script src="/assets/theme.js?v=6" defer></script>
 </body>
 </html>

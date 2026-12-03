@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Retain general-purpose hubs and code/text utilities.
-KEEP = {'/units', '/number', '/ohms-law', '/ascii-converter', '/gray-code', '/bcd-converter', '/twos-complement'}
+KEEP = {'/units', '/number', '/electrical', '/ohms-law', '/ascii-converter', '/gray-code', '/bcd-converter', '/twos-complement'}
 
 def is_basic_converter(url):
     path = url.split('?', 1)[0]

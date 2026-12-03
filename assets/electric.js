@@ -2,6 +2,9 @@
    capacity, light (lumens, lux, watts) and decibels. The page picks one with <div id="app" data-mode=...>. */
 (() => {
   const app = document.getElementById("app"), d = app.dataset;
+  const me = document.currentScript;
+  // Presets from the address, for example /number?mode=fraction&from=pct or /binary-to-decimal#from=10&to=2
+  for (const src of [location.search, location.hash]) for (const [k, v] of new URLSearchParams(src.slice(1))) if (["mode", "from", "to", "reverse", "phase", "format"].includes(k) && /^[a-z0-9]{1,8}$/i.test(v)) d[k] = v;
   const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   let uid = 0;
   const field = (label, input) => { input.id = "e" + uid++; return el("div", { className: "field" }, [el("label", { htmlFor: input.id, textContent: label }), input]); };
@@ -115,4 +118,15 @@
     },
   };
   (MODES[d.mode] || MODES.ohm)();
+  // Hub pages: a Type menu (#mode) swaps the converter in place and keeps the choice in the address.
+  const ms = document.getElementById("mode");
+  if (ms && !ms.dataset.on) {
+    ms.dataset.on = "1";
+    ms.addEventListener("change", () => {
+      app.textContent = ""; ["mode", "from", "to", "reverse", "phase", "format"].forEach((k) => delete d[k]); d.mode = ms.value;
+      try { history.replaceState(null, "", "?mode=" + ms.value); } catch (e) {}
+      const s = document.createElement("script"); s.src = me.src; document.body.append(s);
+    });
+  }
+  if (ms) ms.value = MODES[d.mode] ? d.mode : "ohm";
 })();

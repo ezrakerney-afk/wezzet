@@ -128,4 +128,62 @@ $("cat").addEventListener("change", () => { fillUnits(false); update(); });
 ["from", "to"].forEach((id) => $(id) && $(id).addEventListener("change", update));
 $("val").addEventListener("input", update);
 if ($("swap")) $("swap").addEventListener("click", () => { const f = $("from").value; $("from").value = $("to").value; $("to").value = f; update(); });
+// Search across every unit: "acres to hectares", "psi", "kg to lbs" or a type such as "pressure".
+const ALIAS = { mm: "Millimeters", cm: "Centimeters", m: "Meters", km: "Kilometers", in: "Inches", inch: "Inches", ft: "Feet", foot: "Feet", yd: "Yards", mi: "Miles", nm: "Nanometers", um: "Micrometers", mg: "Milligrams", g: "Grams", kg: "Kilograms", kilo: "Kilograms", kilos: "Kilograms", lb: "Pounds", lbs: "Pounds", oz: "Ounces", st: "Stone", t: "Metric tons", c: "Celsius", f: "Fahrenheit", k: "Kelvin", ml: "Milliliters", l: "Liters", cc: "Cubic centimeters", tsp: "Teaspoons", tbsp: "Tablespoons", floz: "Fluid ounces", gal: "Gallons", qt: "Quarts", pt: "Pints", mph: "Miles per hour", kph: "Kilometers per hour", kmh: "Kilometers per hour", "km/h": "Kilometers per hour", "m/s": "Meters per second", kn: "Knots", pa: "Pascals", kpa: "Kilopascals", mpa: "Megapascals", atm: "Atmospheres", mmhg: "mm of mercury", inhg: "Inches of mercury", j: "Joules", kj: "Kilojoules", cal: "Calories", kcal: "Kilocalories", wh: "Watt hours", kwh: "Kilowatt hours", ev: "Electron volts", w: "Watts", kw: "Kilowatts", mw: "Megawatts", hp: "Horsepower", b: "Bytes", kb: "Kilobytes", mb: "Megabytes", gb: "Gigabytes", tb: "Terabytes", pb: "Petabytes", kib: "Kibibytes", mib: "Mebibytes", gib: "Gibibytes", tib: "Tebibytes", mbps: "Megabits per second", kbps: "Kilobits per second", gbps: "Gigabits per second", s: "Seconds", sec: "Seconds", min: "Minutes", h: "Hours", hr: "Hours", ms: "Milliseconds", sqft: "Square feet", "sq ft": "Square feet", sqm: "Square meters", "sq m": "Square meters", ha: "Hectares", hz: "Hertz", khz: "Kilohertz", mhz: "Megahertz", ghz: "Gigahertz", v: "Volts", a: "Amps", n: "Newtons", deg: "Degrees", rad: "Radians" };
+const norm = (x) => x.toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " ").trim();
+const sing = (x) => x.replace(/(e?s)$/, "");
+function score(term, cat, unit) {
+  const n = norm(unit), a = ALIAS[term];
+  if (a === unit || n === term) return 5;
+  if (sing(n) === sing(term)) return 4;
+  if (term.length > 1 && n.startsWith(term)) return 3;
+  if (term.length > 2 && n.includes(term)) return 2;
+  if (term.length > 2 && norm(cat).startsWith(term)) return 1;
+  return 0;
+}
+function matches(term) {
+  const hits = [];
+  for (const [cat, units] of Object.entries(U)) for (const u of Object.keys(units)) { const sc = score(term, cat, u); if (sc) hits.push({ cat, u, sc }); }
+  const main = (c) => (DEF[c] ? 0 : c === "Water weight" ? 2 : 1);
+  return hits.sort((x, y) => y.sc - x.sc || main(x.cat) - main(y.cat));
+}
+function search(qs) {
+  const t = norm(qs).replace(/^(convert|how many)\s+/, "").replace(/^-?[\d.,]+\s*/, "");
+  if (!t) return [];
+  const [a, b] = t.split(/\s+(?:to|in|into|->|=)\s+/);
+  const A = matches(a);
+  if (b) {
+    const B = matches(b), out = [];
+    for (const x of A) for (const y of B) if (x.cat === y.cat && x.u !== y.u) out.push({ cat: x.cat, from: x.u, to: y.u, sc: x.sc + y.sc });
+    const top = out.reduce((m, x) => Math.max(m, x.sc), 0);
+    return out.filter((x) => x.sc >= top - 2).sort((x, y) => y.sc - x.sc).slice(0, 8);
+  }
+  return A.slice(0, 8).map((x) => ({ cat: x.cat, from: x.u, to: null }));
+}
+function pick(h) {
+  $("cat").value = h.cat; fillUnits(false); $("from").value = h.from;
+  if (h.to) $("to").value = h.to; else if ($("to").value === h.from) $("to").value = Object.keys(U[h.cat]).find((u) => u !== h.from);
+  update();
+}
+if ($("usearch")) {
+  const box = $("usearch"), list = $("uhits");
+  const show = () => {
+    const hits = search(box.value); list.textContent = ""; list.hidden = !hits.length;
+    hits.forEach((h, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.textContent = h.to ? `${h.from} to ${h.to}` : h.from;
+      const s = document.createElement("span"); s.textContent = h.cat; b.append(s);
+      b.addEventListener("click", () => { const n = box.value.trim().match(/^(?:convert\s+)?(-?[\d.,]+)\s/i); if (n) $("val").value = n[1].replace(/,/g, ""); pick(h); list.hidden = true; box.value = ""; $("val").focus(); });
+      const li = document.createElement("li"); li.append(b); list.append(li);
+      if (!i) list.dataset.first = "1";
+    });
+  };
+  box.addEventListener("input", show);
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = list.querySelector("button"); if (b) b.click(); } if (e.key === "Escape") list.hidden = true; });
+}
+// Keep the address in step with the choice, so a conversion can be bookmarked or shared.
+function remember() { try { const p = new URLSearchParams({ cat: $("cat").value, from: $("from").value, to: $("to").value }); history.replaceState(null, "", "?" + p); } catch (e) {} }
+["cat", "from", "to"].forEach((id) => $(id).addEventListener("change", remember));
+if ($("swap")) $("swap").addEventListener("click", remember);
+if ($("uhits")) $("uhits").addEventListener("click", remember);
 fillUnits(true); update();

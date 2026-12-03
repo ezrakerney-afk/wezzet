@@ -42,9 +42,16 @@
   <div class="wrap">
     <div class="tool-head">
       <h1>Unit converter</h1>
+      <p class="lede">Every measurement converter in one place. Search for a unit, or pick a type and what to convert from and to.</p>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
 
+    <style>.unit-find{position:relative;max-width:420px;margin-bottom:14px}.unit-hits{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.unit-hits button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.unit-hits button:hover,.unit-hits button:focus-visible{background:var(--bg);color:var(--accent)}.unit-hits span{color:var(--ink-soft);font-size:.85rem}</style>
+    <div class="field tight unit-find">
+      <label for="usearch">Search units</label>
+      <input type="text" id="usearch" placeholder="Try acres to hectares, psi or kg to lbs" autocomplete="off" spellcheck="false">
+      <ul id="uhits" class="unit-hits" hidden></ul>
+    </div>
     <div class="field tight" style="max-width:260px">
       <label for="cat">Type</label>
       <select id="cat"></select>
@@ -87,7 +94,7 @@
     <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
   </div>
 </footer>
-<script src="/assets/units.js?v=6" defer></script>
+<script src="/assets/units.js?v=7" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

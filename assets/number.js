@@ -2,8 +2,9 @@
    two's complement, angles and binary codes. The page picks a mode with <div id="app" data-mode=...>. */
 (() => {
   const app = document.getElementById("app"), d = app.dataset;
-  // A merged page can open pre-set the other way round, for example /binary-to-decimal#from=10&to=2
-  for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (["from", "to", "reverse"].includes(k) && /^[a-z0-9]{1,8}$/i.test(v)) d[k] = v;
+  const me = document.currentScript;
+  // Presets from the address, for example /number?mode=fraction&from=pct or /binary-to-decimal#from=10&to=2
+  for (const src of [location.search, location.hash]) for (const [k, v] of new URLSearchParams(src.slice(1))) if (["mode", "from", "to", "reverse", "phase", "format"].includes(k) && /^[a-z0-9]{1,8}$/i.test(v)) d[k] = v;
   const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const field = (label, input) => { input.id = input.id || "f" + Math.random().toString(36).slice(2, 8); return el("div", { className: "field" }, [el("label", { htmlFor: input.id, textContent: label }), input]); };
   const inp = (v = "", ph = "") => el("input", { type: "text", value: v, placeholder: ph, spellcheck: false, autocomplete: "off" });
@@ -177,4 +178,15 @@
     },
   };
   (MODES[d.mode] || MODES.base)();
+  // Hub pages: a Type menu (#mode) swaps the converter in place and keeps the choice in the address.
+  const ms = document.getElementById("mode");
+  if (ms && !ms.dataset.on) {
+    ms.dataset.on = "1";
+    ms.addEventListener("change", () => {
+      app.textContent = ""; ["mode", "from", "to", "reverse", "phase", "format"].forEach((k) => delete d[k]); d.mode = ms.value;
+      try { history.replaceState(null, "", "?mode=" + ms.value); } catch (e) {}
+      const s = document.createElement("script"); s.src = me.src; document.body.append(s);
+    });
+  }
+  if (ms) ms.value = MODES[d.mode] ? d.mode : "base";
 })();

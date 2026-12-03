@@ -165,6 +165,7 @@
   <url><loc>https://wezzet.com/sha1-checksum</loc><lastmod>2026-11-04</lastmod></url>
   <url><loc>https://wezzet.com/ai</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://wezzet.com/number</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://wezzet.com/electrical</loc><lastmod>2026-12-03</lastmod></url>
               <url><loc>https://wezzet.com/ascii-to-binary</loc><lastmod>2026-11-04</lastmod></url>
   <url><loc>https://wezzet.com/ascii-to-hex</loc><lastmod>2026-11-04</lastmod></url>
   <url><loc>https://wezzet.com/text-to-decimal</loc><lastmod>2026-11-04</lastmod></url>
@@ -684,4 +685,5 @@
   <url><loc>https://wezzet.com/faq/xml-to-json</loc></url>
   <url><loc>https://wezzet.com/faq/yaml-formatter</loc></url>
   <url><loc>https://wezzet.com/faq/zip</loc></url>
+  <url><loc>https://wezzet.com/faq/electrical</loc></url>
 </urlset>
