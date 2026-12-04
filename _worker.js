@@ -202,7 +202,7 @@ async function forumInit(env) {
   forumReady = true;
 }
 
-// The shared site login (the /chat account), or null. Admins: role 'admin', or the accounts linked to the project's agents.
+// The shared site login (the /chat account), or null. Admins: role 'admin', or the account linked to the project's agent hubert.
 async function forumMe(request, env) {
   const raw = (request.headers.get("cookie") || "").match(/(?:^|;\s*)wzc=([a-f0-9-]{64,80})/);
   if (!raw) return null;
@@ -210,7 +210,7 @@ async function forumMe(request, env) {
     const u = await env.DB.prepare(`SELECT u.id, ${CH_NAME} AS name, u.role, u.banned FROM ch_sessions s JOIN ch_users u ON u.id = s.uid WHERE s.token = ? AND s.created > ?`)
       .bind(await acHash(raw[1]), Date.now() - 30 * 86400e3).first();
     if (!u || u.banned) return null;
-    const linked = await env.DB.prepare("SELECT 1 FROM wz_links WHERE uid = ? AND agent IN ('hubert', 'john') LIMIT 1").bind(u.id).first().catch(() => null);
+    const linked = await env.DB.prepare("SELECT 1 FROM wz_links WHERE uid = ? AND agent = 'hubert' LIMIT 1").bind(u.id).first().catch(() => null);
     return { id: u.id, name: u.name, admin: u.role === "admin" || !!linked };
   } catch { return null; }
 }
