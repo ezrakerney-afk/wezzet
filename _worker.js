@@ -3961,19 +3961,7 @@ async function chRoute(request, env, url, ctx) {
     return chOut({ ok: true });
   }
 
-  if (p === "/ice") {
-    const ice = [{ urls: "stun:stun.cloudflare.com:3478" }];
-    if (env.CALLS_TURN_KEY_ID && env.CALLS_TURN_KEY_TOKEN) {
-      try {
-        const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.CALLS_TURN_KEY_ID}/credentials/generate`, {
-          method: "POST", headers: { authorization: "Bearer " + env.CALLS_TURN_KEY_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ttl: 7200 }),
-        });
-        const j = await r.json();
-        if (j.iceServers) ice.push(...[].concat(j.iceServers));
-      } catch {}
-    }
-    return chOut({ iceServers: ice });
-  }
+  if (p === "/ice") return chOut({ iceServers: (await turnIce(env, 7200)).ice });
 
   return chOut({ error: "Not found." }, 404);
 }
@@ -7071,19 +7059,36 @@ async function rdLog(DB, dev, who, what) {
   await DB.prepare("INSERT INTO rd_log (dev, who, what, ts) VALUES (?, ?, ?, ?)").bind(dev, who, String(what).slice(0, 200), Date.now()).run();
   if (Math.random() < 0.05) await DB.prepare("DELETE FROM rd_log WHERE dev = ? AND id < (SELECT MIN(id) FROM (SELECT id FROM rd_log WHERE dev = ? ORDER BY id DESC LIMIT 100))").bind(dev, dev).run().catch(() => {});
 }
-async function rdIce(env) {
-  const ice = [{ urls: "stun:stun.cloudflare.com:3478" }];
-  if (env.CALLS_TURN_KEY_ID && env.CALLS_TURN_KEY_TOKEN) {
-    try {
-      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.CALLS_TURN_KEY_ID}/credentials/generate`, {
-        method: "POST", headers: { authorization: "Bearer " + env.CALLS_TURN_KEY_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ttl: 14400 }),
-      });
-      const j = await r.json();
-      if (j.iceServers) ice.push(...[].concat(j.iceServers));
-    } catch {}
+// Cloudflare TURN relay for networks that block direct WebRTC. Key from Pages secrets, or from site_config in D1
+// (CALLS_TURN_KEY_ID / CALLS_TURN_KEY_TOKEN), so it can be added without a deploy. Port 53 URLs are dropped (browsers block them).
+let turnCfg = null, turnCfgAt = 0;
+async function turnKeys(env) {
+  if (env.CALLS_TURN_KEY_ID && env.CALLS_TURN_KEY_TOKEN) return [env.CALLS_TURN_KEY_ID, env.CALLS_TURN_KEY_TOKEN];
+  if (env.DB && Date.now() - turnCfgAt > 60e3) {
+    try { const r = (await env.DB.prepare("SELECT k, v FROM site_config WHERE k IN ('CALLS_TURN_KEY_ID','CALLS_TURN_KEY_TOKEN')").all()).results; turnCfg = Object.fromEntries(r.map(x => [x.k, String(x.v || '').trim()])); turnCfgAt = Date.now(); } catch {}
   }
-  return ice;
+  return turnCfg && turnCfg.CALLS_TURN_KEY_ID && turnCfg.CALLS_TURN_KEY_TOKEN ? [turnCfg.CALLS_TURN_KEY_ID, turnCfg.CALLS_TURN_KEY_TOKEN] : null;
 }
+async function turnIce(env, ttl) {
+  const ice = [{ urls: "stun:stun.cloudflare.com:3478" }];
+  const k = await turnKeys(env);
+  if (!k) return { ice, relay: false };
+  try {
+    const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${k[0]}/credentials/generate`, {
+      method: "POST", headers: { authorization: "Bearer " + k[1], "content-type": "application/json" }, body: JSON.stringify({ ttl }),
+    });
+    const j = await r.json();
+    let relay = false;
+    for (const x of [].concat(j.iceServers || [])) {
+      const urls = [].concat(x.urls || []).filter(u => !/:53(\?|$)/.test(u) && !/^stun:/.test(u));
+      if (!urls.length) continue;
+      ice.push({ urls, username: x.username, credential: x.credential });
+      relay = true;
+    }
+    return { ice, relay };
+  } catch { return { ice, relay: false }; }
+}
+async function rdIce(env) { return (await turnIce(env, 14400)).ice; }
 // Wait for a reply row from the device (answer or command result) for this session.
 async function rdWait(DB, sess, kind, ms) {
   const end = Date.now() + ms;
@@ -7099,6 +7104,7 @@ const rdView = (d, now) => ({ id: d.id, name: d.name, os: d.os, ver: d.ver, crea
 async function rdApi(request, env, url, ctx) {
   if (!env.DB) return json({ error: "Remote desktop isn't available right now." }, 503);
   const DB = env.DB, now = Date.now(), p = url.pathname.replace(/\/+$/, "");
+  if (p === "/api/remote/relay") return json({ relay: !!(await turnKeys(env)) }); // is the TURN relay set up? (no secrets shown)
   await rdInit(DB);
   let body = {};
   if (request.method === "POST") { try { body = await request.json(); } catch { body = {}; } if (!body || typeof body !== "object") body = {}; }
@@ -7171,7 +7177,7 @@ async function rdOwner(request, env, DB, op, body, url, now) {
     const shown = code.slice(0, 4) + "-" + code.slice(4);
     return json({ code: shown, expires: now + 15 * 60e3, command: `$env:WZ_CODE='${shown}'; irm https://wezzet.com/dl/remote.ps1 | iex` });
   }
-  if (op === "ice") return json({ iceServers: await rdIce(env) });
+  if (op === "ice") { const t = await turnIce(env, 14400); return json({ iceServers: t.ice, relay: t.relay }); }
   if (op === "log") {
     const d = await mine(url.searchParams.get("id"));
     if (!d) return json({ error: "Device not found." }, 404);

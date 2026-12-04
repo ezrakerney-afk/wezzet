@@ -130,7 +130,8 @@
     go("view");
     $("v-name").textContent = d.name; $("v-dot").className = "rd-dot"; $("v-stat").textContent = "";
     over("Connecting to " + d.name + "…");
-    const ice = (await call("ice")).iceServers || [{ urls: "stun:stun.cloudflare.com:3478" }];
+    const ir = await call("ice"), ice = ir.iceServers || [{ urls: "stun:stun.cloudflare.com:3478" }];
+    const blocked = "Couldn't reach " + d.name + ". " + (ir.relay ? "Both networks block connections, even through the relay." : "One of the networks blocks direct connections, and the relay isn't set up yet.");
     const pc = new RTCPeerConnection({ iceServers: ice });
     const dc = pc.createDataChannel("rd", { ordered: true });
     dc.binaryType = "arraybuffer";
@@ -164,10 +165,10 @@
         if (!s.first) { s.first = true; over(""); stage.focus(); }
       }).catch(() => {});
     };
-    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") fail("Couldn't reach " + d.name + ". Its network may block direct connections."); };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") fail(blocked); };
     try {
       await pc.setLocalDescription(await pc.createOffer());
-      await new Promise((res) => { if (pc.iceGatheringState === "complete") return res(); const t = setTimeout(res, 3000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } }); });
+      await new Promise((res) => { if (pc.iceGatheringState === "complete") return res(); const t = setTimeout(res, ir.relay ? 6000 : 3000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } }); });
     } catch { return fail("Your browser couldn't start a connection."); }
     if (!alive()) return;
     const o = await call("offer", { id: d.id, sdp: pc.localDescription.sdp, ice });
@@ -179,7 +180,7 @@
     if (a.wait) return fail(d.name + " didn't answer. Make sure it's awake and online.");
     if (a.error) return fail(a.error);
     try { await pc.setRemoteDescription({ type: "answer", sdp: a.sdp }); } catch { return fail("The connection setup failed."); }
-    setTimeout(() => { if (alive() && dc.readyState !== "open") fail("Couldn't reach " + d.name + ". Its network may block direct connections."); }, 25000);
+    setTimeout(() => { if (alive() && dc.readyState !== "open") fail(blocked); }, 30000);
   }
   // Show whether the link is direct or relayed, and the frame rate.
   async function route() {
@@ -187,8 +188,8 @@
     try {
       const st = await s.pc.getStats(); let pair, loc;
       st.forEach((r) => { if (r.type === "candidate-pair" && r.nominated && r.state === "succeeded") pair = r; });
-      if (pair) loc = st.get(pair.localCandidateId);
-      s.route = loc && loc.candidateType === "relay" ? "relayed" : "direct";
+      if (pair) loc = [st.get(pair.localCandidateId), st.get(pair.remoteCandidateId)];
+      s.route = loc && loc.some((c) => c && c.candidateType === "relay") ? "relayed" : "direct";
     } catch {}
   }
   setInterval(() => {
