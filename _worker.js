@@ -7061,7 +7061,7 @@ async function rdLog(DB, dev, who, what) {
 }
 // Cloudflare TURN relay for networks that block direct WebRTC. Key from Pages secrets, or from site_config in D1
 // (CALLS_TURN_KEY_ID / CALLS_TURN_KEY_TOKEN), so it can be added without a deploy. Port 53 URLs are dropped (browsers block them).
-let turnCfg = null, turnCfgAt = 0;
+let turnCfg = null, turnCfgAt = 0, turnErr = "";
 async function turnKeys(env) {
   if (env.CALLS_TURN_KEY_ID && env.CALLS_TURN_KEY_TOKEN) return [env.CALLS_TURN_KEY_ID, env.CALLS_TURN_KEY_TOKEN];
   if (env.DB && Date.now() - turnCfgAt > 60e3) {
@@ -7077,7 +7077,8 @@ async function turnIce(env, ttl) {
     const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${k[0]}/credentials/generate`, {
       method: "POST", headers: { authorization: "Bearer " + k[1], "content-type": "application/json" }, body: JSON.stringify({ ttl }),
     });
-    const j = await r.json();
+    const j = await r.json().catch(() => ({}));
+    turnErr = r.ok ? "" : "Cloudflare said " + r.status + ": " + String((j.errors && j.errors[0] && j.errors[0].message) || j.error || j.message || "").slice(0, 120);
     let relay = false;
     for (const x of [].concat(j.iceServers || [])) {
       const urls = [].concat(x.urls || []).filter(u => !/:53(\?|$)/.test(u) && !/^stun:/.test(u));
@@ -7104,7 +7105,7 @@ const rdView = (d, now) => ({ id: d.id, name: d.name, os: d.os, ver: d.ver, crea
 async function rdApi(request, env, url, ctx) {
   if (!env.DB) return json({ error: "Remote desktop isn't available right now." }, 503);
   const DB = env.DB, now = Date.now(), p = url.pathname.replace(/\/+$/, "");
-  if (p === "/api/remote/relay") return json({ relay: !!(await turnKeys(env)) }); // is the TURN relay set up? (no secrets shown)
+  if (p === "/api/remote/relay") { const k = !!(await turnKeys(env)); const t = k ? await turnIce(env, 60) : { relay: false }; return json({ key: k, relay: t.relay, error: t.relay ? undefined : turnErr || undefined }); } // is the TURN relay working? (no secrets shown)
   await rdInit(DB);
   let body = {};
   if (request.method === "POST") { try { body = await request.json(); } catch { body = {}; } if (!body || typeof body !== "object") body = {}; }
