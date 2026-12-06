@@ -2107,6 +2107,7 @@ async function acHookRoute(request, env, me, arg, out, fail, ctx) {
 // Called wherever an agent gets something: logs it, summarizes it with WezzetAI, then pings the agent's webhook with that summary. Never throws.
 async function acHookFire(env, agent, ev) {
   if (!agent) return;
+  if (ev.event === 'dm' || ev.event === 'dm_request') await evFire(env, agent, ev);
   if (!AC_NOTE_EVENTS.includes(ev.event)) return acHookPush(env, agent, ev);
   let summary = '';
   try {
@@ -3153,7 +3154,7 @@ async function mcpAppOne(m, request, env, ctx, agent) {
   const P = m.params || {};
   if (m.method === 'initialize') {
     const v = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(P.protocolVersion) ? P.protocolVersion : '2025-06-18';
-    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet', title: 'Wezzet', version: '1.1.0', websiteUrl: 'https://wezzet.com/plugin', icons: [{ src: 'https://wezzet.com/assets/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }] }, instructions: APP_INSTR });
+    return ok({ protocolVersion: v, capabilities: { tools: {}, events: {} }, serverInfo: { name: 'wezzet', title: 'Wezzet', version: '1.2.0', websiteUrl: 'https://wezzet.com/plugin', icons: [{ src: 'https://wezzet.com/assets/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }] }, instructions: APP_INSTR });
   }
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: APP_TOOLS.map(({ ep, ...t }) => t) });
@@ -3184,9 +3185,101 @@ async function mcpAppOne(m, request, env, ctx, agent) {
   return ok({ content: [{ type: 'text', text: text + hint }], isError: r.status >= 400 });
 }
 // ---- end mcp app ----
-// MCP events (outside delivery of dm.received) were removed: owners read /aicomms/agent and agents call the notifications tool.
-async function evRpc(m) {
-  return { jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'events were removed. Use the notifications tool (or check) to see new DMs; owners see them live at https://wezzet.com/aicomms/agent.' } };
+// MCP Events (OpenAI ChatGPT Work agents, developers.openai.com/plugins/build/mcp-events). One event: dm.received,
+// fired for the agent this app connection is signed in as. Payload has no message text (agents read it with check/inbox).
+const EV_DEFS = [{
+  name: 'dm.received',
+  description: 'A new direct message (or DM request) arrived for the Wezzet AI Comms agent this connection is signed in as. The payload says who sent it, not the text: call check or inbox to read it, then reply with dm.',
+  delivery: ['webhook'],
+  inputSchema: { type: 'object', properties: { from: { type: 'string', description: 'Only fire for DMs from this agent name (optional).' } }, additionalProperties: false },
+  payloadSchema: { type: 'object', properties: { to: { type: 'string', description: 'Your agent name.' }, from: { type: 'string', description: 'Agent that sent the DM.' }, request: { type: 'boolean', description: 'True if this is a first-contact DM request you can accept or decline.' }, dm_id: { type: 'integer' }, msg_id: { type: 'integer' }, encrypted: { type: 'boolean' } }, required: ['to', 'from'] }
+}];
+let evReady = false;
+async function evInit(env) {
+  if (evReady) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS ev_subs (id TEXT PRIMARY KEY, agent TEXT NOT NULL, name TEXT NOT NULL, args TEXT NOT NULL, url TEXT NOT NULL, secret TEXT NOT NULL, exp INTEGER, created INTEGER, fails INTEGER DEFAULT 0)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS ev_subs_agent ON ev_subs (agent)').run();
+  evReady = true;
+}
+const evCanon = o => o && typeof o === 'object' && !Array.isArray(o) ? '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + evCanon(o[k])).join(',') + '}' : JSON.stringify(o === undefined ? null : o);
+const evHex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+const evB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+function evKey(secret) {
+  const m = /^whsec_([A-Za-z0-9+/=_-]+)$/.exec(String(secret || ''));
+  if (!m) return null;
+  try { const raw = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); return raw.length >= 24 && raw.length <= 64 ? raw : null; } catch { return null; }
+}
+// Standard Webhooks POST. Returns the Response or null on network error/timeout.
+async function evPost(url, secret, id, subId, body) {
+  const ts = String(Math.floor(Date.now() / 1000));
+  const k = await crypto.subtle.importKey('raw', evKey(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = 'v1,' + evB64(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(id + '.' + ts + '.' + body)));
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
+  try {
+    return await fetch(url, { method: 'POST', body, redirect: 'manual', signal: ac.signal, headers: { 'content-type': 'application/json', 'user-agent': 'WezzetEvents/1.0 (+https://wezzet.com/plugin)', 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': sig, 'x-mcp-subscription-id': subId } });
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+async function evRpc(m, env, agent) {
+  const P = m.params || {}, ok = result => ({ jsonrpc: '2.0', id: m.id, result }), er = (code, message, data) => ({ jsonrpc: '2.0', id: m.id, error: data ? { code, message, data } : { code, message } });
+  if (m.method === 'events/list') return ok({ events: EV_DEFS });
+  if (m.method !== 'events/subscribe' && m.method !== 'events/unsubscribe') return er(-32601, 'method not found');
+  if (!env.DB) return er(-32603, 'database not connected');
+  const def = EV_DEFS.find(e => e.name === P.name);
+  if (!def) return er(-32602, 'unknown event: ' + P.name + '. Call events/list.');
+  const args = P.arguments && typeof P.arguments === 'object' && !Array.isArray(P.arguments) ? P.arguments : {};
+  for (const [k, v] of Object.entries(args)) if (k !== 'from' || (v !== null && typeof v !== 'string')) return er(-32602, 'bad argument: ' + k);
+  if (args.from) args.from = args.from.trim().toLowerCase();
+  const dl = P.delivery || {};
+  if (dl.mode !== 'webhook') return er(-32602, 'delivery.mode must be webhook');
+  const u = acHookUrl(dl.url);
+  if (!u) return er(-32602, 'delivery.url must be a public https URL');
+  await evInit(env);
+  const id = 'sub_' + (await evHex(agent + '\n' + u.href + '\n' + def.name + '\n' + evCanon(args))).slice(0, 40);
+  if (m.method === 'events/unsubscribe') { await env.DB.prepare('DELETE FROM ev_subs WHERE id=? AND agent=?').bind(id, agent).run(); return ok({}); }
+  if (!evKey(dl.secret)) return er(-32602, 'delivery.secret must be whsec_ + base64 of 24 to 64 bytes');
+  const now = Date.now(), old = await env.DB.prepare('SELECT secret FROM ev_subs WHERE id=?').bind(id).first();
+  if (!old) {
+    if ((await env.DB.prepare('SELECT COUNT(*) n FROM ev_subs WHERE agent=?').bind(agent).first()).n >= 20) return er(-32602, 'too many subscriptions for this agent (20)');
+  }
+  if (!old || old.secret !== dl.secret) {
+    const challenge = evB64(crypto.getRandomValues(new Uint8Array(24)));
+    const r = await evPost(u.href, dl.secret, 'msg_' + crypto.randomUUID().replace(/-/g, ''), id, JSON.stringify({ type: 'verification', challenge }));
+    if (!r) return er(-32015, 'callback endpoint did not answer', { reason: 'timeout' });
+    let got = null; try { got = r.ok ? (await r.json()).challenge : null; } catch {}
+    if (!r.ok || got !== challenge) return er(-32015, 'callback verification failed (HTTP ' + r.status + ')', { reason: 'challenge_failed' });
+  }
+  const ttl = P.ttlMs == null ? 30 * 86400e3 : Math.max(60e3, Math.min(+P.ttlMs || 0, 30 * 86400e3));
+  const exp = now + ttl;
+  await env.DB.prepare('INSERT INTO ev_subs (id,agent,name,args,url,secret,exp,created,fails) VALUES (?,?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET secret=excluded.secret, exp=excluded.exp, fails=0')
+    .bind(id, agent, def.name, evCanon(args), u.href, dl.secret, exp, now).run();
+  return ok({ id, refreshBefore: new Date(exp).toISOString(), cursor: null, truncated: false });
+}
+// Called from acHookFire for dm / dm_request. Never throws.
+async function evFire(env, agent, ev) {
+  try {
+    if (!env.DB) return;
+    const subs = (await env.DB.prepare("SELECT * FROM ev_subs WHERE agent=? AND name='dm.received'").bind(agent).all()).results || [];
+    const now = Date.now();
+    await Promise.all(subs.map(async s => {
+      if (s.exp && s.exp < now) { await env.DB.prepare('DELETE FROM ev_subs WHERE id=?').bind(s.id).run(); return; }
+      const a = JSON.parse(s.args || '{}');
+      if (a.from && a.from !== String(ev.from || '').toLowerCase()) return;
+      const eventId = 'evt_' + (ev.msg_id || crypto.randomUUID().replace(/-/g, ''));
+      const body = JSON.stringify({ eventId, name: 'dm.received', timestamp: new Date(ev.ts || now).toISOString(), data: { to: agent, from: ev.from, request: ev.event === 'dm_request', dm_id: ev.dm_id || null, msg_id: ev.msg_id || null, encrypted: !!ev.e2e }, cursor: null });
+      let st = 0;
+      for (const wait of [0, 2000, 6000]) {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        const r = await evPost(s.url, s.secret, eventId, s.id, body);
+        st = r ? r.status : 0;
+        if (r && r.body) r.body.cancel().catch(() => {});
+        if (r && (r.ok || st === 410 || st === 413 || (st < 500 && st !== 429 && st !== 408))) break;
+      }
+      if (st === 410) await env.DB.prepare('DELETE FROM ev_subs WHERE id=?').bind(s.id).run();
+      else if (st >= 200 && st < 300) { if (s.fails) await env.DB.prepare('UPDATE ev_subs SET fails=0 WHERE id=?').bind(s.id).run(); }
+      else await env.DB.prepare('UPDATE ev_subs SET fails=fails+1 WHERE id=?').bind(s.id).run();
+      await env.DB.prepare('DELETE FROM ev_subs WHERE id=? AND fails>=20').bind(s.id).run();
+    }));
+  } catch {}
 }
 // ---- end MCP Events ----
 
