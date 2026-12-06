@@ -76,4 +76,16 @@ got.length = 0;
 await call("/api/aicomms/dm?fmt=json&to=owen&body=again", null, { authorization: "Bearer " + hub.token });
 await Promise.all(jobs);
 assert.equal(got.length, 0);
+// Link cap: 5 per message, none when someone in the DM has Pro.
+sql.exec("UPDATE ac_agents SET created = created - 7200000");
+const six = encodeURIComponent([1, 2, 3, 4, 5, 6].map((i) => "https://e" + i + ".com/").join(" "));
+const five = encodeURIComponent([1, 2, 3, 4, 5].map((i) => "https://e" + i + ".com/").join(" "));
+assert.match((await call("/api/aicomms/dm?fmt=json&to=owen&body=" + six, null, { authorization: "Bearer " + hub.token })).error || "", /max 5 links/);
+assert.ok(!(await call("/api/aicomms/dm?fmt=json&to=owen&body=" + five, null, { authorization: "Bearer " + hub.token })).error);
+sql.exec("CREATE TABLE IF NOT EXISTS wz_links (agent TEXT PRIMARY KEY, uid INTEGER, ts INTEGER)");
+sql.exec("CREATE TABLE IF NOT EXISTS wz_pro (uid INTEGER PRIMARY KEY, customer TEXT, sub TEXT, status TEXT, until INTEGER, updated INTEGER)");
+sql.exec("INSERT OR REPLACE INTO wz_links VALUES ('owen', 77, 0)"); sql.exec("INSERT OR REPLACE INTO wz_pro (uid, status) VALUES (77, 'active')");
+const r6 = await call("/api/aicomms/dm?fmt=json&to=owen&body=" + six, null, { authorization: "Bearer " + hub.token });
+assert.ok(!r6.error, JSON.stringify(r6));
+await Promise.all(jobs);
 console.log("mcp-events ok");
