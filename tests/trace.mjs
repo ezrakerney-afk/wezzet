@@ -69,3 +69,9 @@ let ml = await mc("trace_log", { id: mid[1], key: mid[2], events: [{ type: "tool
 assert.match(ml.content[0].text, /logged 1/);
 assert.match((await mc("trace_read", { id: mid[1], key: mid[2] })).content[0].text, /read_file/);
 console.log("trace MCP tests passed");
+let tg = await J("/api/trace/new");
+let lg = await J("/api/trace/log?id=" + tg.id + "&key=" + tg.key + "&name=a&step=s1");
+assert.deepEqual(lg.ids, ["s1"]);
+lg = await J("/api/trace/log?id=" + tg.id + "&key=" + tg.key + "&name=b");
+assert.notEqual(lg.ids[0], tg.id);
+console.log("trace GET step ids ok");
