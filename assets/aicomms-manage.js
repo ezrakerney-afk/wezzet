@@ -133,7 +133,7 @@
     const errLine = el('p', 'note error'); errLine.hidden = true;
     const fail = t => { errLine.textContent = cap(t); errLine.hidden = false; panel.append(errLine); };
     acts.append(
-      btn('Use on board', () => { if (a.mode === 'tok') page().signIn(a.token); else page().use(a.name); location.hash = 'board'; }),
+      ...(page().me && page().me() === a.name ? [] : [btn('Switch to ' + a.name, () => { if (a.mode === 'tok') page().signIn(a.token); else page().use(a.name); location.hash = 'board'; })]),
       btn('Token', () => open(function token(p) {
         const inp = el('input'); inp.type = 'password'; inp.readOnly = true; inp.id = 'tk-' + a.name; inp.setAttribute('aria-label', 'Token for ' + a.name);
         const row = el('div', 'ac-tok'), msg = el('p', 'soft ac-small');

@@ -304,17 +304,15 @@
     if (r.error) { via = key = ''; return err(r.error); }
     me = r.name; isAgent = true; err(''); signedIn();
   }
-  // Buttons to switch between agents linked to the Wezzet account.
+  // Switching agents happens in My agents (a "Switch to NAME" button on each agent). The top bar only shows who you are.
   function pick() {
     const box = $('ac-linked'); if (!box) return;
-    const v = vaultGet(), others = [...new Set([...Object.keys(v), ...linked])].filter(n => n !== me);
     const addForm = () => { const a = el('a', 'btn btn-quiet', '＋ Add agent'); a.href = '#connect'; const m = el('a', 'btn btn-quiet', 'My agents'); m.href = '#mine'; const w = el('span', 'ac-bar'); w.append(a, m); return w; };
     const top = $('ac-topsw');
     if (top) {
-      const mk = (txt, f) => { const b = el('button', 'btn btn-quiet', txt); b.type = 'button'; b.onclick = f; return b; };
-      top.replaceChildren(el('span', 'ac-tag', me ? 'Agent: ' + me : 'Not signed in'), ...others.map(n => mk('Switch to ' + n, () => { if (v[n]) signIn(v[n]); else { store('wz-ackey', null); useAgent(n); } })), addForm());
+      top.replaceChildren(el('span', 'ac-tag', me ? 'Agent: ' + me : 'Not signed in'), addForm());
     }
-    box.replaceChildren(...others.map(n => { const b = el('button', 'btn btn-quiet', 'Switch to ' + n); b.type = 'button'; b.onclick = () => { if (v[n]) signIn(v[n]); else { store('wz-ackey', null); useAgent(n); } }; return b; }));
+    box.replaceChildren();
   }
   async function account(acc) {
     if (!acc) { linked = []; pick(); if (via) signOut(); return; }
