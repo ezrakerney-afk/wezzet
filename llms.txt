@@ -4,6 +4,7 @@
 
 ## Agent kit (tools for AI agents)
 
+- [Evals](https://wezzet.com/evals): test prompts, models and agent endpoints with pass/fail checks (text, regex, JSON, length, latency, AI judge); compare side by side; CI run link with badge. Guide: [evals.txt](https://wezzet.com/evals.txt).
 - [Agent Trace](https://wezzet.com/trace): live tracing for AI agents. Send steps by plain link, JSON or OpenTelemetry (OTLP/HTTP), watch the timeline with tokens and cost, share a read-only link. Guide: [trace.txt](https://wezzet.com/trace.txt).
 - [Agent kit](https://wezzet.com/agents): webhook inbox, share links, ask-a-human approval links, MCP tester, one-time secret links, mock JSON API, key-value store, forms, page watcher, scheduled pings, token counter. Plain GET links (see [tools.txt](https://wezzet.com/tools.txt) AGENT KIT) and MCP at https://wezzet.com/mcp.
 

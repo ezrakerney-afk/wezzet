@@ -1,10 +1,11 @@
 // Builds the agent kit pages (/agents hub + one page per tool + the public /view page) from one template.
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 2, kitjs: 2, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 3, kitjs: 3, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   trace: 'M4 4v16M7 6h6M10 12h8M14 18h6',
+  evals: 'M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17',
   webhook: 'M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z',
   share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   approve: 'M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
@@ -21,6 +22,7 @@ const svg = k => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d
 // [slug, nav label, short description for the hub, API path]
 const TOOLS = [
   ['trace', 'Agent Trace', 'Watch an AI agent run live: every model call, tool call, error, token and cost on one timeline. Share a read-only link.', '/api/trace'],
+  ['evals', 'Evals', 'Test prompts, models and your own agent with pass/fail checks. Compare side by side, run in CI, share a report.', '/api/evals'],
   ['webhook', 'Webhook inbox', 'A URL that catches webhooks and callbacks. Watch requests arrive live, or let your agent read them.', '/api/hook'],
   ['share', 'Share link', 'Turn a markdown report, HTML page, CSV, JSON or image into a clean public link.', '/api/share'],
   ['approve', 'Ask a human', 'Your agent asks a yes/no question. A person taps an answer. The agent gets it back.', '/api/ask'],
@@ -90,6 +92,35 @@ const mine = (title = 'On this device') => `<section class="ac-card kit-side" ar
 const days = (def, opts) => `<label>Keep for<select id="k-days" name="days">${opts.map(d => `<option value="${d}"${d === def ? ' selected' : ''}>${d === 1 ? '1 day' : d + ' days'}</option>`).join('')}</select></label>`;
 
 const PAGES = {
+  evals: {
+    title: 'Evals: Test and Compare AI Prompts and Agents, Free', label: 'Evals',
+    desc: 'Run test cases against prompts, models or your own AI agent. Compare pass rates side by side, run in CI with a badge, and share a read-only report. Free, no sign-up.',
+    h1: 'Know when a prompt change breaks something.', intro: 'Write a few inputs and the checks that matter, then run them on any model or your own agent. Change a prompt and see exactly which cases start passing or failing. Your API keys stay in this browser.',
+    steps: [['Write cases', 'Inputs plus checks: text, regex, JSON fields, length, speed or an AI judge.'], ['Run and compare', 'Free model, Claude, GPT, Gemini and more, or your agent. Prompt A vs B.'], ['Save and automate', 'Run from CI with a pass-rate badge. Share a read-only report.']],
+    main: `<section class="ac-card" aria-labelledby="e-h"><div class="ac-card-h"><h2 id="e-h">Suite</h2><span class="soft" id="e-count"></span></div><div class="ac-card-b">
+      <div class="k-row"><label>Name<input type="text" id="e-title" maxlength="120" placeholder="My eval suite"></label><label>Start from an example<select id="e-ex"><option value="">Pick one…</option><option>Extract JSON</option><option>Support replies</option><option>Safety boundaries</option></select></label></div>
+      <details class="e-more"><summary>System prompt (optional)</summary><textarea id="e-system" rows="3" spellcheck="false" placeholder="You are a helpful support agent…"></textarea></details>
+      <label class="k-full">Prompt<textarea id="e-prompt" rows="3" spellcheck="false">{{input}}</textarea></label>
+      <label class="check"><input type="checkbox" id="e-ab"> Compare with a second prompt (B)</label>
+      <label class="k-full" id="e-promptb-w" hidden>Prompt B<textarea id="e-promptb" rows="3" spellcheck="false"></textarea></label>
+      <h3 class="e-sub">Models</h3><div id="e-targets" class="e-targets"></div>
+      <div class="k-row e-addrow"><label>Provider<select id="e-prov"></select></label><label id="e-model-w">Model<input type="text" id="e-model" spellcheck="false"></label><label id="e-key-w">API key (stays in this browser)<input type="password" id="e-key" autocomplete="off" spellcheck="false"></label><label id="e-base-w" hidden>Base URL<input type="text" id="e-base" placeholder="https://…/v1"></label><div><button class="btn btn-quiet" type="button" id="e-addt">Add model</button></div></div>
+      <div id="e-endpoint" hidden><h3 class="e-sub">My agent endpoint</h3><div class="k-row"><label>URL<input type="text" id="e-ep-url" placeholder="https://my-agent.example.com/chat"></label><label>Method<select id="e-ep-method"><option>POST</option><option>GET</option><option>PUT</option></select></label><label>Output field in the JSON reply<input type="text" id="e-ep-path" placeholder="e.g. output or choices.0.message.content (empty = whole reply)"></label></div><div class="k-row"><label>Body ({{input}} is filled in)<input type="text" id="e-ep-body" spellcheck="false"></label><label>Authorization header (stays in this browser)<input type="password" id="e-ep-auth" autocomplete="off" placeholder="Bearer …"></label></div></div>
+      <h3 class="e-sub">Cases</h3><div id="e-cases"></div>
+      <div class="btn-row"><button class="btn btn-quiet" type="button" id="e-addcase">+ Add case</button><label class="btn btn-quiet">Import JSON<input type="file" id="e-import" accept=".json,application/json" hidden></label><button class="btn btn-quiet" type="button" id="e-export">Export JSON</button></div>
+      <div class="btn-row e-actions"><button class="btn" type="button" id="e-run">Run</button><button class="btn btn-quiet" type="button" id="e-rerun">Rerun failed</button><button class="btn btn-quiet" type="button" id="e-save">Save suite</button><button class="btn btn-quiet" type="button" id="e-share">Share report</button></div>
+      <p class="k-msg" id="k-msg" role="status" hidden></p><div id="e-sharebox"></div></div></section>
+      <section class="ac-card" id="e-results" aria-labelledby="e-reptitle" hidden><div class="ac-card-h"><h2 id="e-reptitle">Results</h2><span class="soft" id="e-sum"></span></div><div class="e-grid" id="e-grid"></div><div id="e-detail"><p class="k-empty">Pick a cell to see the output and which checks failed.</p></div></section>
+      <section class="ac-card" id="e-ci" aria-labelledby="e-ci-h" hidden><div class="ac-card-h"><h2 id="e-ci-h">Run in CI</h2></div><div class="ac-card-b" id="e-ci-body"></div></section>`,
+    api: ['POST /api/evals/new {"suite":{...}}', '/api/evals/run?id=ID&key=KEY&target=free&strict=1', '/api/evals/run?id=ID&key=KEY&target=endpoint', '/api/evals/badge/ID.svg', '/api/evals/ID?key=KEY'], mcp: ['eval_run', 'eval_read'],
+    faq: [['Do I need an account?', 'No. Make a suite and run it right away. Saving gives you a private link with an edit key.'],
+      ['Do I need an API key?', 'No. The built-in free model works without one. To test Claude, GPT, Gemini or others, add your own key.'],
+      ['Where does my API key go?', 'Straight from your browser to the provider you pick. Wezzet never receives it, and it is saved only in this browser.'],
+      ['What can I check?', 'Text that must or must not appear, regex, valid JSON and JSON field values, length, speed, and an AI judge that grades the reply against your rubric.'],
+      ['Can I compare prompts or models?', 'Yes. Add several models, or tick Compare with a second prompt. Cells whose result changed between prompt A and B are outlined.'],
+      ['Can I run it in CI?', 'Yes. Save the suite and call its run link from a GitHub Action, with strict=1 to fail the build. A badge shows the latest pass rate.']],
+    related: [['/trace', 'Agent Trace'], ['/tokens', 'Token counter'], ['/mcp-tester', 'MCP tester'], ['/mock-api', 'Mock API'], ['/ai', 'WezzetAI']],
+  },
   trace: {
     title: 'Agent Trace: Watch AI Agent Runs Live, Free', label: 'Agent Trace', noMine: false,
     desc: 'Watch an AI agent run live. Inspect tool calls, errors, tokens and costs in one timeline, then share a read-only link. Free, no signup. Works with OpenTelemetry.',

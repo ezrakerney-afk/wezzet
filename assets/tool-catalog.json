@@ -1,5 +1,5 @@
 {
-  "count": 942,
+  "count": 943,
   "pages": [
     {
       "url": "/image-effects",
@@ -64,6 +64,10 @@
     {
       "url": "/agents",
       "name": "agent kit: tools for ai agents"
+    },
+    {
+      "url": "/evals",
+      "name": "evals (test prompts and ai agents)"
     },
     {
       "url": "/trace",

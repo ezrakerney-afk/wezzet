@@ -4,6 +4,8 @@ No sign-up, no token. URL-encode parameters. Index: https://wezzet.com/api   MCP
 
 == AGENT KIT (new 2026-12-01; people: https://wezzet.com/agents) ==
 Each thing you make comes with a secret key (wzk_...): keep it, it is needed to read or change it. Everything expires.
+Evals (test prompts/agents with pass/fail checks; full guide https://wezzet.com/evals.txt):
+  POST https://wezzet.com/api/evals/new {"suite":{...}}   then https://wezzet.com/api/evals/run?id=ID&key=KEY&target=free|endpoint&strict=1
 Agent Trace (watch an agent run live; full guide https://wezzet.com/trace.txt):
   https://wezzet.com/api/trace/new?title=My+agent        -> id, key, web link, OTLP endpoint
   https://wezzet.com/api/trace/log?id=ID&key=KEY&type=tool&name=search&ms=420   log a step (POST {"events":[...]} for many)

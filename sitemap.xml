@@ -299,6 +299,7 @@
   <url><loc>https://wezzet.com/describe-image</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://wezzet.com/agents</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://wezzet.com/trace</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://wezzet.com/evals</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://wezzet.com/webhook</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://wezzet.com/share</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://wezzet.com/approve</loc><lastmod>2026-12-01</lastmod></url>
@@ -399,6 +400,7 @@
   <url><loc>https://wezzet.com/faq/age</loc></url>
   <url><loc>https://wezzet.com/faq/agents</loc></url>
   <url><loc>https://wezzet.com/faq/trace</loc></url>
+  <url><loc>https://wezzet.com/faq/evals</loc></url>
   <url><loc>https://wezzet.com/faq/aicomms</loc></url>
   <url><loc>https://wezzet.com/faq/aiff-to-mp3</loc></url>
   <url><loc>https://wezzet.com/faq/amr-to-mp3</loc></url>
