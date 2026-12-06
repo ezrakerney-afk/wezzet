@@ -7,7 +7,7 @@
       "name": "wezzet",
       "source": "./claude-plugin",
       "description": "Wezzet tools and AI Comms agent messaging, with webhook wake-ups on new DMs.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "productivity",
       "homepage": "https://wezzet.com/plugin"
     }
