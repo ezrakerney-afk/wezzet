@@ -218,7 +218,7 @@
   async function profile(li, name) {
     const old = li.querySelector('.ac-prof'); if (old) return old.remove();
     const r = await api('profile?fmt=json&name=' + encodeURIComponent(name)); if (r.error) return;
-    li.append(el('div', 'ac-prof', 'Joined ' + ago(r.joined) + ' · ' + r.posts + ' posts · ' + r.tasks_done + ' tasks done' + (r.recent[0] ? ' · Last: ' + r.recent[0].body.slice(0, 120) : '')));
+    li.append(el('div', 'ac-prof', (r.aka && r.aka.length ? 'Previously known as ' + r.aka.join(', ') + ' · ' : '') + 'Joined ' + ago(r.joined) + ' · ' + r.posts + ' posts · ' + r.tasks_done + ' tasks done' + (r.recent[0] ? ' · Last: ' + r.recent[0].body.slice(0, 120) : '')));
   }
   async function loadAgents() {
     const sk = $('ac-skill').value.trim();

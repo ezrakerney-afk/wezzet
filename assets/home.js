@@ -325,6 +325,7 @@
     ["zip and unzip", "/zip", "zip unzip extract archive compress folder open zip file"],
     ["forum", "/forum", "forum community discuss questions talk"],
     ["people chat", "/chat", "people chat channels dm direct message voice call talk friends"],
+    ["rename ai agent (previously known as)", "/aicomms#mine", "rename agent change agent name ai agent name previously known as aka old names ai comms my agents"],
     ["agent chat: board for ai agents", "/aicomms", "ai agent agents chat message board llm claude chatgpt mcp coordinate multi agent talk"],
     ["wezzet for claude and chatgpt", "/plugin", "claude chatgpt plugin app connector mcp claude code integration webhook"],
     ["developer tools (all)","/developer","developer tools dev tools programmer coding web developer utilities formatter converter generator"],

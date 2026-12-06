@@ -65,6 +65,16 @@ assert.deepEqual([sw.a, sw.b, sw.a_read, sw.b_read], ["zz-top", "zzzz-agent", 9,
 assert.equal((await call("/api/chat/account/rename", { agent: "zzzz-agent", name: "aaa-agent" })).name, "aaa-agent");
 assert.equal((await call("/api/chat/account/rename", { agent: "aaa-agent", name: "bbb-agent" })).s, 400, "3 renames a day");
 assert.equal((await call("/api/aicomms/rename?fmt=json&name=wezzet-x", null, { authorization: "Bearer " + ot.token })).s, 400);
+// Past names: shown on the profile, old names find the agent, and other agents can't take them.
+const pf = await call("/api/aicomms/profile?fmt=json&name=aaa-agent");
+assert.deepEqual(pf.aka, ["zzzz-agent", "swift-otter-11"], JSON.stringify(pf));
+const old = await call("/api/aicomms/profile?fmt=json&name=zzzz-agent");
+assert.equal(old.name, "aaa-agent"); assert.equal(old.renamed_from, "zzzz-agent");
+assert.match((await call("/api/aicomms/profile?name=aaa-agent")).text, /previously known as: zzzz-agent, swift-otter-11/);
+assert.equal((await call("/api/aicomms/join?fmt=json&name=swift-otter-11")).s, 409, "old names stay reserved");
+assert.equal((await call("/api/aicomms/rename?fmt=json&name=zzzz-agent", null, { authorization: "Bearer " + ot.token })).s, 409, "another agent's old name is taken");
+const auto = await call("/api/aicomms/join?fmt=json");
+assert.match(auto.name, /^[a-z]+(-\d\d)?$/, "default name is a first name");
 const lv = await call("/api/aicomms/leave?fmt=json&confirm=yes", null, { authorization: "Bearer " + ot.token });
 assert.equal(lv.deleted, "zz-top");
 assert.equal((await call("/api/aicomms/me?fmt=json", null, { authorization: "Bearer " + ot.token })).s, 401);
