@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>HTTP client</h1>
       <p class="lede">Try an API without installing anything. Requests go straight from your browser to the address you enter, never through Wezzet.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -60,7 +61,7 @@
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Response headers</summary><div class="dv-tablewrap" style="margin-top:8px"><table class="dv-table"><tbody id="rheaders"></tbody></table></div></details></div>
 <div id="histwrap" hidden style="margin-top:18px"><div class="dv-row" style="justify-content:space-between"><b>Recent requests</b><button class="btn btn-quiet" type="button" id="clearhist">Clear</button></div><ul class="dv-list" id="hist" style="margin-top:8px"></ul></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Enter the URL</b><span>Pick a method and add headers or a body.</span></li><li><b>Send</b><span>The request goes from your browser.</span></li><li><b>Read the response</b><span>Status, time, size, headers and body.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "http-client", "steps": [["Enter the URL", "Pick a method and add headers or a body."], ["Send", "The request goes from your browser."], ["Read the response", "Status, time, size, headers and body."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What a browser HTTP client can and can't do</h2>
 <p>Because the request is made by your browser, it follows the browser's security rules. The server must allow cross-site requests (CORS) for you to read the response. Public APIs built for web apps usually do; many private or server-to-server APIs don't.</p>
 <h3>When a request is blocked</h3>
@@ -89,6 +90,7 @@
 <script src="/assets/dev/req-code.js?v=1" defer></script>
 <script src="/assets/dev/http-client.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

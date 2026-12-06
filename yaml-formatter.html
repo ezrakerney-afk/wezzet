@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>YAML formatter and validator</h1>
       <p class="lede">Find the line that breaks your YAML, tidy the indentation, or turn it into JSON and back.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -56,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="swap">Use result as input</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Paste YAML</b><span>Or open a .yml file. JSON works too in JSON → YAML.</span></li><li><b>Read the check</b><span>Errors show the line and column.</span></li><li><b>Copy the result</b><span>Tidied YAML or JSON.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "yaml-formatter", "steps": [["Paste YAML", "Or open a .yml file. JSON works too in JSON \u2192 YAML."], ["Read the check", "Errors show the line and column."], ["Copy the result", "Tidied YAML or JSON."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">About YAML</h2>
 <p>YAML is a data format built on indentation. It is used for Docker Compose, Kubernetes, GitHub Actions and many config files. Most YAML errors come from indentation that doesn't line up, tabs (YAML only allows spaces), or a colon inside a value that needs quotes.</p>
 <h3>What formatting changes</h3>
@@ -85,6 +86,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/yaml-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

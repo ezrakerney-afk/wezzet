@@ -111,7 +111,8 @@ function related(p) {
 
 function page(p) {
   const ui = p.io ? ioUI(p.io) : p.ui;
-  const steps = p.steps ? `<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps">${p.steps.map(([b, s]) => `<li><b>${esc(b)}</b><span>${s}</span></li>`).join('')}</ol></section>\n` : '';
+  // Steps show as a one-time walkthrough popup (assets/tour.js), not on the page.
+  const steps = p.steps ? `<script type="application/json" id="wz-tour">${JSON.stringify({ slug: p.slug, steps: p.steps }).replace(/</g, '\\u003c')}</script>\n` : '';
   const guide = p.guide ? `<section class="guide" aria-labelledby="how"><h2 id="how">${esc(p.guide[0])}</h2>\n${p.guide[1]}\n</section>\n` : '';
   const faq = p.faq?.length ? `<section class="section faq" aria-labelledby="faq"><h2 id="faq">Questions</h2>${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</section>\n` : '';
   const js = [...(p.vendor || []), `/assets/dev-core.js?v=${V.core}`, ...(p.pre || []), ...(p.noJs ? [] : [`/assets/dev/${p.js || p.slug}.js?v=${p.v || 2}`])];
@@ -119,7 +120,7 @@ function page(p) {
   <div class="wrap">
     <div class="tool-head">
       <h1>${esc(p.h1)}</h1>
-      <p class="lede">${p.lede}</p>
+      <p class="lede">${p.lede}</p>${p.steps ? `\n      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>` : ''}
     </div>
     <div id="app" class="tight dv"${p.tool ? ` data-tool="${p.tool}"` : ''}>
 ${ui}
@@ -127,7 +128,7 @@ ${ui}
 ${steps}${guide}${faq}${related(p)}
   </div>
 </main>
-` + footer + js.map((s) => `<script src="${s}" defer></script>`).join('\n') + `
+` + footer + js.map((s) => `<script src="${s}" defer></script>`).join('\n') + (p.steps ? `\n<script src="/assets/tour.js?v=1" defer></script>` : '') + `
 <script src="/assets/ui.js?v=${V.ui}" defer></script>
 <script src="/assets/theme.js?v=${V.theme}" defer></script>
 </body>

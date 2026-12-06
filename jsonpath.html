@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>JSONPath tester</h1>
       <p class="lede">Write a JSONPath and see what it matches, live. Filters like <code>[?(@.price &lt; 10)]</code> work too.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -55,7 +56,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><label class="btn btn-quiet">Open file<input type="file" id="file" accept=".json,application/json" hidden></label></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Paste JSON</b><span>An example store is loaded to start.</span></li><li><b>Type a path</b><span>Or tap one of the examples.</span></li><li><b>Read the matches</b><span>As values, or as the paths that matched.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "jsonpath", "steps": [["Paste JSON", "An example store is loaded to start."], ["Type a path", "Or tap one of the examples."], ["Read the matches", "As values, or as the paths that matched."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">JSONPath in one minute</h2>
 <p><code>$</code> is the root. <code>.key</code> or <code>['key']</code> steps into an object, <code>[0]</code> picks an array item, and <code>[-1]</code> the last one. <code>*</code> means every child, and <code>..</code> searches at any depth.</p>
 <h3>Slices and lists</h3>
@@ -83,6 +84,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/jsonpath.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

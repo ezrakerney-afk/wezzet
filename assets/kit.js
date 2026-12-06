@@ -991,7 +991,7 @@
     const d = $('#kit-tour'); if (!d || !d.showModal) return;
     const slides = $$('.kit-tour-s', d), dots = $$('.kit-tour-dots i', d), next = $('[data-tour=next]', d), k = 'wz-tour-' + d.dataset.slug;
     let i = 0;
-    const show = n => { i = n; slides.forEach((s, j) => (s.hidden = j !== n)); dots.forEach((x, j) => x.classList.toggle('on', j === n)); next.textContent = n === slides.length - 1 ? 'Got it' : 'Next'; };
+    const show = n => { i = n; slides.forEach((s, j) => (s.hidden = j !== n)); dots.forEach((x, j) => x.classList.toggle('on', j === n)); next.textContent = n === slides.length - 1 ? 'Got it' : 'Continue'; };
     const close = () => { try { localStorage.setItem(k, '1'); } catch {} d.close(); };
     next.onclick = () => (i < slides.length - 1 ? show(i + 1) : close());
     $('[data-tour=skip]', d).onclick = close;

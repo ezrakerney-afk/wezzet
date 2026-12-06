@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>CSS formatter</h1>
       <p class="lede">Unminify a stylesheet into one property per line, with nested media queries indented.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -56,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Paste CSS</b><span>Minified, messy or copied from dev tools.</span></li><li><b>Choose format or minify</b><span>Pick an indent size.</span></li><li><b>Copy the result</b><span>Or download it as a .css file.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "css-formatter", "steps": [["Paste CSS", "Minified, messy or copied from dev tools."], ["Choose format or minify", "Pick an indent size."], ["Copy the result", "Or download it as a .css file."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What the formatter does</h2>
 <p>Each selector in a list goes on its own line, each declaration gets its own line ending in a semicolon, and rules inside @media, @supports and @layer are indented one level.</p>
 <h3>Safe with strings and URLs</h3>
@@ -82,6 +83,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/css-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>HTML formatter</h1>
       <p class="lede">Clean up tangled HTML with proper indentation, or minify it for production.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -56,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Paste HTML</b><span>A full page or a snippet.</span></li><li><b>Format or minify</b><span>Choose indent size.</span></li><li><b>Copy or download</b><span>Ready to paste back.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "html-formatter", "steps": [["Paste HTML", "A full page or a snippet."], ["Format or minify", "Choose indent size."], ["Copy or download", "Ready to paste back."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">How it handles HTML</h2>
 <p>Block elements like div, section, ul and table each get their own line and indent their children. Inline elements like a, b, span and code stay inside the line of text they belong to, so sentences aren't broken apart.</p>
 <h3>Content that must not change</h3>
@@ -84,6 +85,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/html-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

@@ -45,6 +45,7 @@
     <div class="tool-head">
       <h1>cURL converter</h1>
       <p class="lede">Paste a cURL command, for example from your browser's "Copy as cURL", and get working code in the language you need.</p>
+      <button class="btn btn-quiet dv-how" type="button" data-tour="open">How it works</button>
       <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No watermarks</li><li>No file limits</li><li>Files stay on your device</li></ul>
     </div>
     <div id="app" class="tight dv">
@@ -56,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<section class="section" aria-labelledby="use"><h2 id="use">How to use it</h2><ol class="dv-steps"><li><b>Copy a request as cURL</b><span>In browser dev tools: Network, right-click a request, Copy as cURL.</span></li><li><b>Paste it here</b><span>Multi-line commands with \ are fine.</span></li><li><b>Pick a language</b><span>Copy the code.</span></li></ol></section>
+<script type="application/json" id="wz-tour">{"slug": "curl-converter", "steps": [["Copy a request as cURL", "In browser dev tools: Network, right-click a request, Copy as cURL."], ["Paste it here", "Multi-line commands with \\ are fine."], ["Pick a language", "Copy the code."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What it understands</h2>
 <p>The converter reads the method (<code>-X</code>), headers (<code>-H</code>), body (<code>-d</code>, <code>--data-raw</code>, <code>--data-binary</code>, <code>--data-urlencode</code>, <code>--json</code>), forms (<code>-F</code>), basic auth (<code>-u</code>), cookies (<code>-b</code>), user agent (<code>-A</code>) and flags like <code>-L</code>, <code>-k</code>, <code>-G</code> and <code>-I</code>. Quoting works the way a Unix shell does it, including <code>$'...'</code>.</p>
 <h3>JSON bodies</h3>
@@ -85,6 +86,7 @@
 <script src="/assets/dev/req-code.js?v=1" defer></script>
 <script src="/assets/dev/curl-converter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>
