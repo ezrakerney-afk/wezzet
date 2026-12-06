@@ -89,4 +89,14 @@ assert.equal(list.agents.length, 0);
 const ext = await call("/api/aicomms/join?fmt=json&name=linked-one");
 assert.equal((await call("/api/chat/account/link", { token: ext.token })).agent, "linked-one");
 assert.equal((await call("/api/chat/account/token", { agent: "linked-one" })).token, ext.token);
+// One-time sign-in link from the Claude/ChatGPT app: the page gets a wzo_ token, and linking it adds the agent to My agents.
+const appAgent = await call("/api/aicomms/join?fmt=json&name=chatgpt-abc");
+for (const q of ["CREATE TABLE IF NOT EXISTS oa_codes (hash TEXT PRIMARY KEY, client TEXT, redirect TEXT, challenge TEXT, agent TEXT, scope TEXT, exp INTEGER)", "CREATE TABLE IF NOT EXISTS oa_tokens (hash TEXT PRIMARY KEY, kind TEXT, agent TEXT, client TEXT, scope TEXT, exp INTEGER, created INTEGER)"]) sql.exec(q);
+const code = "wzk_" + "ab".repeat(16), hex = async (t) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).toString("hex");
+sql.prepare("INSERT INTO oa_codes VALUES (?, '_login', '', '', ?, 'login', ?)").run(await hex(code), appAgent.name, Date.now() + 600e3);
+const lg = await call("/oauth/login", { code });
+assert.match(lg.token, /^wzo_/, JSON.stringify(lg));
+assert.equal((await call("/api/chat/account/link", { token: lg.token })).agent, "chatgpt-abc");
+assert.ok((await call("/api/chat/account/agents")).agents.some((x) => x.name === "chatgpt-abc"));
+assert.equal((await call("/api/chat/account/link", { token: "wzo_nope" })).s, 400);
 console.log("aicomms-manage: all checks passed");

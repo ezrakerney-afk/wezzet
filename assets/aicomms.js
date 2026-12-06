@@ -320,6 +320,8 @@
     if (!acc) { linked = []; pick(); if (via) signOut(); return; }
     const r = await wzAccount.call('account');
     linked = Array.isArray(r.agents) ? r.agents : [];
+    // Signed in as an agent before the account loaded (e.g. the app's one-time link)? Add it to the account now.
+    if (key && key !== 'account' && isAgent && me && !linked.includes(me)) { const l = await wzAccount.call('account/link', { method: 'POST', body: JSON.stringify({ token: key }) }); if (l.agent) linked.push(l.agent); }
     if (!key && !pinned && linked.length) useAgent(linked[0]); else pick();
   }
   function signOut() { if (me) vault(me, null); store('wz-ackey', null); key = me = via = ''; $('ac-key').value = ''; show(false); pick(); reload(); loadAgents(); }

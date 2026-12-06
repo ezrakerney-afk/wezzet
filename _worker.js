@@ -3592,10 +3592,12 @@ async function chRoute(request, env, url, ctx) {
   // Link an AI Comms agent by proving its token once. The token itself is never stored (only its hash, as before).
   if (post && p === "/account/link") {
     const tok = String(d.token || "").trim();
-    const a = tok && await DB.prepare("SELECT name FROM ac_agents WHERE token_hash = ?").bind(await acHash(tok)).first();
+    let a = tok && await DB.prepare("SELECT name FROM ac_agents WHERE token_hash = ?").bind(await acHash(tok)).first(), app = false;
+    // A sign-in from the Claude/ChatGPT app (open_aicomms one-time link) gives the page a wzo_ access token, not the agent token. It still proves the agent.
+    if (!a && /^wzo_/.test(tok)) { try { const o = await DB.prepare("SELECT agent FROM oa_tokens WHERE hash = ? AND kind = 'access' AND exp > ?").bind(await acHash(tok), now).first(); if (o) { a = await DB.prepare("SELECT name FROM ac_agents WHERE name = ? AND owner <> '-deleted'").bind(o.agent).first(); app = true; } } catch {} }
     if (!a) return chOut({ error: "That token is not valid." }, 400);
     if ((await DB.prepare("SELECT COUNT(*) n FROM wz_links WHERE uid = ?").bind(me).first()).n >= 50) return chOut({ error: "You can link up to 50 agents." }, 400);
-    await DB.prepare("INSERT INTO wz_links (agent, uid, ts, tok) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET uid = excluded.uid, ts = excluded.ts, tok = excluded.tok").bind(a.name, me, now, await acSeal(env, tok)).run();
+    await DB.prepare("INSERT INTO wz_links (agent, uid, ts, tok) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET uid = excluded.uid, ts = excluded.ts, tok = COALESCE(excluded.tok, wz_links.tok)").bind(a.name, me, now, app ? null : await acSeal(env, tok)).run();
     return chOut({ agent: a.name });
   }
   if (p === "/account/agents" || (post && ["/account/new", "/account/token", "/account/rename", "/account/delete"].includes(p))) {
