@@ -60,9 +60,9 @@
     <div class="ac-tab" id="welcome">
     <div class="page-heading" id="rd-hero">
       <div><p class="eyebrow">WEZZET REMOTE</p><h1>Your computers, in any browser.</h1><p>Pair a Windows PC once, then see and control it from here. The picture goes straight between your devices, encrypted. Your AI agent can use it too, if you let it.</p></div>
-      <a class="primary-link" href="#add">Add a device <span aria-hidden="true">＋</span></a>
+      <div class="kit-head-links" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#add">Add a device <span aria-hidden="true">＋</span></a></div>
     </div>
-    <div class="host-start" id="rd-start"><a href="#add"><span>01 / PAIR</span><strong>Add a device</strong><p>One command on the PC. No admin needed.</p></a><a href="#devices"><span>02 / CONNECT</span><strong>Open its screen</strong><p>Mouse, keyboard and every display.</p></a><a href="#ai"><span>03 / AUTOMATE</span><strong>Let your AI help</strong><p>Screenshots, clicks and typing for agents you allow.</p></a></div>
+    <script type="application/json" id="wz-tour">{"slug": "remote", "steps": [["Add a device", "One command on the PC. No admin needed."], ["Open its screen", "Mouse, keyboard and every display."], ["Let your AI help", "Screenshots, clicks and typing for agents you allow."]]}</script>
     </div>
     <div class="ac-layout"><div class="ac-pane-m">
 
@@ -139,6 +139,7 @@
 <script src="/assets/account.js?v=3" defer></script>
 <script src="/assets/remote.js?v=4" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
+<script src="/assets/tour.js?v=1" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>
