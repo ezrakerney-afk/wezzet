@@ -17,6 +17,7 @@
     ["word to pdf, html and markdown", "/word-to-pdf", "word to pdf docx to pdf word to html docx to html word to markdown docx to markdown word to text extract images from word docx word count"],
     ["file tools", "/file-tools", "batch rename files bulk rename file type detector magic number what file is this compare two files identical folder size report largest files encrypt file with password decrypt file aes"],
     ["agent kit: tools for ai agents", "/agents", "ai agent tools claude chatgpt mcp agents kit developer tools webhook share approval secret mock api database forms monitor cron"],
+    ["agent trace (live ai agent tracing)", "/trace", "agent trace tracing observability ai agent run timeline llm calls tool calls tokens cost debug opentelemetry otel otlp langsmith langfuse alternative claude code telemetry openai agents sdk langchain"],
     ["webhook inbox (webhook tester)", "/webhook", "webhook tester inbox request catcher requestbin callback url receive webhooks inspect http requests stripe github slack"],
     ["share link (markdown, html, csv)", "/share", "share link publish markdown html page csv table json report paste public link pastebin share ai report"],
     ["ask a human (approval link)", "/approve", "human in the loop approval link approve reject yes no question ai agent ask permission confirm"],

@@ -1,5 +1,5 @@
 {
-  "count": 929,
+  "count": 942,
   "pages": [
     {
       "url": "/image-effects",
@@ -64,6 +64,10 @@
     {
       "url": "/agents",
       "name": "agent kit: tools for ai agents"
+    },
+    {
+      "url": "/trace",
+      "name": "agent trace (live ai agent tracing)"
     },
     {
       "url": "/webhook",
@@ -774,6 +778,50 @@
       "name": "host html pages"
     },
     {
+      "url": "/host/2048",
+      "name": "2048 game"
+    },
+    {
+      "url": "/host/hextris",
+      "name": "hextris game"
+    },
+    {
+      "url": "/host/t-rex-runner",
+      "name": "t-rex runner game"
+    },
+    {
+      "url": "/host/racer",
+      "name": "racer game"
+    },
+    {
+      "url": "/host/breakout",
+      "name": "breakout game"
+    },
+    {
+      "url": "/host/a-dark-room",
+      "name": "a dark room game"
+    },
+    {
+      "url": "/host/particle-clicker",
+      "name": "particle clicker game"
+    },
+    {
+      "url": "/host/radius-raid",
+      "name": "radius raid game"
+    },
+    {
+      "url": "/host/tower-game",
+      "name": "tower building game game"
+    },
+    {
+      "url": "/host/trust",
+      "name": "the evolution of trust game"
+    },
+    {
+      "url": "/host/we-become-what-we-behold",
+      "name": "we become what we behold game"
+    },
+    {
       "url": "/paste",
       "name": "paste bin"
     },
@@ -1244,6 +1292,10 @@
     {
       "url": "/chat",
       "name": "people chat"
+    },
+    {
+      "url": "/aicomms#mine",
+      "name": "rename ai agent (previously known as)"
     },
     {
       "url": "/aicomms",

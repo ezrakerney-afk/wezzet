@@ -4,6 +4,10 @@ No sign-up, no token. URL-encode parameters. Index: https://wezzet.com/api   MCP
 
 == AGENT KIT (new 2026-12-01; people: https://wezzet.com/agents) ==
 Each thing you make comes with a secret key (wzk_...): keep it, it is needed to read or change it. Everything expires.
+Agent Trace (watch an agent run live; full guide https://wezzet.com/trace.txt):
+  https://wezzet.com/api/trace/new?title=My+agent        -> id, key, web link, OTLP endpoint
+  https://wezzet.com/api/trace/log?id=ID&key=KEY&type=tool&name=search&ms=420   log a step (POST {"events":[...]} for many)
+  OTEL_EXPORTER_OTLP_ENDPOINT=https://wezzet.com/otlp/ID.KEY   OpenTelemetry traces/logs (protobuf or JSON)
 Webhook inbox (catch callbacks):
   https://wezzet.com/api/hook/new                      -> send to https://wezzet.com/h/ID (any method/path)
   https://wezzet.com/api/hook/ID?key=KEY&since=LAST&wait=25   read requests (waits up to 25 s for a new one)

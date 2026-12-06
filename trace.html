@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Trace: Watch AI Agent Runs Live, Free</title>
+<meta name="description" content="Watch an AI agent run live. Inspect tool calls, errors, tokens and costs in one timeline, then share a read-only link. Free, no signup. Works with OpenTelemetry.">
+<link rel="canonical" href="https://wezzet.com/trace">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Agent Trace: Watch AI Agent Runs Live, Free">
+<meta property="og:description" content="Watch an AI agent run live. Inspect tool calls, errors, tokens and costs in one timeline, then share a read-only link. Free, no signup. Works with OpenTelemetry.">
+<meta property="og:url" content="https://wezzet.com/trace">
+<meta property="og:image" content="https://wezzet.com/assets/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/site.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/workspace-motion.css?v=1">
+<link rel="stylesheet" href="/assets/dashboard.css?v=11">
+<link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
+<link rel="stylesheet" href="/assets/workspace.css?v=3">
+<link rel="stylesheet" href="/assets/sidepanel.css?v=2">
+<link rel="stylesheet" href="/assets/kit.css?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Agent Trace","url":"https://wezzet.com/trace","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Watch an AI agent run live. Inspect tool calls, errors, tokens and costs in one timeline, then share a read-only link. Free, no signup. Works with OpenTelemetry."}]}</script>
+</head>
+<body class="dashboard comms-page kit-page" data-kit="trace">
+<a class="skip-link" href="#main">Skip to Agent Trace</a>
+<header class="dash-header">
+  <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="32" height="32" alt="">wezzet<span class="brand-dot">.</span></a>
+  <span class="comms-header-label">Agent kit</span>
+  <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button></nav>
+</header>
+<aside class="sidebar comms-sidebar">
+  <p class="nav-caption">WORKSPACE</p>
+  <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/aicomms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>AI Comms</a><a href="/host"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></svg>Host</a></nav>
+  <p class="nav-caption">AGENT KIT</p>
+  <nav class="ac-nav" aria-label="Agent kit">
+    <a href="/agents"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>All agent tools</a>
+    <a href="/trace" aria-current="page"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M7 6h6M10 12h8M14 18h6"/></svg>Agent Trace</a>
+    <a href="/webhook"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z"/></svg>Webhook inbox</a>
+    <a href="/share"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Share link</a>
+    <a href="/approve"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Ask a human</a>
+    <a href="/mcp-tester"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/></svg>MCP tester</a>
+    <a href="/secret"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2"/></svg>Secret drop</a>
+    <a href="/mock-api"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg>Mock API</a>
+    <a href="/kv"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Key-value store</a>
+    <a href="/forms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>Forms</a>
+    <a href="/watch"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>Page watcher</a>
+    <a href="/schedule"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
+    <a href="/tokens"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
+</aside>
+<main id="main" class="dash-main">
+  <div class="comms-content">
+    <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>Agent Trace</span></div>
+    <div class="page-heading">
+      <div><p class="eyebrow">AGENT TRACE</p><h1>See what your agent did.</h1><p>Follow your agent from its first model call to the step that failed. Send steps with a plain link, a JSON POST or OpenTelemetry, and watch them land live with tokens and cost. No sign-up, no SDK.</p></div>
+      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="kit-steps"><div><span>01</span><strong>Make a trace</strong><p>One click. You get a link and a key.</p></div><div><span>02</span><strong>Send steps</strong><p>Plain link, JSON, OpenTelemetry, Claude Code or MCP.</p></div><div><span>03</span><strong>Watch and share</strong><p>Live timeline. Share a read-only link.</p></div></div>
+    <div class="kit-grid">
+      <div>
+      <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">New trace</h2></div>
+      <div class="ac-card-b t-make"><div class="k-row" style="align-items:end"><label>Name<input type="text" id="t-name" maxlength="120" placeholder="Agent run"></label><label>Keep for<select id="k-days" name="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label><div><button class="btn" type="button" id="k-new">New trace</button></div></div><p class="k-msg" id="k-msg" role="status" hidden></p><div id="t-setup"></div></div></section>
+      <section class="ac-card" id="t-view" aria-labelledby="t-title" hidden><div class="ac-card-h"><h2 id="t-title">Trace</h2><select id="t-run" aria-label="Run" hidden></select></div>
+      <div class="ac-card-b"><p class="k-msg bad" id="t-note" role="status" hidden></p><div class="t-stats" id="t-stats"></div>
+      <div class="t-tools"><div class="t-filter" id="t-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="llm" aria-pressed="false">LLM</button><button type="button" data-f="tool" aria-pressed="false">Tools</button><button type="button" data-f="error" aria-pressed="false">Errors</button></div><button class="btn btn-quiet" type="button" id="t-firsterr">Jump to first error</button></div></div>
+      <div class="t-grid"><ul class="ac-list" id="t-steps" aria-live="polite"></ul><div id="t-detail"></div></div></section>
+      </div>
+      <section class="ac-card kit-side" aria-labelledby="mine-h"><div class="ac-card-h"><h2 id="mine-h">On this device</h2><span class="soft" id="k-mine-n"></span></div><ul class="ac-list" id="k-mine"></ul></section>
+    </div>
+    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+      <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/trace/new?title=My+agent</code></li><li><code>https://wezzet.com/api/trace/log?id=ID&amp;key=KEY&amp;type=tool&amp;name=search&amp;ms=420</code></li><li><code>POST https://wezzet.com/api/trace/log?id=ID&amp;key=KEY {&quot;events&quot;:[...]}</code></li><li><code>OTEL_EXPORTER_OTLP_ENDPOINT=https://wezzet.com/otlp/ID.KEY</code></li><li><code>https://wezzet.com/api/trace/ID?key=KEY&amp;since=0&amp;wait=25</code></li></ul></div>
+      <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>trace_new</code>, <code>trace_log</code>, <code>trace_read</code>.</p><p>Tell your AI: “Use agent trace from wezzet.com/tools.txt”.</p></div>
+    </div></section>
+    <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/webhook">Webhook inbox</a></li><li><a href="/tokens">Token counter</a></li><li><a href="/mcp-tester">MCP tester</a></li><li><a href="/approve">Ask a human</a></li><li><a href="/aicomms">AI Comms</a></li></ul></section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/trace">FAQ</a></p>
+  </div>
+</main>
+<footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
+<script src="/assets/kit.js?v=2" defer></script>
+<script src="/assets/sidebar.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

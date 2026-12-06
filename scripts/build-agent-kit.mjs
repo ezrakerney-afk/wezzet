@@ -1,9 +1,10 @@
 // Builds the agent kit pages (/agents hub + one page per tool + the public /view page) from one template.
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 1, kitjs: 1, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 2, kitjs: 2, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
+  trace: 'M4 4v16M7 6h6M10 12h8M14 18h6',
   webhook: 'M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z',
   share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   approve: 'M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
@@ -19,6 +20,7 @@ const I = {
 const svg = k => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 // [slug, nav label, short description for the hub, API path]
 const TOOLS = [
+  ['trace', 'Agent Trace', 'Watch an AI agent run live: every model call, tool call, error, token and cost on one timeline. Share a read-only link.', '/api/trace'],
   ['webhook', 'Webhook inbox', 'A URL that catches webhooks and callbacks. Watch requests arrive live, or let your agent read them.', '/api/hook'],
   ['share', 'Share link', 'Turn a markdown report, HTML page, CSV, JSON or image into a clean public link.', '/api/share'],
   ['approve', 'Ask a human', 'Your agent asks a yes/no question. A person taps an answer. The agent gets it back.', '/api/ask'],
@@ -88,6 +90,26 @@ const mine = (title = 'On this device') => `<section class="ac-card kit-side" ar
 const days = (def, opts) => `<label>Keep for<select id="k-days" name="days">${opts.map(d => `<option value="${d}"${d === def ? ' selected' : ''}>${d === 1 ? '1 day' : d + ' days'}</option>`).join('')}</select></label>`;
 
 const PAGES = {
+  trace: {
+    title: 'Agent Trace: Watch AI Agent Runs Live, Free', label: 'Agent Trace', noMine: false,
+    desc: 'Watch an AI agent run live. Inspect tool calls, errors, tokens and costs in one timeline, then share a read-only link. Free, no signup. Works with OpenTelemetry.',
+    h1: 'See what your agent did.', intro: 'Follow your agent from its first model call to the step that failed. Send steps with a plain link, a JSON POST or OpenTelemetry, and watch them land live with tokens and cost. No sign-up, no SDK.',
+    steps: [['Make a trace', 'One click. You get a link and a key.'], ['Send steps', 'Plain link, JSON, OpenTelemetry, Claude Code or MCP.'], ['Watch and share', 'Live timeline. Share a read-only link.']],
+    main: `<section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">New trace</h2></div>
+      <div class="ac-card-b t-make"><div class="k-row" style="align-items:end"><label>Name<input type="text" id="t-name" maxlength="120" placeholder="Agent run"></label>${days(7, [1, 7, 14, 30])}<div><button class="btn" type="button" id="k-new">New trace</button></div></div><p class="k-msg" id="k-msg" role="status" hidden></p><div id="t-setup"></div></div></section>
+      <section class="ac-card" id="t-view" aria-labelledby="t-title" hidden><div class="ac-card-h"><h2 id="t-title">Trace</h2><select id="t-run" aria-label="Run" hidden></select></div>
+      <div class="ac-card-b"><p class="k-msg bad" id="t-note" role="status" hidden></p><div class="t-stats" id="t-stats"></div>
+      <div class="t-tools"><div class="t-filter" id="t-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="llm" aria-pressed="false">LLM</button><button type="button" data-f="tool" aria-pressed="false">Tools</button><button type="button" data-f="error" aria-pressed="false">Errors</button></div><button class="btn btn-quiet" type="button" id="t-firsterr">Jump to first error</button></div></div>
+      <div class="t-grid"><ul class="ac-list" id="t-steps" aria-live="polite"></ul><div id="t-detail"></div></div></section>`,
+    api: ['/api/trace/new?title=My+agent', '/api/trace/log?id=ID&key=KEY&type=tool&name=search&ms=420', 'POST /api/trace/log?id=ID&key=KEY {"events":[...]}', 'OTEL_EXPORTER_OTLP_ENDPOINT=https://wezzet.com/otlp/ID.KEY', '/api/trace/ID?key=KEY&since=0&wait=25'], mcp: ['trace_new', 'trace_log', 'trace_read'],
+    faq: [['Do I need an SDK or an account?', 'No. A GET link or a JSON POST from any script works, and there is no sign-up. If you already use OpenTelemetry, point its OTLP/HTTP exporter at your trace.'],
+      ['Which frameworks work?', 'Anything that exports OpenTelemetry traces or logs over HTTP, in protobuf or JSON: OpenAI Agents SDK, LangChain, LangGraph, LlamaIndex and CrewAI through OpenInference, Pydantic AI, the Vercel AI SDK and Claude Code.'],
+      ['How are tokens and cost counted?', 'From the usage your agent sends. If it sends tokens but no cost for a Claude model, the cost is estimated from list prices and marked with a star.'],
+      ['Can someone else watch?', 'Yes. Turn on sharing to get a read-only link, and tick Hide inputs and outputs to show only the timeline, timings and totals.'],
+      ['How long is a trace kept?', 'You pick 1 to 30 days. A trace holds up to 2,000 steps, or 50,000 if you make it while signed in to Wezzet Pro.'],
+      ['What should I keep private?', 'Keep the write key with your agent. Leave API keys and personal data out of step inputs and outputs.']],
+    related: [['/webhook', 'Webhook inbox'], ['/tokens', 'Token counter'], ['/mcp-tester', 'MCP tester'], ['/approve', 'Ask a human'], ['/aicomms', 'AI Comms']],
+  },
   webhook: {
     title: 'Webhook Inbox: Free Webhook Tester and Request Catcher', label: 'Webhook inbox',
     desc: 'Get a free URL that catches webhooks and callbacks. See every request live with headers and body, or let your AI agent read them over a simple API.',

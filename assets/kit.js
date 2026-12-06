@@ -552,5 +552,127 @@
     main.replaceChildren(form);
   };
 
+  // ---------- Agent Trace ----------
+  P.trace = () => {
+    const setup = $('#t-setup'), info = $('#k-msg'), view = $('#t-view'), list = $('#t-steps'), detail = $('#t-detail'), stats = $('#t-stats'), runSel = $('#t-run'), note = $('#t-note');
+    let cur = null, since = 0, steps = new Map(), order = [], loop = 0, run = '', filter = 'all', sel = null, shared = false, hidden = false;
+    const fmtMs = ms => ms == null ? '' : ms < 1000 ? Math.round(ms) + ' ms' : ms < 60000 ? (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + ' s' : Math.floor(ms / 60000) + 'm ' + Math.round(ms % 60000 / 1000) + 's';
+    const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : String(n);
+    const fmtC = c => c ? (c < 0.01 ? '$' + c.toFixed(4) : '$' + c.toFixed(2)) : '$0';
+    const draw = mineList('trace', it => it.title || 'Trace', it => open(it));
+    const snippet = (lang, code) => el('div', { class: 't-snip' }, el('div', { class: 't-snip-h' }, el('span', { text: lang }), el('button', { class: 'btn btn-quiet', type: 'button', onclick: e => copy(code, e.currentTarget) }, 'Copy')), el('pre', {}, el('code', { text: code })));
+    function setupTabs(id, key) {
+      const otlp = B + '/otlp/' + id + '.' + key, logu = B + '/api/trace/log?id=' + id + '&key=' + key;
+      const tabs = {
+        'Plain link': snippet('Any language, or just open it', logu + '&type=tool&name=search&input=cats&output=3+results&ms=420') ,
+        'Python': snippet('Python (no packages)', `import json, time, urllib.request\nTRACE = "${logu}"\n\ndef log(**step):  # type, name, input, output, model, tokens_in, tokens_out, ms, error, id, parent\n    req = urllib.request.Request(TRACE, json.dumps({"events": [step]}).encode(), {"content-type": "application/json"})\n    urllib.request.urlopen(req, timeout=5)\n\nlog(type="llm", name="plan", model="claude-sonnet-5-5", input="Find cheap flights", output="I'll search first", tokens_in=812, tokens_out=64, ms=900)\nlog(type="tool", name="search", input={"q": "flights"}, output="3 results", ms=420)`),
+        'Node': snippet('JavaScript (fetch)', `const TRACE = "${logu}";\nconst log = (step) => fetch(TRACE, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ events: [step] }) });\n\nawait log({ type: "llm", name: "plan", model: "claude-sonnet-5-5", tokens_in: 812, tokens_out: 64, ms: 900 });\nawait log({ type: "tool", name: "search", input: { q: "flights" }, output: "3 results", ms: 420 });`),
+        'OpenTelemetry': snippet('Any OpenTelemetry SDK (OTLP/HTTP, protobuf or JSON)', `OTEL_TRACES_EXPORTER=otlp\nOTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf\nOTEL_EXPORTER_OTLP_ENDPOINT=${otlp}\n\n# Python agents: pip install opentelemetry-distro opentelemetry-exporter-otlp-proto-http\n#   plus an OpenInference adapter, e.g. openinference-instrumentation-openai-agents,\n#   -langchain, -llama-index or -crewai. Then: opentelemetry-instrument python app.py\n# Pydantic AI: Agent.instrument_all()   Vercel AI SDK: experimental_telemetry: { isEnabled: true }`),
+        'Claude Code': snippet('Claude Code: see every model call, tool use, token and cost', `export CLAUDE_CODE_ENABLE_TELEMETRY=1\nexport OTEL_LOGS_EXPORTER=otlp\nexport OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf\nexport OTEL_EXPORTER_OTLP_ENDPOINT=${otlp}\nclaude`),
+        'MCP': snippet('Any MCP client', `Connect https://wezzet.com/mcp and tell your agent:\n"Log each step you take with trace_log, id ${id}, key ${key}."`),
+      };
+      const bar = el('div', { class: 't-tabs', role: 'tablist' }), body = el('div', { class: 't-tabbody' });
+      const pick = name => { $$('button', bar).forEach(b => b.setAttribute('aria-selected', b.textContent === name)); body.replaceChildren(tabs[name]); };
+      for (const n of Object.keys(tabs)) bar.append(el('button', { type: 'button', role: 'tab', onclick: () => pick(n) }, n));
+      pick('Plain link'); return el('div', {}, bar, body);
+    }
+    function open(it) {
+      cur = it; since = 0; steps = new Map(); order = []; run = ''; sel = null;
+      location.hash = it.key ? it.id + '.' + it.key : it.id;
+      setup.replaceChildren(); view.hidden = false; list.replaceChildren(el('li', { class: 'k-empty' }, 'Waiting for the first step… Send one with any snippet above.'));
+      detail.replaceChildren(el('p', { class: 'k-empty' }, 'Pick a step to see its input, output and details.'));
+      $('#t-title').textContent = it.title || 'Trace';
+      if (it.key) {
+        const shareBox = el('div', { class: 't-share' });
+        const drawShare = () => shareBox.replaceChildren(
+          el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: shared, onchange: e => setShare(e.target.checked, hidden) }), 'Anyone with the link can watch (read-only)'),
+          shared ? el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: hidden, onchange: e => setShare(true, e.target.checked) }), 'Hide inputs and outputs') : null,
+          shared ? linkRow('Viewer link', B + '/trace#' + it.id) : null);
+        const setShare = async (on, hide) => { const r = await api('/api/trace/share?id=' + it.id + '&key=' + it.key + '&on=' + (on ? 1 : 0) + '&hide=' + (hide ? 1 : 0)); if (r.error) return msg(info, r.error, true); shared = r.shared; hidden = r.hidden; drawShare(); };
+        P.trace.drawShare = drawShare;
+        setup.append(linkRow('Watch (owner)', B + '/trace#' + it.id + '.' + it.key), secretRow('Write key', it.key), setupTabs(it.id, it.key), shareBox,
+          el('div', { class: 'btn-row' },
+            el('button', { class: 'btn btn-quiet', type: 'button', onclick: async () => { await api('/api/trace/log?id=' + it.id + '&key=' + it.key, { events: demo() }); } }, 'Send a test run'),
+            el('button', { class: 'btn btn-quiet', type: 'button', onclick: async () => { if (!confirm('Remove every step from this trace?')) return; await api('/api/trace/clear?id=' + it.id + '&key=' + it.key); open(it); } }, 'Clear'),
+            el('button', { class: 'btn btn-quiet', type: 'button', onclick: async () => { if (!confirm('Delete this trace for good?')) return; await api('/api/trace/delete?id=' + it.id + '&key=' + it.key); store.del('trace', it.id); draw(); cur = null; loop++; view.hidden = true; setup.replaceChildren(); history.replaceState(null, '', location.pathname); } }, 'Delete')));
+        drawShare();
+      } else { document.body.classList.add('t-public'); }
+      poll(++loop);
+    }
+    function demo() {
+      const now = Date.now(), r = 'demo-' + Math.random().toString(36).slice(2, 7);
+      const s = (o, a, b) => ({ run: r, start: now - 9000 + a, end: now - 9000 + b, ...o });
+      return [
+        s({ id: 'root', type: 'agent', name: 'trip planner' }, 0, 8600),
+        s({ id: 'p1', parent: 'root', type: 'llm', name: 'plan', model: 'claude-sonnet-5-5', input: 'Plan a weekend in Lisbon under $600', output: 'I will search flights, then hotels.', tokens_in: 812, tokens_out: 96 }, 50, 1300),
+        s({ id: 't1', parent: 'root', type: 'tool', name: 'search_flights', input: { from: 'MAD', to: 'LIS' }, output: '3 flights from $89' }, 1350, 2400),
+        s({ id: 't2', parent: 'root', type: 'tool', name: 'search_hotels', input: { city: 'Lisbon' }, error: 'timeout after 5s' }, 2450, 7450),
+        s({ id: 'p2', parent: 'root', type: 'llm', name: 'answer', model: 'claude-sonnet-5-5', input: 'Hotel search failed. Answer with flights only.', output: 'Fly MAD to LIS for $89. Hotel search is down, try again soon.', tokens_in: 1430, tokens_out: 210 }, 7500, 8550),
+      ];
+    }
+    async function poll(my) {
+      while (my === loop && cur) {
+        const r = await api('/api/trace/' + cur.id + '?' + (cur.key ? 'key=' + cur.key + '&' : '') + 'since=' + since + '&wait=' + (since ? 20 : 0));
+        if (my !== loop) return;
+        if (r.error) { msg(info, r.error, true); if (r._status === 404 || r._status === 403) { view.hidden = true; return; } await new Promise(x => setTimeout(x, 5000)); continue; }
+        msg(info, '');
+        if (!since && cur.key) { shared = r.shared; hidden = r.hidden; P.trace.drawShare && P.trace.drawShare(); }
+        if (r.title && !cur.key) $('#t-title').textContent = r.title;
+        note.hidden = !r.note; note.textContent = r.note || '';
+        for (const e of r.events) { const k = e.run + '\u0000' + e.sid; if (!steps.has(k)) order.push(k); const old = steps.get(k) || {}; steps.set(k, { ...old, ...e }); }
+        if (r.events.length || !since) render();
+        since = r.last || since;
+        if (!r.more && !r.events.length && !since) await new Promise(x => setTimeout(x, 3000));
+      }
+    }
+    function render() {
+      const all = order.map(k => steps.get(k));
+      const runs = [...new Set(all.map(e => e.run))];
+      if (!run || !runs.includes(run)) run = runs[runs.length - 1] || '';
+      runSel.hidden = runs.length < 2;
+      runSel.replaceChildren(...runs.map((x, i) => { const es = all.filter(e => e.run === x), root = es.find(e => !e.pid) || es[0]; return el('option', { value: x, selected: x === run }, 'Run ' + (i + 1) + ': ' + (root ? root.n : x) + ' (' + es.length + ')'); }));
+      const es = all.filter(e => e.run === run);
+      const t0 = Math.min(...es.map(e => e.t0 ?? e.t1)), t1 = Math.max(...es.map(e => e.t1 ?? e.t0)), span = Math.max(1, t1 - t0);
+      const sum = es.reduce((s, e) => { s.ti += e.ti || 0; s.to += e.to || 0; s.c += e.c || 0; if (e.k === 'llm') s.llm++; if (e.k === 'tool') s.tool++; if (e.st === 'error' || e.k === 'error') s.err++; if (e.ce) s.est = 1; return s; }, { ti: 0, to: 0, c: 0, llm: 0, tool: 0, err: 0, est: 0 });
+      stats.replaceChildren(...[['Duration', es.length ? fmtMs(t1 - t0) : '–'], ['Steps', es.length], ['LLM calls', sum.llm], ['Tool calls', sum.tool], ['Errors', sum.err, sum.err ? 'bad' : ''], ['Tokens in / out', fmtN(sum.ti) + ' / ' + fmtN(sum.to)], ['Cost', fmtC(sum.c) + (sum.est ? '*' : ''), '', sum.est ? 'Starred: estimated from Claude list prices' : '']].map(([a, b, c, t]) => el('div', { class: 't-stat ' + (c || ''), title: t || null }, el('span', { text: a }), el('b', { text: String(b) }))));
+      // tree order: children follow parents
+      const ids = new Map(es.map(e => [e.sid, e])), kids = new Map();
+      for (const e of es) { const p = e.pid && ids.has(e.pid) ? e.pid : ''; if (!kids.has(p)) kids.set(p, []); kids.get(p).push(e); }
+      const rows = []; const walk = (p, d) => { for (const e of (kids.get(p) || []).sort((a, b) => (a.t0 ?? 0) - (b.t0 ?? 0) || a.id - b.id)) { rows.push([e, d]); if (d < 12) walk(e.sid, d + 1); } }; walk('', 0);
+      const show = rows.filter(([e]) => filter === 'all' || (filter === 'error' ? e.st === 'error' || e.k === 'error' : e.k === filter));
+      list.replaceChildren(...(show.length ? show.map(([e, d]) => {
+        const bad = e.st === 'error' || e.k === 'error', left = ((e.t0 ?? e.t1) - t0) / span * 100, w = Math.max(0.6, ((e.t1 ?? e.t0) - (e.t0 ?? e.t1)) / span * 100);
+        return el('li', { class: 't-row' + (bad ? ' t-bad' : '') + (sel === e ? ' t-sel' : ''), tabindex: '0', onclick: () => pick(e), onkeydown: ev => { if (ev.key === 'Enter') pick(e); } },
+          el('div', { class: 't-name', style: 'padding-left:' + (d * 14) + 'px' }, el('span', { class: 't-kind t-k-' + e.k, text: e.k }), el('span', { class: 't-n', text: e.n || e.k }), e.st === 'running' ? el('span', { class: 'k-dot', title: 'running' }) : null),
+          el('div', { class: 't-bar' }, el('i', { style: 'left:' + Math.min(99.4, left).toFixed(2) + '%;width:' + Math.min(100 - left, w).toFixed(2) + '%' })),
+          el('div', { class: 't-meta' }, (e.t1 != null && e.t0 != null ? fmtMs(e.t1 - e.t0) : '') + (e.ti || e.to ? ' · ' + fmtN((e.ti || 0) + (e.to || 0)) + ' tok' : '') + (e.c ? ' · ' + fmtC(e.c) : '')));
+      }) : [el('li', { class: 'k-empty' }, es.length ? 'No steps match this filter.' : 'Waiting for the first step…')]));
+      if (sel) { const k = sel.run + '\u0000' + sel.sid; if (steps.get(k) !== sel) { sel = steps.get(k); pick(sel, true); } }
+    }
+    function pick(e, quiet) {
+      sel = e; if (!quiet) $$('.t-row', list).forEach(r => r.classList.remove('t-sel'));
+      const box = el('div', {});
+      box.append(el('h3', { text: e.n || e.k }), el('p', { class: 'soft' }, [e.k, e.m, e.t1 != null && e.t0 != null ? fmtMs(e.t1 - e.t0) : null, e.ti != null ? e.ti + ' in' : null, e.to != null ? e.to + ' out' : null, e.c ? fmtC(e.c) + (e.ce ? ' (estimate)' : '') : null, e.sv].filter(Boolean).join(' · ')));
+      if (e.err) box.append(el('h4', { text: 'Error' }), el('pre', { class: 't-err', text: e.err }));
+      if (e.in) box.append(el('h4', { text: 'Input' }), el('pre', { text: pretty(e.in) }));
+      if (e.out) box.append(el('h4', { text: 'Output' }), el('pre', { text: pretty(e.out) }));
+      if (e.a) box.append(el('h4', { text: 'Attributes' }), el('pre', { text: pretty(e.a) }));
+      box.append(el('p', { class: 'soft t-ids', text: 'step ' + e.sid + (e.pid ? ' · parent ' + e.pid : '') + ' · run ' + e.run + (e.t0 ? ' · ' + new Date(e.t0).toLocaleTimeString() : '') }));
+      detail.replaceChildren(box); render();
+    }
+    runSel.onchange = () => { run = runSel.value; sel = null; render(); };
+    $$('#t-filter button').forEach(b => b.onclick = () => { filter = b.dataset.f; $$('#t-filter button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+    $('#t-firsterr').onclick = () => { const e = order.map(k => steps.get(k)).filter(e => e.run === run).sort((a, b) => (a.t0 ?? 0) - (b.t0 ?? 0)).find(e => e.st === 'error' || e.k === 'error'); if (!e) return msg(info, 'No errors in this run.'); filter = 'all'; pick(e); $('.t-sel', list)?.scrollIntoView({ block: 'center' }); };
+    $('#k-new').onclick = async () => {
+      const b = $('#k-new'); b.disabled = true;
+      const r = await api('/api/trace/new?title=' + encodeURIComponent($('#t-name').value.trim() || 'Agent run') + '&days=' + $('#k-days').value);
+      b.disabled = false; if (r.error) return msg(info, r.error, true);
+      const it = { id: r.id, key: r.key, title: $('#t-name').value.trim() || 'Agent run', label: $('#t-name').value.trim() || 'Agent run', at: new Date().toISOString() };
+      store.add('trace', it); draw(); open(it);
+    };
+    const h = location.hash.match(/^#([a-z0-9]{12})(?:\.(wzk_[a-z0-9]{24}))?$/);
+    if (h) { const known = store.get('trace').find(x => x.id === h[1]); open(h[2] ? { id: h[1], key: h[2], title: known?.title } : { id: h[1] }); }
+  };
+
   if (P[kit]) P[kit]();
 })();

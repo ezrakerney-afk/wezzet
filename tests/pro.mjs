@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS reports (kind TEXT, target_id INTEGER, voter TEXT, cr
 for (const n of ["Alpha Club", "Beta Club"]) { const r = await call("/api/forum/communities", { name: n }, {}, "4.4.4.4"); assert.equal(r.s, 201, JSON.stringify(r)); }
 const c3 = await call("/api/forum/communities", { name: "Gamma Club" }, {}, "4.4.4.4");
 assert.equal(c3.s, 429); assert.equal(c3.limit, true); assert.match(c3.error, /Free accounts can run 2/);
-assert.deepEqual((await call("/api/chat/account")).plan.caps, { communities: 2, acFilesDay: 25, chatStore: 50, remoteDevices: 3 });
+assert.deepEqual((await call("/api/chat/account")).plan.caps, { communities: 2, acFilesDay: 25, chatStore: 50, remoteDevices: 3, traceEvents: 2000 });
 
 // ---- AI Comms: 7 linked agents online at once ----
 const toks = [];

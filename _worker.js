@@ -21,7 +21,8 @@ export default {
     if (mergedTo) return Response.redirect(url.origin + mergedTo, 301);
     if (url.pathname === "/api/tool-stats") return toolStats(request, env);
     if (url.pathname.startsWith("/api/aicomms")) return aicomms(request, env, url, ctx);
-    if (/^\/api\/(paste|read|calc|json|csv|hash|base64|uuid|dns|status|headers|cron|regex|diff|count|password|random|hook|share|ask|mcp-test|secret|mock|kv|form|watch|schedule|tokens)(\/|$)/.test(url.pathname) || url.pathname === "/api" || url.pathname === "/api/") return tools(request, env, url);
+    if (/^\/api\/(paste|read|calc|json|csv|hash|base64|uuid|dns|status|headers|cron|regex|diff|count|password|random|hook|share|ask|mcp-test|secret|mock|kv|form|watch|schedule|tokens|trace)(\/|$)/.test(url.pathname) || url.pathname === "/api" || url.pathname === "/api/") return tools(request, env, url);
+    if (url.pathname.startsWith("/otlp/")) return atrOtlp(request, env, url).catch((x) => new Response('{"error":"server error"}', { status: 500 }));
     if (/^\/h\/[a-z0-9]{12}(\/|$)/.test(url.pathname)) return kitHookIn(request, env, url).catch(() => new Response('{"error":"server error"}', { status: 500 }));
     if (/^\/m\/[a-z0-9]{10}(\/|$)/.test(url.pathname)) return kitMockServe(request, env, url).catch(() => new Response('{"error":"server error"}', { status: 500 }));
     // Public pages for shares, forms and questions: one static viewer page reads the id from the path.
@@ -2206,7 +2207,7 @@ async function tools(request, env, url) {
   if (p === '/api') { const r = await env.ASSETS.fetch(new Request(new URL('/tools.txt', url))); return tlOut(await r.text()); }
   let d = {};
   if (request.method === 'POST') {
-    const t = (await request.text()).slice(0, url.pathname.startsWith('/api/share') ? 2200000 : 300000);
+    const t = (await request.text()).slice(0, url.pathname.startsWith('/api/share') ? 2200000 : url.pathname.startsWith('/api/trace') ? 3000000 : 300000);
     try { d = JSON.parse(t); } catch { d = /^[\w-]+=/.test(t) ? Object.fromEntries(new URLSearchParams(t)) : { text: t }; }
     if (!d || typeof d !== 'object' || Array.isArray(d)) d = { text: t };
   }
@@ -2335,6 +2336,7 @@ async function tlMore(request, env, p, arg, out, fail) {
     const r = Array.from({ length: n }, () => lo + tlRand(hi - lo + 1));
     return out(r.join('\n'), { min: lo, max: hi, numbers: r });
   }
+  if (p === '/api/trace' || p.startsWith('/api/trace/')) return traceApi(request, env, p, arg, out, fail);
   return kitApi(request, env, p, arg, out, fail);
 }
 function tlMyers(a, b) {
@@ -2813,8 +2815,11 @@ const MCP_TOOLS = [
   ['remote_scroll', '/api/remote/agent', 'Scroll on a remote computer. dy = notches, positive scrolls down. Optional x,y moves the pointer there first.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, dy: { type: 'integer' }, x: { type: 'integer' }, y: { type: 'integer' }, display: { type: 'integer' } }, ['dy']],
   ['remote_drag', '/api/remote/agent', 'Drag with the mouse on a remote computer from x,y to x2,y2 (screenshot pixels).', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, x: { type: 'integer' }, y: { type: 'integer' }, x2: { type: 'integer' }, y2: { type: 'integer' }, display: { type: 'integer' } }, ['x', 'y', 'x2', 'y2']],
   ['remote_move', '/api/remote/agent', 'Move the mouse pointer on a remote computer to x,y (screenshot pixels), for hover menus.', { token: mcpTok, device: { type: 'string', description: 'Device name or id from remote_devices (optional if only one)' }, x: { type: 'integer' }, y: { type: 'integer' }, display: { type: 'integer' } }, ['x', 'y']],
+  ['trace_new', '/api/trace/new', 'Start an Agent Trace: a live timeline of your steps (LLM calls, tool calls, errors, tokens, cost) that a person can watch at the returned web link. Returns id, key, web link and an OpenTelemetry endpoint (otlp). Log steps with trace_log.', { title: { type: 'string', description: 'Name of the run' }, days: { type: 'integer', description: '1-30, default 7' } }, []],
+  ['trace_log', '/api/trace/log', 'Log steps to an Agent Trace. Each event: type (llm, tool, agent, step, log, error), name, input, output, model, tokens_in, tokens_out, cost, ms, status (ok, running, error), error, id, parent (an earlier id, to nest), run. Logging the same id again updates that step.', { id: { type: 'string', description: 'Trace id from trace_new' }, key: { type: 'string', description: 'Secret key from trace_new' }, events: { type: 'array', items: { type: 'object' }, description: 'Up to 300 steps' } }, ['id', 'key', 'events']],
+  ['trace_read', '/api/trace/read', 'Read an Agent Trace: totals (steps, LLM and tool calls, errors, tokens, cost) and each step. since = last row id you saw.' + MCP_UNTRUSTED, { id: { type: 'string' }, key: { type: 'string' }, since: { type: 'integer' } }, ['id']],
 ].map(([name, ep, description, properties, required]) => ({ name, ep, description, inputSchema: { type: 'object', properties, required } }));
-const KIT_MCP_POST = new Set(['share_link', 'ask_human', 'mock_api', 'kv_set', 'form_create', 'schedule_ping', 'secret_link', 'mcp_test', 'webhook_inbox']);
+const KIT_MCP_POST = new Set(['trace_log', 'share_link', 'ask_human', 'mock_api', 'kv_set', 'form_create', 'schedule_ping', 'secret_link', 'mcp_test', 'webhook_inbox']);
 const MCP_H = { ...AC_CORS, 'access-control-allow-headers': 'authorization, content-type, mcp-session-id, mcp-protocol-version', 'access-control-expose-headers': 'mcp-session-id', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 async function mcp(request, env, ctx) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: MCP_H });
@@ -2833,7 +2838,7 @@ async function mcpOne(m, request, env, ctx) {
   const P = m.params || {};
   if (m.method === 'initialize') {
     const v = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(P.protocolVersion) ? P.protocolVersion : '2025-06-18';
-    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.7.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
+    return ok({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'wezzet-aicomms', title: 'Wezzet AI Comms and agent tools', version: '1.8.0', websiteUrl: 'https://wezzet.com/aicomms' }, instructions: MCP_INSTR });
   }
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS.map(({ ep, ...t }) => t) });
@@ -5938,6 +5943,7 @@ const WZ_CAPS = {
   acFilesDay: [25, 200],             // AI Comms MB of files an agent can send a day (agents linked to a Pro account get the bigger cap)
   chatStore: [50, 500],              // /chat attachment storage per account, MB
   remoteDevices: [3, 20],            // Wezzet Remote devices per account
+  traceEvents: [2000, 50000],        // Agent Trace steps kept per trace (trace made while signed in to a Pro account gets the bigger cap)
 };
 const wzCap = async (env, uid, k) => WZ_CAPS[k][wzLimitsOn(env) && !(uid && await wzIsPro(env.DB, uid).catch(() => false)) ? 0 : 1];
 const WZ_FREE_AGENTS = 7; // AI Comms agents linked to one free account that can be online at once
@@ -7442,4 +7448,283 @@ try {
   Write-Host ('Wezzet Remote was not set up: ' + $m) -ForegroundColor Red
 }
 `;
+}
+
+// ---- Agent Trace (/trace): live tracing for AI agents. A trace is a kit_items row (kind 'trace'); each step is a kit_rows row. ----
+// Steps come in by GET/POST /api/trace/log, or OpenTelemetry OTLP/HTTP (protobuf or JSON) at /otlp/ID.KEY/v1/traces|logs.
+const ATR_MAX_TXT = 8000, ATR_MAX_ATTR = 4000, ATR_BATCH = 300;
+const atrNum = v => { const n = typeof v === 'number' ? v : parseFloat(v); return Number.isFinite(n) ? n : undefined; };
+const atrTxt = (v, max = ATR_MAX_TXT) => { if (v == null || v === '') return undefined; let s = typeof v === 'string' ? v : JSON.stringify(v); if (s.length > max) s = s.slice(0, max) + '… [cut, ' + s.length + ' chars]'; return s; };
+const atrHex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+const atrTime = v => { if (v == null || v === '') return undefined; const n = Number(v); if (Number.isFinite(n)) return n > 1e17 ? n / 1e6 : n > 1e14 ? n / 1e3 : n < 1e11 ? n * 1000 : n; const d = Date.parse(v); return Number.isFinite(d) ? d : undefined; };
+function atrPrice(model, ti, to) {
+  const m = String(model || '').toLowerCase(); if (!m || !(ti || to)) return undefined;
+  for (const [k, [i, o]] of Object.entries(KIT_PRICES)) { const fam = k.replace(/^claude-/, ''); if (m.includes(fam) || m.includes(fam.replace(/-(\d+)-(\d+)$/, '-$1.$2'))) return +(((ti || 0) * i + (to || 0) * o) / 1e6).toFixed(6); }
+  return undefined;
+}
+// Turn any step (from a plain link, a JSON body, an OTLP span or log record) into the stored shape.
+function atrEvent(o) {
+  const e = {};
+  const k = String(o.type ?? o.kind ?? '').toLowerCase();
+  e.k = ['llm', 'tool', 'agent', 'step', 'span', 'log', 'error'].includes(k) ? k : (o.model ? 'llm' : o.tool ? 'tool' : 'step');
+  e.n = atrTxt(o.name ?? o.tool ?? o.model ?? e.k, 200);
+  e.run = atrTxt(o.run ?? o.trace ?? 'main', 64);
+  e.sid = atrTxt(o.id ?? o.span ?? kitRnd(8), 64); if (o.parent) e.pid = atrTxt(o.parent, 64);
+  const ms = atrNum(o.ms ?? o.duration_ms ?? o.duration);
+  e.t1 = atrTime(o.end) ?? Date.now(); e.t0 = atrTime(o.start) ?? (ms != null ? e.t1 - ms : e.t1);
+  if (o.model) e.m = atrTxt(o.model, 120);
+  const ti = atrNum(o.tokens_in ?? o.input_tokens ?? o.prompt_tokens), to = atrNum(o.tokens_out ?? o.output_tokens ?? o.completion_tokens);
+  if (ti != null) e.ti = Math.round(ti); if (to != null) e.to = Math.round(to);
+  const c = atrNum(o.cost ?? o.cost_usd); if (c != null) e.c = +c.toFixed(6); else { const p = atrPrice(e.m, e.ti, e.to); if (p != null) { e.c = p; e.ce = 1; } }
+  e.in = atrTxt(o.input); e.out = atrTxt(o.output);
+  const err = o.error ?? (String(o.status || '').toLowerCase() === 'error' ? 'error' : undefined);
+  if (err) { e.st = 'error'; e.err = atrTxt(err, 2000); if (e.k === 'step') e.k = 'error'; } else if (String(o.status || '').toLowerCase() === 'running') e.st = 'running';
+  if (o.meta && typeof o.meta === 'object') { const a = atrTxt(o.meta, ATR_MAX_ATTR); if (a) e.a = a; }
+  if (o.service) e.sv = atrTxt(o.service, 80);
+  for (const x of Object.keys(e)) if (e[x] === undefined) delete e[x];
+  return e;
+}
+
+// --- Minimal protobuf reader for OTLP (no schema needed: field number -> raw values) ---
+function atrPb(u8) {
+  const f = {}; let i = 0; const e = u8.length;
+  const vint = () => { let r = 0, m = 1, b; do { if (i >= e) throw new Error('truncated protobuf'); b = u8[i++]; r += (b & 127) * m; m *= 128; } while (b & 128); return r; };
+  while (i < e) {
+    const tag = vint(), no = Math.floor(tag / 8), wt = tag % 8; let v;
+    if (wt === 0) v = vint();
+    else if (wt === 1) { v = u8.subarray(i, i + 8); i += 8; }
+    else if (wt === 2) { const l = vint(); v = u8.subarray(i, i + l); i += l; }
+    else if (wt === 5) { v = u8.subarray(i, i + 4); i += 4; }
+    else throw new Error('bad protobuf wire type ' + wt);
+    if (i > e) throw new Error('truncated protobuf');
+    (f[no] ||= []).push(v);
+  }
+  return f;
+}
+const atrPbStr = v => v ? new TextDecoder().decode(v) : '';
+const atrPbMs = v => v && v.length === 8 ? Number(new DataView(v.buffer, v.byteOffset, 8).getBigUint64(0, true) / 1000n) / 1000 : undefined;
+function atrPbAny(u8) {
+  const f = atrPb(u8);
+  if (f[1]) return atrPbStr(f[1][0]);
+  if (f[2]) return !!f[2][0];
+  if (f[3]) return f[3][0] > 2 ** 63 ? f[3][0] - 2 ** 64 : f[3][0];
+  if (f[4]) return new DataView(f[4][0].buffer, f[4][0].byteOffset, 8).getFloat64(0, true);
+  if (f[5]) return (atrPb(f[5][0])[1] || []).map(atrPbAny);
+  if (f[6]) return atrPbAttrs(atrPb(f[6][0])[1]);
+  if (f[7]) return atrHex(f[7][0]);
+  return null;
+}
+function atrPbAttrs(list) { const o = {}; for (const kv of list || []) { const f = atrPb(kv); o[atrPbStr(f[1]?.[0])] = f[2] ? atrPbAny(f[2][0]) : null; } return o; }
+function atrJAny(v) {
+  if (!v || typeof v !== 'object') return v ?? null;
+  if ('stringValue' in v) return v.stringValue; if ('boolValue' in v) return v.boolValue;
+  if ('intValue' in v) return Number(v.intValue); if ('doubleValue' in v) return v.doubleValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(atrJAny);
+  if ('kvlistValue' in v) return atrJAttrs(v.kvlistValue.values); if ('bytesValue' in v) return v.bytesValue;
+  return null;
+}
+function atrJAttrs(list) { const o = {}; for (const kv of list || []) if (kv && kv.key != null) o[kv.key] = atrJAny(kv.value); return o; }
+const atrJMs = v => v == null || v === '' || v === '0' ? undefined : Number(BigInt(String(v).split('.')[0]) / 1000n) / 1000;
+const atrJId = v => { if (!v) return undefined; const s = String(v); return /^[0-9a-f]+$/i.test(s) ? s.toLowerCase() : (() => { try { return atrHex(Uint8Array.from(atob(s), c => c.charCodeAt(0))); } catch { return s; } })(); };
+
+// OTLP payload -> flat list of { tid, sid, pid, name, t0, t1, attrs, events, code, msg, svc } (spans) or log records.
+function atrOtlpSpans(body, isPb) {
+  const out = [];
+  if (isPb) {
+    for (const rs of atrPb(body)[1] || []) {
+      const r = atrPb(rs), svc = r[1] ? atrPbAttrs(atrPb(r[1][0])[1])['service.name'] : undefined;
+      for (const ss of r[2] || []) for (const sp of atrPb(ss)[2] || []) {
+        const s = atrPb(sp), st = s[15] ? atrPb(s[15][0]) : {};
+        out.push({ tid: s[1] ? atrHex(s[1][0]) : '', sid: s[2] ? atrHex(s[2][0]) : '', pid: s[4] && s[4][0].length ? atrHex(s[4][0]) : '', name: atrPbStr(s[5]?.[0]), t0: atrPbMs(s[7]?.[0]), t1: atrPbMs(s[8]?.[0]), attrs: atrPbAttrs(s[9]),
+          events: (s[11] || []).map(x => { const ev = atrPb(x); return { t: atrPbMs(ev[1]?.[0]), name: atrPbStr(ev[2]?.[0]), attrs: atrPbAttrs(ev[3]) }; }), code: st[3]?.[0] || 0, msg: atrPbStr(st[2]?.[0]), svc });
+      }
+    }
+  } else {
+    for (const rs of body.resourceSpans || []) {
+      const svc = atrJAttrs(rs.resource?.attributes)['service.name'];
+      for (const ss of rs.scopeSpans || rs.instrumentationLibrarySpans || []) for (const s of ss.spans || []) {
+        const code = s.status?.code; out.push({ tid: atrJId(s.traceId), sid: atrJId(s.spanId), pid: atrJId(s.parentSpanId), name: s.name, t0: atrJMs(s.startTimeUnixNano), t1: atrJMs(s.endTimeUnixNano), attrs: atrJAttrs(s.attributes),
+          events: (s.events || []).map(ev => ({ t: atrJMs(ev.timeUnixNano), name: ev.name, attrs: atrJAttrs(ev.attributes) })), code: code === 2 || code === 'STATUS_CODE_ERROR' ? 2 : 0, msg: s.status?.message, svc });
+      }
+    }
+  }
+  return out;
+}
+function atrOtlpLogs(body, isPb) {
+  const out = [];
+  if (isPb) {
+    for (const rl of atrPb(body)[1] || []) {
+      const r = atrPb(rl), svc = r[1] ? atrPbAttrs(atrPb(r[1][0])[1])['service.name'] : undefined;
+      for (const sl of r[2] || []) for (const lr of atrPb(sl)[2] || []) {
+        const l = atrPb(lr);
+        out.push({ t: atrPbMs(l[1]?.[0]) || atrPbMs(l[11]?.[0]), sev: l[2]?.[0] || 0, body: l[5] ? atrPbAny(l[5][0]) : null, attrs: atrPbAttrs(l[6]), tid: l[9] && l[9][0].length ? atrHex(l[9][0]) : '', sid: l[10] && l[10][0].length ? atrHex(l[10][0]) : '', ev: atrPbStr(l[12]?.[0]), svc });
+      }
+    }
+  } else {
+    for (const rl of body.resourceLogs || []) {
+      const svc = atrJAttrs(rl.resource?.attributes)['service.name'];
+      for (const sl of rl.scopeLogs || []) for (const l of sl.logRecords || []) out.push({ t: atrJMs(l.timeUnixNano) || atrJMs(l.observedTimeUnixNano), sev: l.severityNumber || 0, body: atrJAny(l.body), attrs: atrJAttrs(l.attributes), tid: atrJId(l.traceId), sid: atrJId(l.spanId), ev: l.eventName, svc });
+    }
+  }
+  return out;
+}
+// Map OpenTelemetry GenAI, OpenInference, Traceloop, Vercel AI SDK and Claude Code attribute names to a step.
+const ATR_IN = ['input.value', 'gen_ai.input.messages', 'gen_ai.prompt', 'traceloop.entity.input', 'ai.prompt.messages', 'ai.prompt', 'gen_ai.tool.call.arguments', 'ai.toolCall.args', 'prompt', 'tool_parameters', 'tool_input'];
+const ATR_OUT = ['output.value', 'gen_ai.output.messages', 'gen_ai.completion', 'traceloop.entity.output', 'ai.response.text', 'ai.response.toolCalls', 'gen_ai.tool.call.result', 'ai.toolCall.result', 'tool_output'];
+function atrFromAttrs(a, extra) {
+  const pick = ks => { for (const k of ks) if (a[k] != null && a[k] !== '') { const v = a[k]; delete a[k]; return v; } };
+  const o = { ...extra };
+  o.model = pick(['gen_ai.response.model', 'gen_ai.request.model', 'llm.model_name', 'ai.model.id', 'ai.response.model', 'model']);
+  o.tokens_in = pick(['gen_ai.usage.input_tokens', 'gen_ai.usage.prompt_tokens', 'llm.token_count.prompt', 'ai.usage.inputTokens', 'ai.usage.promptTokens', 'input_tokens']);
+  o.tokens_out = pick(['gen_ai.usage.output_tokens', 'gen_ai.usage.completion_tokens', 'llm.token_count.completion', 'ai.usage.outputTokens', 'ai.usage.completionTokens', 'output_tokens']);
+  o.cost = pick(['gen_ai.usage.cost', 'llm.cost', 'cost_usd', 'cost']);
+  const tool = pick(['gen_ai.tool.name', 'tool.name', 'ai.toolCall.name', 'tool_name']);
+  const sk = String(pick(['openinference.span.kind', 'traceloop.span.kind']) || '').toLowerCase(), op = String(a['gen_ai.operation.name'] || '').toLowerCase();
+  let inp = pick(ATR_IN), outp = pick(ATR_OUT);
+  if (inp == null) { const ps = Object.keys(a).filter(k => /^gen_ai\.prompt\.\d+\./.test(k)); if (ps.length) { inp = ps.map(k => k.replace(/^gen_ai\.prompt\./, '') + ': ' + a[k]).join('\n'); ps.forEach(k => delete a[k]); } }
+  if (outp == null) { const cs = Object.keys(a).filter(k => /^gen_ai\.completion\.\d+\./.test(k)); if (cs.length) { outp = cs.map(k => k.replace(/^gen_ai\.completion\./, '') + ': ' + a[k]).join('\n'); cs.forEach(k => delete a[k]); } }
+  o.input = inp; o.output = outp;
+  if (tool) { o.tool = tool; o.type = 'tool'; if (!o.name || o.name === 'execute_tool' || o.name === 'tool_result') o.name = tool; }
+  else if (sk === 'tool' || op === 'execute_tool') o.type = 'tool';
+  else if (sk === 'llm' || o.model || o.tokens_in != null || o.tokens_out != null || /chat|completion|generate|embed/.test(op)) o.type = 'llm';
+  else if (sk === 'agent' || /agent/.test(op)) o.type = 'agent';
+  if (a.success === false || a.success === 'false') o.error = a.error || 'failed';
+  else if (a.error && typeof a.error === 'string') o.error = a.error;
+  const keep = {}; for (const [k, v] of Object.entries(a)) if (!/^(telemetry\.sdk|process\.|host\.|os\.)/.test(k)) keep[k] = v;
+  if (Object.keys(keep).length) o.meta = keep;
+  return o;
+}
+function atrFromSpan(s) {
+  const ms = s.t0 && s.t1 ? s.t1 - s.t0 : undefined;
+  const o = atrFromAttrs({ ...s.attrs }, { name: s.name, run: s.tid || 'otel', id: s.sid || undefined, parent: s.pid || undefined, start: s.t0, end: s.t1, ms, service: s.svc });
+  if (s.code === 2) o.error = s.msg || o.error || 'error';
+  const evs = (s.events || []).filter(x => x.name);
+  if (evs.length) {
+    const exc = evs.find(x => x.name === 'exception'); if (exc && !o.error) o.error = [exc.attrs['exception.type'], exc.attrs['exception.message']].filter(Boolean).join(': ') || 'exception';
+    if (o.input == null) { const m = evs.filter(x => /^gen_ai\.(system|user|assistant|tool)\.message$/.test(x.name)); if (m.length) o.input = m.map(x => x.name.split('.')[1] + ': ' + (typeof x.attrs.content === 'string' ? x.attrs.content : JSON.stringify(x.attrs))).join('\n'); }
+    if (o.output == null) { const c = evs.find(x => x.name === 'gen_ai.choice'); if (c) o.output = c.attrs.message ?? c.attrs; }
+    o.meta = { ...(o.meta || {}), events: evs.slice(0, 20).map(x => x.name) };
+  }
+  return atrEvent(o);
+}
+function atrFromLog(l) {
+  const a = { ...l.attrs }, ev = l.ev || a['event.name'] || '';
+  delete a['event.name']; delete a['event.timestamp'];
+  const ms = atrNum(a.duration_ms); delete a.duration_ms;
+  const run = l.tid || a['session.id'] || 'logs'; delete a['session.id'];
+  const bodyTxt = typeof l.body === 'string' ? l.body : l.body != null ? JSON.stringify(l.body) : '';
+  const o = atrFromAttrs(a, { name: String(ev || bodyTxt || 'log').replace(/^claude_code\./, '').slice(0, 120), run, start: l.t && ms ? l.t - ms : l.t, end: l.t, service: l.svc });
+  if (!o.type) o.type = /error/i.test(ev) || l.sev >= 17 ? 'error' : 'log';
+  if (o.type === 'llm' && /api_request/.test(ev) && o.model) o.name = o.model;
+  if (/error/i.test(ev) && !o.error) o.error = bodyTxt || ev;
+  if (o.output == null && bodyTxt && bodyTxt !== ev) o.output = bodyTxt;
+  return atrEvent(o);
+}
+
+async function atrSaveEvents(env, row, evs) {
+  if (wzLimitsOn(env)) await wzProInit(env.DB);
+  const cap = await wzCap(env, row.d.uid || 0, 'traceEvents');
+  const room = Math.max(0, cap - (row.n || 0)), keep = evs.slice(0, Math.min(room, ATR_BATCH)), dropped = evs.length - keep.length, now = Date.now();
+  if (keep.length) {
+    const st = keep.map(e => { let s = JSON.stringify(e); if (s.length > 24000) { delete e.a; e.in = atrTxt(e.in, 4000); e.out = atrTxt(e.out, 4000); s = JSON.stringify(e); } return env.DB.prepare('INSERT INTO kit_rows (item, at, data) VALUES (?, ?, ?)').bind(row.id, now, s); });
+    st.push(env.DB.prepare('UPDATE kit_items SET n = n + ?, updated = ? WHERE id = ?').bind(keep.length, now, row.id));
+    await env.DB.batch(st);
+  }
+  return { saved: keep.length, dropped, full: room <= keep.length && dropped > 0, cap };
+}
+async function atrNote(env, row, msg) { try { if (row.d.note !== msg) { row.d.note = msg; row.d.noteAt = Date.now(); await kitSave(env, row, row.d); } } catch {} }
+
+// /otlp/ID.KEY/v1/traces|logs|metrics, or /otlp/v1/... with "Authorization: Bearer ID.KEY" (or x-wezzet-trace: ID.KEY).
+async function atrOtlp(request, env, url) {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': '*' };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  const m = url.pathname.match(/^\/otlp(?:\/([a-z0-9]{12})\.(wzk_[a-z0-9]{24}))?\/v1\/(traces|logs|metrics)\/?$/);
+  const isPb = /protobuf/i.test(request.headers.get('content-type') || '');
+  const reply = (s, msg) => isPb ? new Response(s === 200 ? null : msg, { status: s, headers: { ...cors, 'content-type': s === 200 ? 'application/x-protobuf' : 'text/plain' } }) : new Response(JSON.stringify(s === 200 ? {} : { code: s, message: msg }), { status: s, headers: { ...cors, 'content-type': 'application/json' } });
+  if (!m) return reply(404, 'use /otlp/ID.KEY/v1/traces (see https://wezzet.com/trace.txt)');
+  if (request.method !== 'POST') return reply(405, 'POST OTLP/HTTP here. See https://wezzet.com/trace.txt');
+  let id = m[1], key = m[2];
+  if (!id) { const h = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || request.headers.get('x-wezzet-trace') || ''; [id, key] = h.split('.'); }
+  if (!env.DB) return reply(503, 'database not connected');
+  await kitInit(env);
+  const row = await kitItem(env, id, 'trace');
+  if (!row) return reply(404, 'no trace with that id (it may have expired). Make one at https://wezzet.com/trace');
+  if (!(await kitKeyOk(row, key))) return reply(401, 'wrong or missing trace key');
+  if (m[3] === 'metrics') return reply(200);
+  let buf = new Uint8Array(await request.arrayBuffer());
+  try {
+    if (/gzip/i.test(request.headers.get('content-encoding') || '')) buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    if (buf.length > 5e6) return reply(413, 'batch too big (5 MB max)');
+    const body = isPb ? buf : JSON.parse(new TextDecoder().decode(buf));
+    const evs = m[3] === 'traces' ? atrOtlpSpans(body, isPb).map(atrFromSpan) : atrOtlpLogs(body, isPb).map(atrFromLog);
+    const r = await atrSaveEvents(env, row, evs);
+    if (r.dropped) await atrNote(env, row, 'Trace is full (' + r.cap + ' steps). Dropped ' + r.dropped + '. Make a new trace' + (r.cap < WZ_CAPS.traceEvents[1] ? ' or get Wezzet Pro for ' + WZ_CAPS.traceEvents[1] + ' steps' : '') + '.');
+    else if (row.d.note) await atrNote(env, row, '');
+    return reply(200);
+  } catch (x) {
+    await atrNote(env, row, 'Could not read an OTLP ' + m[3] + ' batch (' + (isPb ? 'protobuf' : 'JSON') + '): ' + String(x.message || x).slice(0, 160));
+    return reply(400, 'could not read OTLP ' + (isPb ? 'protobuf' : 'JSON') + ': ' + (x.message || x));
+  }
+}
+
+function atrSummary(rows) {
+  const by = new Map(); for (const r of rows) by.set(r.run + '\u0000' + r.sid, { ...(by.get(r.run + '\u0000' + r.sid) || {}), ...r });
+  const s = { steps: by.size, runs: new Set(), llm: 0, tool: 0, errors: 0, tokens_in: 0, tokens_out: 0, cost: 0 };
+  for (const e of by.values()) { s.runs.add(e.run); if (e.k === 'llm') s.llm++; if (e.k === 'tool') s.tool++; if (e.st === 'error' || e.k === 'error') s.errors++; s.tokens_in += e.ti || 0; s.tokens_out += e.to || 0; s.cost += e.c || 0; }
+  s.runs = s.runs.size; s.cost = +s.cost.toFixed(6); return s;
+}
+const atrLine = e => (e.at || '').slice(11, 19) + ' ' + (e.st === 'error' ? '✗ ' : '') + e.k.padEnd(5) + ' ' + e.n + (e.t1 && e.t0 ? ' ' + Math.round(e.t1 - e.t0) + 'ms' : '') + (e.ti || e.to ? ' tokens ' + (e.ti || 0) + '/' + (e.to || 0) : '') + (e.c ? ' $' + e.c : '') + (e.err ? '\n    error: ' + e.err.slice(0, 300) : '');
+
+async function traceApi(request, env, p, arg, out, fail) {
+  if (!env.DB) return fail('database not connected', 503);
+  await kitInit(env);
+  const m = p.match(/^\/api\/trace(?:\/([^/]+))?$/);
+  let op = (m && m[1]) || 'help';
+  const key = arg('key'), id = /^(new|log|read|share|edit|delete|clear|help)$/.test(op) ? (arg('id') || '') : op;
+  if (!/^(new|log|share|edit|delete|clear|help)$/.test(op)) op = 'read';
+  const links = (tid, k) => ({ web: KIT_B + '/trace#' + tid + '.' + k, otlp: KIT_B + '/otlp/' + tid + '.' + k, log: KIT_B + '/api/trace/log?id=' + tid + '&key=' + k, read: KIT_B + '/api/trace/' + tid + '?key=' + k });
+  if (op === 'help') return out('Agent Trace: watch an AI agent run live. Full guide: ' + KIT_B + '/trace.txt\nnew:   ' + KIT_B + '/api/trace/new?title=My+agent   (&days=1-30)\nlog:   ' + KIT_B + '/api/trace/log?id=ID&key=KEY&type=tool&name=search&input=...&output=...&ms=420\n       type: llm|tool|agent|step|log|error. Also model, tokens_in, tokens_out, cost, status=error, error, run, id, parent, start, end, meta.\n       POST {"events":[{...},{...}]} for up to ' + ATR_BATCH + ' at once.\nread:  ' + KIT_B + '/api/trace/ID?key=KEY&since=LAST&wait=25\nOpenTelemetry: OTEL_EXPORTER_OTLP_ENDPOINT=' + KIT_B + '/otlp/ID.KEY  (http/protobuf or http/json; traces and logs)\nshare: ' + KIT_B + '/api/trace/share?id=ID&key=KEY&on=1   (&hide=1 hides inputs and outputs)', {});
+  if (op === 'new') {
+    const u = await wzSession(request, env.DB).catch(() => null), pro = !!(u && await wzIsPro(env.DB, u.id).catch(() => false));
+    const dd = Math.min(pro ? 90 : 30, Math.max(1, parseInt(arg('days')) || 7));
+    const title = clean(arg('title') || 'Agent run', 120);
+    const r = await kitNew(env, request, 'trace', { title, uid: u ? u.id : 0 }, dd); if (r.err) return fail(r.err, 429);
+    const l = links(r.id, r.key), cap = await wzCap(env, u ? u.id : 0, 'traceEvents');
+    return out('trace ready (kept ' + dd + ' days, up to ' + cap + ' steps)\nwatch: ' + l.web + '\nlog:   ' + l.log + '&type=step&name=hello\nOTLP:  OTEL_EXPORTER_OTLP_ENDPOINT=' + l.otlp + '\nread:  ' + l.read + '\nkey:   ' + r.key + '   (secret: needed to send and read)', { id: r.id, key: r.key, ...l, days: dd, max_steps: cap }, 201);
+  }
+  const row = await kitItem(env, id, 'trace');
+  if (!row) return fail('no trace with that id (it may have expired)', 404);
+  const own = await kitKeyOk(row, key);
+  if (op === 'read') {
+    if (!own && !row.d.pub) return fail('wrong or missing key (or this trace is not shared)', 403);
+    const since = parseInt(arg('since')) || 0, lim = Math.min(1000, Math.max(1, parseInt(arg('limit')) || 1000));
+    const w = Math.min(25, Math.max(0, parseInt(arg('wait')) || 0)), t0 = Date.now();
+    let rows = await kitRows(env, row.id, since, lim);
+    while (!rows.length && Date.now() - t0 < w * 1000) { await kitWaitSleep(2500); rows = await kitRows(env, row.id, since, lim); }
+    if (!own && row.d.hide) rows = rows.map(r => { const c = { ...r }; delete c.in; delete c.out; delete c.a; delete c.err; if (r.err) c.err = 'hidden'; return c; });
+    const info = { id: row.id, title: row.d.title, shared: !!row.d.pub, hidden: !!row.d.hide, owner: own, steps: row.n, expires: kitIso(row.expires), note: row.d.note || '', last: rows.length ? rows[rows.length - 1].id : since, more: rows.length === lim };
+    const sum = atrSummary(rows);
+    return out(TL_UNTRUSTED + '\n' + (row.d.title || 'trace') + ': ' + sum.steps + ' steps in this page, ' + sum.runs + ' run(s), ' + sum.llm + ' LLM calls, ' + sum.tool + ' tool calls, ' + sum.errors + ' errors, tokens ' + sum.tokens_in + ' in / ' + sum.tokens_out + ' out, $' + sum.cost + (info.note ? '\nnote: ' + info.note : '') + '\n' + rows.map(atrLine).join('\n') + (info.more ? '\nmore: add &since=' + info.last : ''), { ...info, summary: sum, events: rows, notice: TL_UNTRUSTED });
+  }
+  if (!own) return fail('wrong or missing key', 403);
+  if (op === 'log') {
+    let list;
+    const raw = arg('events');
+    if (raw) { try { list = JSON.parse(raw); } catch { return fail('events must be a JSON array'); } if (!Array.isArray(list)) return fail('events must be a JSON array'); }
+    else { const o = {}; for (const k of ['type', 'kind', 'name', 'tool', 'input', 'output', 'model', 'tokens_in', 'tokens_out', 'input_tokens', 'output_tokens', 'prompt_tokens', 'completion_tokens', 'cost', 'ms', 'duration_ms', 'status', 'error', 'run', 'id', 'parent', 'start', 'end', 'service']) { const v = arg(k); if (v != null) o[k] = v; } const mt = arg('meta'); if (mt) { try { o.meta = JSON.parse(mt); } catch { o.meta = { note: mt }; } } if (!o.name && !o.type && !o.input && !o.output) return fail('add at least name= or type= (see /api/trace)'); list = [o]; }
+    if (list.length > ATR_BATCH) return fail('up to ' + ATR_BATCH + ' events at once');
+    const evs = list.filter(x => x && typeof x === 'object').map(x => { if (x.input != null && typeof x.input !== 'string') x.input = JSON.stringify(x.input); if (x.output != null && typeof x.output !== 'string') x.output = JSON.stringify(x.output); return atrEvent(x); });
+    const r = await atrSaveEvents(env, row, evs);
+    if (!r.saved && r.dropped) return fail('this trace is full (' + r.cap + ' steps). Make a new one' + (r.cap < WZ_CAPS.traceEvents[1] ? ', or get Wezzet Pro for ' + WZ_CAPS.traceEvents[1] + ' steps' : ''), 429);
+    return out('logged ' + r.saved + (r.dropped ? ', dropped ' + r.dropped + ' (trace full)' : '') + (evs.length === 1 ? ' (id ' + evs[0].sid + ')' : ''), { saved: r.saved, dropped: r.dropped, ids: evs.slice(0, r.saved).map(e => e.sid) });
+  }
+  if (op === 'share') {
+    const on = !/^(0|false|off)$/i.test(arg('on') || '1');
+    row.d.pub = on; row.d.hide = on && /^(1|true|on)$/i.test(arg('hide') || '0'); await kitSave(env, row, row.d);
+    return out(on ? 'shared (read-only' + (row.d.hide ? ', inputs and outputs hidden' : '') + '): ' + KIT_B + '/trace#' + row.id : 'not shared any more', { shared: on, hidden: row.d.hide, url: on ? KIT_B + '/trace#' + row.id : null });
+  }
+  if (op === 'edit') { if (arg('title') != null) row.d.title = clean(arg('title'), 120); await kitSave(env, row, row.d); return out('saved', { title: row.d.title }); }
+  if (op === 'clear') { await env.DB.batch([env.DB.prepare('DELETE FROM kit_rows WHERE item = ?').bind(row.id), env.DB.prepare('UPDATE kit_items SET n = 0 WHERE id = ?').bind(row.id)]); row.d.note = ''; await kitSave(env, row, row.d); return out('cleared', { cleared: true }); }
+  if (op === 'delete') { await env.DB.batch([env.DB.prepare('DELETE FROM kit_rows WHERE item = ?').bind(row.id), env.DB.prepare('DELETE FROM kit_items WHERE id = ?').bind(row.id)]); return out('deleted ' + row.id, { deleted: row.id }); }
+  return fail('unknown action');
 }
