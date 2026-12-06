@@ -56,7 +56,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><label class="btn btn-quiet">Open file<input type="file" id="file" accept=".json,application/json" hidden></label></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "jsonpath", "steps": [["Paste JSON", "An example store is loaded to start."], ["Type a path", "Or tap one of the examples."], ["Read the matches", "As values, or as the paths that matched."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "jsonpath", "name": "the JSONPath tester", "steps": [["Start with sample data", "Keep the example store loaded for your first query, or paste your own JSON document. The query will run against the document currently in the input."], ["Pick an example", "Tap one of the example paths to see a working expression and its matches. Compare the field names in the expression with the source document."], ["Edit the query", "Type a JSONPath expression into the query field. Start with a single property, then add an array selector to see which items your expression returns."], ["Inspect matching paths", "Switch between values and paths to inspect the results. Values show the selected data, while paths show exactly where each match came from in the document."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">JSONPath in one minute</h2>
 <p><code>$</code> is the root. <code>.key</code> or <code>['key']</code> steps into an object, <code>[0]</code> picks an array item, and <code>[-1]</code> the last one. <code>*</code> means every child, and <code>..</code> searches at any depth.</p>
 <h3>Slices and lists</h3>
@@ -84,7 +84,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/jsonpath.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

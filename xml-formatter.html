@@ -57,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "xml-formatter", "steps": [["Paste XML", "Or open an .xml, .svg, .plist or .config file."], ["See if it is valid", "The browser's own XML parser checks it."], ["Copy the result", "Indented or minified."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "xml-formatter", "name": "the XML formatter", "steps": [["Load an XML document", "Paste the XML into the editor or open an XML, SVG, plist or config file. The browser checks whether the document can be parsed."], ["Review validation errors", "Read the parser feedback if the document fails validation. Check the surrounding markup for mismatched tags or incomplete attributes, then edit the input and check again."], ["Choose the output", "Select indented output to inspect the nesting of elements, or minify the document when you want a compact version for your next step."], ["Copy the result", "Copy the output after the document passes validation. Paste it into your destination and check that any meaningful text and whitespace still look as expected."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What &quot;well-formed&quot; means</h2>
 <p>XML is well-formed when every tag is closed, tags are nested properly, attribute values are quoted, and there is exactly one root element. A parser refuses XML that breaks any of these rules.</p>
 <h3>Well-formed is not the same as valid against a schema</h3>
@@ -85,7 +85,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/xml-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

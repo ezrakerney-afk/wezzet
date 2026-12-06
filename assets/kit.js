@@ -986,21 +986,6 @@
     if (h) open({ id: h[1], key: h[2] });
   };
 
-  // First-visit walkthrough (the numbered steps), once per tool page, ever. "How it works" opens it again.
-  (() => {
-    const d = $('#kit-tour'); if (!d || !d.showModal) return;
-    const slides = $$('.kit-tour-s', d), dots = $$('.kit-tour-dots i', d), next = $('[data-tour=next]', d), k = 'wz-tour-' + d.dataset.slug;
-    let i = 0;
-    const show = n => { i = n; slides.forEach((s, j) => (s.hidden = j !== n)); dots.forEach((x, j) => x.classList.toggle('on', j === n)); next.textContent = n === slides.length - 1 ? 'Got it' : 'Continue'; };
-    const close = () => { try { localStorage.setItem(k, '1'); } catch {} d.close(); };
-    next.onclick = () => (i < slides.length - 1 ? show(i + 1) : close());
-    $('[data-tour=skip]', d).onclick = close;
-    d.addEventListener('cancel', () => { try { localStorage.setItem(k, '1'); } catch {} });
-    d.addEventListener('click', e => { if (e.target === d) close(); });
-    $$('[data-tour=open]').forEach(b => (b.onclick = () => { show(0); d.showModal(); }));
-    let seen = false; try { seen = !!localStorage.getItem(k); } catch { seen = true; }
-    if (!seen && !/^#[a-z0-9]{8,}/.test(location.hash)) { show(0); d.showModal(); }
-  })();
   // "For your AI" is folded away; the heading link opens it.
   $$('a[href="#ai"]').forEach(a => a.addEventListener('click', () => { const x = $('#ai'); if (x && x.tagName === 'DETAILS') x.open = true; }));
 

@@ -1,7 +1,8 @@
 // Builds the agent kit pages (/agents hub + one page per tool + the public /view page) from one template.
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 4, kitjs: 6, sidebar: 2, theme: 5 };
+const TOURS = JSON.parse(fs.readFileSync(new URL('./tour-steps.json', import.meta.url), 'utf8'));
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 4, kitjs: 7, tour: 3, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   memory: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4',
@@ -87,6 +88,7 @@ const header = label => `<header class="dash-header">
   <nav aria-label="Top navigation"><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button></nav>
 </header>`;
 const scripts = `<script src="/assets/kit.js?v=${V.kitjs}" defer></script>
+<script src="/assets/tour.js?v=${V.tour}" defer></script>
 <script src="/assets/sidebar.js?v=${V.sidebar}" defer></script>
 <script src="/assets/theme.js?v=${V.theme}" defer></script>`;
 const footer = `<footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>`;
@@ -356,7 +358,7 @@ ${header('Agent kit')}
       <div><p class="eyebrow">${esc(p.label.toUpperCase())}</p><h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p></div>
       <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <dialog class="kit-tour" id="kit-tour" data-slug="${slug}" aria-labelledby="kit-tour-h">${p.steps.map(([a, b], i) => `<div class="kit-tour-s"${i ? ' hidden' : ''}><p class="eyebrow">Step ${i + 1} of ${p.steps.length}</p><h2${i ? '' : ' id="kit-tour-h"'}>${esc(a)}</h2><p>${esc(b)}</p></div>`).join('')}<div class="kit-tour-b"><span class="kit-tour-dots">${p.steps.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span><button class="btn btn-quiet" type="button" data-tour="skip">Skip</button><button class="btn" type="button" data-tour="next">Continue</button></div></dialog>
+    <script type="application/json" id="wz-tour">${JSON.stringify({ slug, name: (TOURS['/' + slug] || {}).name || p.label, steps: (TOURS['/' + slug] || {}).steps || p.steps }).replace(/</g, '\\u003c')}</script>
     <div class="${p.noMine ? '' : 'kit-grid'}">
       <div>
       ${p.main}

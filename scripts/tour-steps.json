@@ -1,0 +1,527 @@
+{
+ "/approve": {
+  "steps": [
+   [
+    "Write the question",
+    "Type the decision your agent needs from a person. Include the item or change they are reviewing so the question makes sense on its own."
+   ],
+   [
+    "Add answer buttons",
+    "Enter the choices as short actions, such as Approve and Request changes. Add enough context for the reviewer to choose between those actions."
+   ],
+   [
+    "Share the approval link",
+    "Create the request and send its review link to the person making the decision. They can open the page and tap an answer without signing in."
+   ],
+   [
+    "Receive the decision",
+    "Have the agent wait for the answer, or configure its webhook before sharing. The selected option tells the agent which branch of your workflow to follow."
+   ]
+  ],
+  "name": "Ask a human"
+ },
+ "/css-formatter": {
+  "steps": [
+   [
+    "Paste your CSS",
+    "Paste a stylesheet or a minified block copied from browser developer tools into the input box. Keep the original nearby so you can compare it with the formatted version."
+   ],
+   [
+    "Choose a style",
+    "Choose an indent size and format the stylesheet. Look at a rule with several declarations to see how the spacing separates properties and values."
+   ],
+   [
+    "Try compact output",
+    "Select the minify option to produce compact CSS. Switch back to formatted output if you want to review the structure before copying the result."
+   ],
+   [
+    "Copy or download",
+    "Copy the CSS output to paste it into your editor, or use the download option to save the result as a separate file."
+   ]
+  ],
+  "name": "the CSS formatter"
+ },
+ "/curl-converter": {
+  "steps": [
+   [
+    "Copy a request",
+    "Open your browser's Network panel and select the request you want to reproduce. Right-click it and choose Copy as cURL to capture its settings."
+   ],
+   [
+    "Paste the command",
+    "Paste the copied command into the input box, including any continued lines. The converter uses the URL, method and options to build the code example."
+   ],
+   [
+    "Choose your language",
+    "Select Python, fetch, Axios, Go or PHP to see the same request in that language. Check that the body matches what you meant to send."
+   ],
+   [
+    "Copy the code",
+    "Copy the generated example into your project and replace any private credentials with your own configuration. Run it when you are ready to send the request."
+   ]
+  ],
+  "name": "the cURL converter"
+ },
+ "/evals": {
+  "steps": [
+   [
+    "Write a test case",
+    "Enter an example input and choose a check for the answer. Try a required word first so you can tell exactly why the case passes."
+   ],
+   [
+    "Choose what to test",
+    "Enter your prompt and select a model, or supply your agent's HTTP endpoint. To compare wording, enter a second prompt against the same cases."
+   ],
+   [
+    "Read the results",
+    "Run the suite and select a failing result in the grid. Compare the actual answer with the check, then review latency and available usage totals."
+   ],
+   [
+    "Save and share",
+    "Save the suite to run those cases again. Share the read-only report for review, or use the CI instructions to track the pass rate over time."
+   ]
+  ],
+  "name": "Evals"
+ },
+ "/forms": {
+  "steps": [
+   [
+    "Write a question",
+    "Start a form and type the first question respondents should see. Choose a text field for an open answer or email for a contact address."
+   ],
+   [
+    "Choose answer types",
+    "Add a choice question when everyone should pick from the same answers. Enter each option, or choose a number or date field for structured responses."
+   ],
+   [
+    "Share your form",
+    "Copy the form link and open it on your phone. Submit a sample response to see what respondents will experience before sharing it more widely."
+   ],
+   [
+    "Read the responses",
+    "Open the response table to see your sample submission. Download CSV for a spreadsheet, use JSON in code, or configure a webhook for incoming answers."
+   ]
+  ],
+  "name": "Forms"
+ },
+ "/host": {
+  "steps": [
+   [
+    "Bring your files",
+    "Drop your HTML page into the upload area. If it uses local scripts, styles or images, bring the complete folder so the page can find them."
+   ],
+   [
+    "Edit the page",
+    "Open the HTML in the editor, or start there with a new page. Change a heading so you have an easy detail to check in preview."
+   ],
+   [
+    "Preview and publish",
+    "Open the preview and check your heading, images and links. Publish when the page looks right, then open its hosted address to see the result."
+   ],
+   [
+    "Connect your agent",
+    "Use the page's agent access instructions to give your assistant publishing access for this page. Ask it to update the heading and check the published result."
+   ]
+  ],
+  "name": "Wezzet Host"
+ },
+ "/html-formatter": {
+  "steps": [
+   [
+    "Paste your HTML",
+    "Paste a complete HTML page or a snippet containing several nested elements into the input box. Keep the original nearby so you can compare it with the formatted version."
+   ],
+   [
+    "Choose a style",
+    "Choose an indent size and format the markup. Look at a nested element to see how its position lines up with the surrounding tags."
+   ],
+   [
+    "Try compact output",
+    "Select the minify option to produce compact HTML. Switch back to formatted output if you want to review the structure before copying the result."
+   ],
+   [
+    "Copy or download",
+    "Copy the HTML output to paste it into your editor, or use the download option to save the result as a separate file."
+   ]
+  ],
+  "name": "the HTML formatter"
+ },
+ "/http-client": {
+  "steps": [
+   [
+    "Choose the request",
+    "Enter an API URL and pick the HTTP method its documentation specifies. For a first test, choose GET and a resource you expect to read."
+   ],
+   [
+    "Add request details",
+    "Enter any headers the API requires. If the endpoint accepts JSON, add the body and set the content type to match the data you entered."
+   ],
+   [
+    "Send from your browser",
+    "Click Send to make the request from this browser. If the browser blocks cross-origin access, check whether the API accepts requests from this site."
+   ],
+   [
+    "Inspect the response",
+    "Read the status, elapsed time and response size first. Open the headers and body to see what the server returned or why it rejected the request."
+   ]
+  ],
+  "name": "the HTTP client"
+ },
+ "/json-viewer": {
+  "steps": [
+   [
+    "Load your JSON",
+    "Paste a JSON document or open a local JSON file. The viewer turns its objects and arrays into a tree you can explore one level at a time."
+   ],
+   [
+    "Expand a branch",
+    "Click the arrow beside an object or array to see its children. Collapse neighboring branches to keep a long document focused on the part you need."
+   ],
+   [
+    "Find a match",
+    "Type a distinctive field name or value into search. Matching branches open automatically so you can see the result alongside the surrounding fields."
+   ],
+   [
+    "Copy a path",
+    "Click a key to copy its path for use in another tool. Click the value instead when you want just the data stored at that position."
+   ]
+  ],
+  "name": "the JSON viewer"
+ },
+ "/jsonpath": {
+  "steps": [
+   [
+    "Start with sample data",
+    "Keep the example store loaded for your first query, or paste your own JSON document. The query will run against the document currently in the input."
+   ],
+   [
+    "Pick an example",
+    "Tap one of the example paths to see a working expression and its matches. Compare the field names in the expression with the source document."
+   ],
+   [
+    "Edit the query",
+    "Type a JSONPath expression into the query field. Start with a single property, then add an array selector to see which items your expression returns."
+   ],
+   [
+    "Inspect matching paths",
+    "Switch between values and paths to inspect the results. Values show the selected data, while paths show exactly where each match came from in the document."
+   ]
+  ],
+  "name": "the JSONPath tester"
+ },
+ "/kv": {
+  "steps": [
+   [
+    "Create a store",
+    "Create a store and keep the returned ID and secret key. The ID identifies your store, and the key lets your app write entries."
+   ],
+   [
+    "Write an entry",
+    "Use the write link shown for your store and set k to name and v to a sample value. Send it to create your first entry."
+   ],
+   [
+    "Read it back",
+    "Open the store's read example and request the same key, name. The returned value lets you check that your first write reached the intended store."
+   ],
+   [
+    "Choose read access",
+    "Keep the store private for internal data, or enable public reading for values anyone may see. Share the read instructions and keep the write key private."
+   ]
+  ],
+  "name": "the key-value store"
+ },
+ "/mcp-tester": {
+  "steps": [
+   [
+    "Enter the server",
+    "Paste the Streamable HTTP endpoint for your MCP server. Use its MCP connection URL so the tester can negotiate a session and request its capabilities."
+   ],
+   [
+    "Add access if needed",
+    "If the server requires a token, enter one intended for this server. Leave the token field empty when testing a server that accepts anonymous connections."
+   ],
+   [
+    "Inspect available tools",
+    "Start the test and read the server name, protocol and timing in the report. Review any errors before choosing a tool from the returned list."
+   ],
+   [
+    "Try a tool",
+    "Select a read-only tool for your first call. Enter JSON arguments matching its schema, run the call and inspect the result returned by the server."
+   ]
+  ],
+  "name": "the MCP tester"
+ },
+ "/memory": {
+  "steps": [
+   [
+    "Create a bank",
+    "Create a memory bank and keep its ID and key. Use a separate bank for each project whose notes should stay apart from the others."
+   ],
+   [
+    "Save a first note",
+    "Use the MCP save tool or the page's write example to record one project fact. Add a distinctive tag so you can find it again."
+   ],
+   [
+    "Connect another agent",
+    "Give your second agent the bank's connection details. Choose a read-only key if it should look up decisions without changing or deleting the records."
+   ],
+   [
+    "Find and tidy notes",
+    "Search for a distinctive word or filter by tag to find your note. Edit outdated information, forget an unwanted entry or export the bank as JSON."
+   ]
+  ],
+  "name": "Agent Memory"
+ },
+ "/mock-api": {
+  "steps": [
+   [
+    "Define a route",
+    "Enter a method and path such as GET /users in the routes editor. This identifies the request that should receive your example response."
+   ],
+   [
+    "Write the response",
+    "Set the route's value to a JSON array or object. For a users endpoint, add one sample user with the fields your interface expects."
+   ],
+   [
+    "Get the base URL",
+    "Create the mock API and copy the base URL shown for it. Append the route path to build the address your application will call."
+   ],
+   [
+    "Try the request",
+    "Send a request using the method you defined. Check the returned JSON against your example, then use the same address in your browser app."
+   ]
+  ],
+  "name": "Mock API"
+ },
+ "/remote": {
+  "steps": [
+   [
+    "Add your device",
+    "On the computer you want to connect, run the setup command shown on the page. Return to the device list and find that computer."
+   ],
+   [
+    "Open a display",
+    "Select your connected computer and open its screen. If it has several displays, choose the one containing the window you want to work in."
+   ],
+   [
+    "Use the controls",
+    "Click inside the displayed window to place the pointer, then type into a text field. Watch the remote screen to confirm your input reached it."
+   ],
+   [
+    "Allow an agent",
+    "Use the agent access controls for your device when you want help. An authorized agent can inspect screenshots and use clicks or typing on the selected computer."
+   ]
+  ],
+  "name": "Wezzet Remote"
+ },
+ "/schedule": {
+  "steps": [
+   [
+    "Choose a destination",
+    "Enter the URL that should receive each scheduled request. Start with a webhook or inbox you control so you can inspect the first delivery."
+   ],
+   [
+    "Set the interval",
+    "Choose an interval in minutes for a repeating ping. For a calendar schedule, enter a cron expression and select the time zone it should use."
+   ],
+   [
+    "Start the schedule",
+    "Check the destination and timing together, then save the schedule. The scheduler will send requests to that address according to the timing you selected."
+   ],
+   [
+    "Check a delivery",
+    "Open the run log after the first scheduled time. Compare its status and timing with the receiving endpoint's record to confirm the request arrived."
+   ]
+  ],
+  "name": "Scheduled pings"
+ },
+ "/secret": {
+  "steps": [
+   [
+    "Enter the secret",
+    "Paste the password, API key or private note into the secret field. Check the text before creating the link so the recipient gets the intended value."
+   ],
+   [
+    "Create a one-time link",
+    "Create the drop and copy the generated link. Keep it unopened while you prepare your message because opening the secret uses its one available read."
+   ],
+   [
+    "Send it privately",
+    "Send the link directly to the intended recipient. Tell them to have their destination ready so they can copy the value when they open it."
+   ],
+   [
+    "Retrieve it once",
+    "As the recipient, open the link when you are ready to use the secret. Once opened or expired, the stored secret is deleted."
+   ]
+  ],
+  "name": "Secret drop"
+ },
+ "/share": {
+  "steps": [
+   [
+    "Bring your content",
+    "Paste Markdown, HTML, CSV, JSON or code into the input, or drop an image. Choose the material you want someone else to open as a page."
+   ],
+   [
+    "Create the page",
+    "Create a share link, then open the public page to check its contents. Anyone holding this address can view the material you placed there."
+   ],
+   [
+    "Keep the edit key",
+    "Copy the edit key and keep it somewhere private. Send viewers the public address while keeping the key for future changes to the shared page."
+   ],
+   [
+    "Update or delete",
+    "Use the edit key to update the content or delete the page before it expires. A share link can stay public for up to thirty days."
+   ]
+  ],
+  "name": "Share link"
+ },
+ "/sql-formatter": {
+  "steps": [
+   [
+    "Paste your SQL",
+    "Paste a single query or several queries separated by semicolons into the input box. Keep the original nearby so you can compare it with the formatted version."
+   ],
+   [
+    "Choose a style",
+    "Pick the indentation and keyword case you want. Check a SELECT clause in the output to see how the chosen settings affect the query."
+   ],
+   [
+    "Try compact output",
+    "Select the minify option to produce compact SQL. Switch back to formatted output if you want to review the structure before copying the result."
+   ],
+   [
+    "Copy or download",
+    "Copy the SQL output to paste it into your editor, or use the download option to save the result as a separate file."
+   ]
+  ],
+  "name": "the SQL formatter"
+ },
+ "/tokens": {
+  "steps": [
+   [
+    "Load your prompt",
+    "Paste the prompt you plan to send, or drop a text file into the input. The counter uses that text to estimate your input size."
+   ],
+   [
+    "Estimate the reply",
+    "Enter the expected output length for a typical reply. Try a longer estimate as well to see how much the projected cost changes."
+   ],
+   [
+    "Compare model costs",
+    "Look across the model estimates for the same input and output sizes. Use the per-call amount to compare the price of one representative request."
+   ],
+   [
+    "Estimate repeated usage",
+    "Set the volume to the number of calls you expect to make. Read the projected total and adjust the reply length to explore a different workload."
+   ]
+  ],
+  "name": "the token counter"
+ },
+ "/trace": {
+  "steps": [
+   [
+    "Create a trace",
+    "Create a trace and keep the write key for the agent reporting steps. Open the viewing link so you can watch your first event arrive."
+   ],
+   [
+    "Send one step",
+    "Use the provided plain-link or JSON example to send a named step. Give it a recognizable label so you can spot it in the timeline."
+   ],
+   [
+    "Connect your agent",
+    "Choose the instructions for MCP, Claude Code or OpenTelemetry if your agent uses one of those integrations. Run a small task to generate several related steps."
+   ],
+   [
+    "Inspect and share",
+    "Watch the timeline for tool calls and errors as the run progresses. Check available token and cost totals, then copy the read-only link for a reviewer."
+   ]
+  ],
+  "name": "Agent Trace"
+ },
+ "/watch": {
+  "steps": [
+   [
+    "Add a page",
+    "Paste the public URL you want to monitor. Open it once yourself to confirm it shows the page whose text or availability you care about."
+   ],
+   [
+    "Choose a condition",
+    "Choose text changes to track edits, a word to follow a specific term, or uptime to see whether the page can still be reached."
+   ],
+   [
+    "Set up alerts",
+    "Add your receiving webhook if you want alerts delivered to another app. Otherwise, use the log here to review what the watcher has detected."
+   ],
+   [
+    "Review recorded checks",
+    "Open the watch log after a check has run. Look for the condition you selected and compare the recorded result with the current page."
+   ]
+  ],
+  "name": "the page watcher"
+ },
+ "/webhook": {
+  "steps": [
+   [
+    "Create an inbox",
+    "Create a webhook inbox and copy its receiving URL. Keep the page open so you can watch requests appear while you test the sending service."
+   ],
+   [
+    "Send a test request",
+    "Paste the inbox URL into your sender's webhook field and trigger a test delivery. You can also send a request yourself using the method you need."
+   ],
+   [
+    "Inspect the delivery",
+    "Open the incoming request in the live view. Compare its method and path with what your sender was configured to deliver to this inbox."
+   ],
+   [
+    "Connect your agent",
+    "Give your agent the inbox read instructions and key so it can inspect deliveries. Keep that key separate from the receiving URL you give to senders."
+   ]
+  ],
+  "name": "the webhook inbox"
+ },
+ "/xml-formatter": {
+  "steps": [
+   [
+    "Load an XML document",
+    "Paste the XML into the editor or open an XML, SVG, plist or config file. The browser checks whether the document can be parsed."
+   ],
+   [
+    "Review validation errors",
+    "Read the parser feedback if the document fails validation. Check the surrounding markup for mismatched tags or incomplete attributes, then edit the input and check again."
+   ],
+   [
+    "Choose the output",
+    "Select indented output to inspect the nesting of elements, or minify the document when you want a compact version for your next step."
+   ],
+   [
+    "Copy the result",
+    "Copy the output after the document passes validation. Paste it into your destination and check that any meaningful text and whitespace still look as expected."
+   ]
+  ],
+  "name": "the XML formatter"
+ },
+ "/yaml-formatter": {
+  "steps": [
+   [
+    "Open your input",
+    "Paste YAML or open a local .yml file. If your source is JSON instead, choose JSON → YAML so the tool reads the correct input format."
+   ],
+   [
+    "Locate an error",
+    "Read the line and column shown when validation fails. Look around that position for inconsistent indentation or missing punctuation, then correct the source and check again."
+   ],
+   [
+    "Choose your format",
+    "Select tidied YAML to make the structure easier to read, or convert to JSON if the program receiving the data expects objects and arrays."
+   ],
+   [
+    "Copy the result",
+    "Copy the converted or tidied output and paste it into your destination file. Check a few values and nested fields against the source before saving."
+   ]
+  ],
+  "name": "the YAML formatter"
+ }
+}

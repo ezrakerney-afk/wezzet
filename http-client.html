@@ -61,7 +61,7 @@
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Response headers</summary><div class="dv-tablewrap" style="margin-top:8px"><table class="dv-table"><tbody id="rheaders"></tbody></table></div></details></div>
 <div id="histwrap" hidden style="margin-top:18px"><div class="dv-row" style="justify-content:space-between"><b>Recent requests</b><button class="btn btn-quiet" type="button" id="clearhist">Clear</button></div><ul class="dv-list" id="hist" style="margin-top:8px"></ul></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "http-client", "steps": [["Enter the URL", "Pick a method and add headers or a body."], ["Send", "The request goes from your browser."], ["Read the response", "Status, time, size, headers and body."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "http-client", "name": "the HTTP client", "steps": [["Choose the request", "Enter an API URL and pick the HTTP method its documentation specifies. For a first test, choose GET and a resource you expect to read."], ["Add request details", "Enter any headers the API requires. If the endpoint accepts JSON, add the body and set the content type to match the data you entered."], ["Send from your browser", "Click Send to make the request from this browser. If the browser blocks cross-origin access, check whether the API accepts requests from this site."], ["Inspect the response", "Read the status, elapsed time and response size first. Open the headers and body to see what the server returned or why it rejected the request."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What a browser HTTP client can and can't do</h2>
 <p>Because the request is made by your browser, it follows the browser's security rules. The server must allow cross-site requests (CORS) for you to read the response. Public APIs built for web apps usually do; many private or server-to-server APIs don't.</p>
 <h3>When a request is blocked</h3>
@@ -90,7 +90,7 @@
 <script src="/assets/dev/req-code.js?v=1" defer></script>
 <script src="/assets/dev/http-client.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

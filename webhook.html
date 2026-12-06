@@ -71,7 +71,7 @@
       <div><p class="eyebrow">WEBHOOK INBOX</p><h1>Catch every webhook.</h1><p>Get a URL in one click. Point Stripe, GitHub, Slack or your own code at it, and watch each request arrive with its headers and body. Your AI agent can read the same inbox.</p></div>
       <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <dialog class="kit-tour" id="kit-tour" data-slug="webhook" aria-labelledby="kit-tour-h"><div class="kit-tour-s"><p class="eyebrow">Step 1 of 3</p><h2 id="kit-tour-h">Make an inbox</h2><p>One click. No sign-up.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 2 of 3</p><h2>Send it requests</h2><p>Any method, any path under your URL.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 3 of 3</p><h2>Read them live</h2><p>Here, or from your agent with the key.</p></div><div class="kit-tour-b"><span class="kit-tour-dots"><i class="on"></i><i></i><i></i></span><button class="btn btn-quiet" type="button" data-tour="skip">Skip</button><button class="btn" type="button" data-tour="next">Continue</button></div></dialog>
+    <script type="application/json" id="wz-tour">{"slug": "webhook", "name": "the webhook inbox", "steps": [["Create an inbox", "Create a webhook inbox and copy its receiving URL. Keep the page open so you can watch requests appear while you test the sending service."], ["Send a test request", "Paste the inbox URL into your sender's webhook field and trigger a test delivery. You can also send a request yourself using the method you need."], ["Inspect the delivery", "Open the incoming request in the live view. Compare its method and path with what your sender was configured to deliver to this inbox."], ["Connect your agent", "Give your agent the inbox read instructions and key so it can inspect deliveries. Keep that key separate from the receiving URL you give to senders."]]}</script>
     <div class="kit-grid">
       <div>
       <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">Your inbox</h2><span class="soft" id="k-count"></span></div>
@@ -89,7 +89,8 @@
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
-<script src="/assets/kit.js?v=6" defer></script>
+<script src="/assets/kit.js?v=7" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

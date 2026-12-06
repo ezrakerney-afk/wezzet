@@ -57,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "sql-formatter", "steps": [["Paste your SQL", "One query or several, separated by semicolons."], ["Pick a style", "Indent size and keyword case."], ["Copy or download", "The result updates as you type."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "sql-formatter", "name": "the SQL formatter", "steps": [["Paste your SQL", "Paste a single query or several queries separated by semicolons into the input box. Keep the original nearby so you can compare it with the formatted version."], ["Choose a style", "Pick the indentation and keyword case you want. Check a SELECT clause in the output to see how the chosen settings affect the query."], ["Try compact output", "Select the minify option to produce compact SQL. Switch back to formatted output if you want to review the structure before copying the result."], ["Copy or download", "Copy the SQL output to paste it into your editor, or use the download option to save the result as a separate file."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">How the formatter lays out SQL</h2>
 <p>Each main clause (SELECT, FROM, WHERE, GROUP BY, ORDER BY and so on) starts a new line, and what belongs to it is indented underneath. Columns in a SELECT list get a line each, and every AND or OR in a WHERE clause starts its own line, so long conditions are easy to scan.</p>
 <h3>Subqueries and joins</h3>
@@ -85,7 +85,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/sql-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

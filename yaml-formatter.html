@@ -57,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="swap">Use result as input</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "yaml-formatter", "steps": [["Paste YAML", "Or open a .yml file. JSON works too in JSON \u2192 YAML."], ["Read the check", "Errors show the line and column."], ["Copy the result", "Tidied YAML or JSON."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "yaml-formatter", "name": "the YAML formatter", "steps": [["Open your input", "Paste YAML or open a local .yml file. If your source is JSON instead, choose JSON → YAML so the tool reads the correct input format."], ["Locate an error", "Read the line and column shown when validation fails. Look around that position for inconsistent indentation or missing punctuation, then correct the source and check again."], ["Choose your format", "Select tidied YAML to make the structure easier to read, or convert to JSON if the program receiving the data expects objects and arrays."], ["Copy the result", "Copy the converted or tidied output and paste it into your destination file. Check a few values and nested fields against the source before saving."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">About YAML</h2>
 <p>YAML is a data format built on indentation. It is used for Docker Compose, Kubernetes, GitHub Actions and many config files. Most YAML errors come from indentation that doesn't line up, tabs (YAML only allows spaces), or a colon inside a value that needs quotes.</p>
 <h3>What formatting changes</h3>
@@ -86,7 +86,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/yaml-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

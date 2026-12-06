@@ -57,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><label class="btn btn-quiet">Open file<input type="file" id="file" hidden></label><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "html-formatter", "steps": [["Paste HTML", "A full page or a snippet."], ["Format or minify", "Choose indent size."], ["Copy or download", "Ready to paste back."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "html-formatter", "name": "the HTML formatter", "steps": [["Paste your HTML", "Paste a complete HTML page or a snippet containing several nested elements into the input box. Keep the original nearby so you can compare it with the formatted version."], ["Choose a style", "Choose an indent size and format the markup. Look at a nested element to see how its position lines up with the surrounding tags."], ["Try compact output", "Select the minify option to produce compact HTML. Switch back to formatted output if you want to review the structure before copying the result."], ["Copy or download", "Copy the HTML output to paste it into your editor, or use the download option to save the result as a separate file."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">How it handles HTML</h2>
 <p>Block elements like div, section, ul and table each get their own line and indent their children. Inline elements like a, b, span and code stay inside the line of text they belong to, so sentences aren't broken apart.</p>
 <h3>Content that must not change</h3>
@@ -85,7 +85,7 @@
 <script src="/assets/dev-core.js?v=2" defer></script>
 <script src="/assets/dev/html-formatter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>

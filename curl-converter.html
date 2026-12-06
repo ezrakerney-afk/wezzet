@@ -57,7 +57,7 @@
 <p class="dv-st" id="st" aria-live="polite"></p>
 <div class="btn-row"><button class="btn" type="button" id="copy">Copy result</button><button class="btn btn-quiet" type="button" id="dl">Download</button><button class="btn btn-quiet" type="button" id="sample">Example</button><button class="btn btn-quiet" type="button" id="clear">Clear</button></div>
     </div>
-<script type="application/json" id="wz-tour">{"slug": "curl-converter", "steps": [["Copy a request as cURL", "In browser dev tools: Network, right-click a request, Copy as cURL."], ["Paste it here", "Multi-line commands with \\ are fine."], ["Pick a language", "Copy the code."]]}</script>
+<script type="application/json" id="wz-tour">{"slug": "curl-converter", "name": "the cURL converter", "steps": [["Copy a request", "Open your browser's Network panel and select the request you want to reproduce. Right-click it and choose Copy as cURL to capture its settings."], ["Paste the command", "Paste the copied command into the input box, including any continued lines. The converter uses the URL, method and options to build the code example."], ["Choose your language", "Select Python, fetch, Axios, Go or PHP to see the same request in that language. Check that the body matches what you meant to send."], ["Copy the code", "Copy the generated example into your project and replace any private credentials with your own configuration. Run it when you are ready to send the request."]]}</script>
 <section class="guide" aria-labelledby="how"><h2 id="how">What it understands</h2>
 <p>The converter reads the method (<code>-X</code>), headers (<code>-H</code>), body (<code>-d</code>, <code>--data-raw</code>, <code>--data-binary</code>, <code>--data-urlencode</code>, <code>--json</code>), forms (<code>-F</code>), basic auth (<code>-u</code>), cookies (<code>-b</code>), user agent (<code>-A</code>) and flags like <code>-L</code>, <code>-k</code>, <code>-G</code> and <code>-I</code>. Quoting works the way a Unix shell does it, including <code>$'...'</code>.</p>
 <h3>JSON bodies</h3>
@@ -86,7 +86,7 @@
 <script src="/assets/dev/req-code.js?v=1" defer></script>
 <script src="/assets/dev/curl-converter.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
-<script src="/assets/tour.js?v=1" defer></script>
+<script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
 </html>
