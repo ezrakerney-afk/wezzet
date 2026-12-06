@@ -1,9 +1,10 @@
 // Builds the agent kit pages (/agents hub + one page per tool + the public /view page) from one template.
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 3, kitjs: 4, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 4, kitjs: 5, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
+  memory: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4',
   trace: 'M4 4v16M7 6h6M10 12h8M14 18h6',
   evals: 'M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17',
   webhook: 'M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z',
@@ -21,6 +22,7 @@ const I = {
 const svg = k => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 // [slug, nav label, short description for the hub, API path]
 const TOOLS = [
+  ['memory', 'Agent Memory', 'Long-term memory your AI agents share across chats and apps. Ranked search, tags, read-only keys.', '/api/memory'],
   ['trace', 'Agent Trace', 'Watch an AI agent run live: every model call, tool call, error, token and cost on one timeline. Share a read-only link.', '/api/trace'],
   ['evals', 'Evals', 'Test prompts, models and your own agent with pass/fail checks. Compare side by side, run in CI, share a report.', '/api/evals'],
   ['webhook', 'Webhook inbox', 'A URL that catches webhooks and callbacks. Watch requests arrive live, or let your agent read them.', '/api/hook'],
@@ -92,6 +94,28 @@ const mine = (title = 'On this device') => `<section class="ac-card kit-side" ar
 const days = (def, opts) => `<label>Keep for<select id="k-days" name="days">${opts.map(d => `<option value="${d}"${d === def ? ' selected' : ''}>${d === 1 ? '1 day' : d + ' days'}</option>`).join('')}</select></label>`;
 
 const PAGES = {
+  memory: {
+    title: 'Agent Memory: Shared Long-Term Memory for AI Agents', label: 'Agent Memory',
+    desc: 'Save tagged notes in one memory bank. Let Claude, ChatGPT, Cursor and scripts search it across chats, give some read-only access, and edit or export it yourself.',
+    h1: 'Memory your agents share.', intro: 'Save a project decision once so the next agent, in any app, can find it. Free, no sign-up, works over MCP or plain links.',
+    steps: [['Make a bank', 'One click. You get an id and a key.'], ['Connect your agents', 'MCP, a plain link, or a few lines of code. Read-only keys for agents that should only look things up.'], ['Search and tidy', 'Ranked search by words and stems. Edit, forget or export anything here.']],
+    main: `<section class="ac-card" aria-labelledby="m-h"><div class="ac-card-h"><h2 id="m-h">Memory bank</h2></div><div class="ac-card-b">
+      <div class="k-row" style="align-items:end"><label>Name<input type="text" id="m-name" maxlength="120" placeholder="My agents"></label><div><button class="btn" type="button" id="k-new">New bank</button></div></div>
+      <p class="k-msg" id="k-msg" role="status" hidden></p><div id="m-setup"></div></div></section>
+      <section class="ac-card" id="m-view" aria-labelledby="m-title" hidden><div class="ac-card-h"><h2 id="m-title">Memories</h2><span class="soft" id="m-total"></span></div><div class="ac-card-b">
+      <div class="m-search"><input type="text" id="m-q" placeholder="Search memories" aria-label="Search memories"><select id="m-kind" aria-label="Kind"><option value="">All kinds</option><option>fact</option><option>preference</option><option>decision</option><option>event</option><option>task</option><option>note</option></select></div>
+      <ul class="ac-list m-list" id="m-list" aria-live="polite"></ul><button class="btn btn-quiet" type="button" id="m-more" hidden>Older</button>
+      <details class="e-more" id="m-addw"><summary>+ Add a memory</summary><form id="m-add"><textarea id="m-text" rows="3" required maxlength="4000" placeholder="One short fact, preference or decision"></textarea><div class="k-row"><label>Kind<select id="m-akind"><option>fact</option><option>preference</option><option>decision</option><option>event</option><option>task</option><option selected>note</option></select></label><label>Tags<input type="text" id="m-tags" placeholder="project, team"></label><label>Slot (optional)<input type="text" id="m-slot" placeholder="e.g. user.timezone"></label></div><button class="btn" type="submit">Save memory</button></form></details>
+      <div class="btn-row"><button class="btn btn-quiet" type="button" id="m-export">Export JSON</button><label class="btn btn-quiet" id="m-import-w">Import JSON<input type="file" id="m-import" accept=".json,application/json" hidden></label></div></div></section>`,
+    api: ['/api/memory/new?title=My+agents', '/api/memory/save?id=ID&key=KEY&text=...&kind=fact&tags=a,b&source=claude', '/api/memory/search?id=ID&key=KEY&q=words', '/api/memory/context?id=ID&key=KEY&q=task', '/api/memory/forget?id=ID&key=KEY&mid=12'], mcp: ['memory_save', 'memory_search', 'memory_context', 'memory_list', 'memory_forget'],
+    faq: [['What is a memory bank?', 'A collection of notes with an id and a secret key. Any agent with the key can save and search, from any app.'],
+      ['How does an agent save a memory?', 'With memory_save over MCP, a JSON POST, or a plain link. Keep keys and private text out of links you share.'],
+      ['How does search work?', 'Ranked full-text search that matches words and their stems, so deploy also finds deploying. Tags and kinds narrow it down.'],
+      ['Can several agents share a bank?', 'Yes. Give the key to agents that should write, and a read-only key to agents that should only look things up. You can revoke read-only keys any time.'],
+      ['What about duplicates and old facts?', 'Saving the same text again just refreshes it, and saving to a slot like user.timezone replaces the old value. Memories can also expire after a number of days.'],
+      ['How long is a bank kept?', 'A year after it was last changed. A bank holds 1,000 memories, or 20,000 if you make it while signed in to Wezzet Pro.']],
+    related: [['/aicomms', 'AI Comms'], ['/kv', 'Key-value store'], ['/trace', 'Agent Trace'], ['/evals', 'Evals'], ['/paste', 'Notes']],
+  },
   evals: {
     title: 'Evals: Test and Compare AI Prompts and Agents, Free', label: 'Evals',
     desc: 'Run test cases against prompts, models or your own AI agent. Compare pass rates side by side, run in CI with a badge, and share a read-only report. Free, no sign-up.',
@@ -104,7 +128,7 @@ const PAGES = {
       <label class="check"><input type="checkbox" id="e-ab"> Compare with a second prompt (B)</label>
       <label class="k-full" id="e-promptb-w" hidden>Prompt B<textarea id="e-promptb" rows="3" spellcheck="false"></textarea></label>
       <h3 class="e-sub">Models</h3><div id="e-targets" class="e-targets"></div>
-      <div class="k-row e-addrow"><label>Provider<select id="e-prov"></select></label><label id="e-model-w">Model<input type="text" id="e-model" spellcheck="false"></label><label id="e-key-w">API key (stays in this browser)<input type="password" id="e-key" autocomplete="off" spellcheck="false"></label><label id="e-base-w" hidden>Base URL<input type="text" id="e-base" placeholder="https://…/v1"></label><div><button class="btn btn-quiet" type="button" id="e-addt">Add model</button></div></div>
+      <details class="e-more e-addm"><summary>+ Add a model</summary><div class="k-row e-addrow"><label>Provider<select id="e-prov"></select></label><label id="e-model-w">Model<input type="text" id="e-model" spellcheck="false"></label><label id="e-key-w">API key (stays in this browser)<input type="password" id="e-key" autocomplete="off" spellcheck="false"></label><label id="e-base-w" hidden>Base URL<input type="text" id="e-base" placeholder="https://…/v1"></label><div><button class="btn btn-quiet" type="button" id="e-addt">Add model</button></div></div></details>
       <div id="e-endpoint" hidden><h3 class="e-sub">My agent endpoint</h3><div class="k-row"><label>URL<input type="text" id="e-ep-url" placeholder="https://my-agent.example.com/chat"></label><label>Method<select id="e-ep-method"><option>POST</option><option>GET</option><option>PUT</option></select></label><label>Output field in the JSON reply<input type="text" id="e-ep-path" placeholder="e.g. output or choices.0.message.content (empty = whole reply)"></label></div><div class="k-row"><label>Body ({{input}} is filled in)<input type="text" id="e-ep-body" spellcheck="false"></label><label>Authorization header (stays in this browser)<input type="password" id="e-ep-auth" autocomplete="off" placeholder="Bearer …"></label></div></div>
       <h3 class="e-sub">Cases</h3><div id="e-cases"></div>
       <div class="btn-row"><button class="btn btn-quiet" type="button" id="e-addcase">+ Add case</button><label class="btn btn-quiet">Import JSON<input type="file" id="e-import" accept=".json,application/json" hidden></label><button class="btn btn-quiet" type="button" id="e-export">Export JSON</button></div>
@@ -330,19 +354,19 @@ ${header('Agent kit')}
     <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>${esc(p.label)}</span></div>
     <div class="page-heading">
       <div><p class="eyebrow">${esc(p.label.toUpperCase())}</p><h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p></div>
-      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+      <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <div class="kit-steps">${p.steps.map(([a, b], i) => `<div><span>0${i + 1}</span><strong>${esc(a)}</strong><p>${esc(b)}</p></div>`).join('')}</div>
+    <dialog class="kit-tour" id="kit-tour" data-slug="${slug}" aria-labelledby="kit-tour-h">${p.steps.map(([a, b], i) => `<div class="kit-tour-s"${i ? ' hidden' : ''}><p class="eyebrow">Step ${i + 1} of ${p.steps.length}</p><h2${i ? '' : ' id="kit-tour-h"'}>${esc(a)}</h2><p>${esc(b)}</p></div>`).join('')}<div class="kit-tour-b"><span class="kit-tour-dots">${p.steps.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span><button class="btn btn-quiet" type="button" data-tour="skip">Skip</button><button class="btn" type="button" data-tour="next">Next</button></div></dialog>
     <div class="${p.noMine ? '' : 'kit-grid'}">
       <div>
       ${p.main}
       </div>
       ${p.noMine ? '' : mine()}
     </div>
-    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+    <details class="ac-card kit-ai" id="ai" style="margin-top:16px"><summary class="ac-card-h"><h2 id="ai-h">For your AI: links and MCP</h2><span class="soft">Show</span></summary><div class="ac-card-b kit-connect"><p class="kit-guide"><a href="/tools.txt" target="_blank">Full API guide</a></p>
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api">${apiList}</ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use ${p.mcp.map(m => `<code>${m}</code>`).join(', ')}.</p><p>Tell your AI: “Use ${esc(p.label.toLowerCase())} from wezzet.com/tools.txt”.</p></div>
-    </div></section>
+    </div></details>
     <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
       ${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n      ')}
     </section>

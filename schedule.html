@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=3">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
-<link rel="stylesheet" href="/assets/kit.css?v=3">
+<link rel="stylesheet" href="/assets/kit.css?v=4">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scheduled pings","url":"https://wezzet.com/schedule","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Call a URL every few minutes or on a cron schedule in your time zone. Free online cron jobs, webhook timers and reminders for AI agents, with a run log."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="schedule">
@@ -47,6 +47,7 @@
   <p class="nav-caption">AGENT KIT</p>
   <nav class="ac-nav" aria-label="Agent kit">
     <a href="/agents"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>All agent tools</a>
+    <a href="/memory"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4"/></svg>Agent Memory</a>
     <a href="/trace"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M7 6h6M10 12h8M14 18h6"/></svg>Agent Trace</a>
     <a href="/evals"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Evals</a>
     <a href="/webhook"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z"/></svg>Webhook inbox</a>
@@ -68,9 +69,9 @@
     <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>Scheduled pings</span></div>
     <div class="page-heading">
       <div><p class="eyebrow">SCHEDULED PINGS</p><h1>Ping a URL on a schedule.</h1><p>A cron job without a server. Wezzet calls your URL on time, with your method, body and auth header, and keeps a log of every run. Point it at a webhook inbox for reminders your agent can read.</p></div>
-      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+      <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <div class="kit-steps"><div><span>01</span><strong>Pick a URL</strong><p>Your webhook, API or a Wezzet inbox.</p></div><div><span>02</span><strong>Set the timing</strong><p>Every N minutes, or cron in your time zone.</p></div><div><span>03</span><strong>Check the log</strong><p>Status and timing for each run.</p></div></div>
+    <dialog class="kit-tour" id="kit-tour" data-slug="schedule" aria-labelledby="kit-tour-h"><div class="kit-tour-s"><p class="eyebrow">Step 1 of 3</p><h2 id="kit-tour-h">Pick a URL</h2><p>Your webhook, API or a Wezzet inbox.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 2 of 3</p><h2>Set the timing</h2><p>Every N minutes, or cron in your time zone.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 3 of 3</p><h2>Check the log</h2><p>Status and timing for each run.</p></div><div class="kit-tour-b"><span class="kit-tour-dots"><i class="on"></i><i></i><i></i></span><button class="btn btn-quiet" type="button" data-tour="skip">Skip</button><button class="btn" type="button" data-tour="next">Next</button></div></dialog>
     <div class="">
       <div>
       <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">New schedule</h2></div><div class="ac-card-b">
@@ -87,16 +88,16 @@
       </div>
       
     </div>
-    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+    <details class="ac-card kit-ai" id="ai" style="margin-top:16px"><summary class="ac-card-h"><h2 id="ai-h">For your AI: links and MCP</h2><span class="soft">Show</span></summary><div class="ac-card-b kit-connect"><p class="kit-guide"><a href="/tools.txt" target="_blank">Full API guide</a></p>
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>https://wezzet.com/api/schedule/new?url=...&amp;every=60</code></li><li><code>https://wezzet.com/api/schedule/new?url=...&amp;cron=0 9 * * 1-5&amp;tz=America/New_York</code></li><li><code>https://wezzet.com/api/schedule/ID?key=KEY</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>schedule_ping</code>, <code>job_status</code>.</p><p>Tell your AI: “Use scheduled pings from wezzet.com/tools.txt”.</p></div>
-    </div></section>
+    </div></details>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/cron">Cron expression helper</a></li><li><a href="/webhook">Webhook inbox</a></li><li><a href="/watch">Page watcher</a></li><li><a href="/timestamp">Timestamp converter</a></li></ul></section>
     <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/schedule">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
-<script src="/assets/kit.js?v=4" defer></script>
+<script src="/assets/kit.js?v=5" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

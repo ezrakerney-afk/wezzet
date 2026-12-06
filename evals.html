@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=3">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=2">
-<link rel="stylesheet" href="/assets/kit.css?v=3">
+<link rel="stylesheet" href="/assets/kit.css?v=4">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Evals","url":"https://wezzet.com/evals","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Run test cases against prompts, models or your own AI agent. Compare pass rates side by side, run in CI with a badge, and share a read-only report. Free, no sign-up."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="evals">
@@ -47,6 +47,7 @@
   <p class="nav-caption">AGENT KIT</p>
   <nav class="ac-nav" aria-label="Agent kit">
     <a href="/agents"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>All agent tools</a>
+    <a href="/memory"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4"/></svg>Agent Memory</a>
     <a href="/trace"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M7 6h6M10 12h8M14 18h6"/></svg>Agent Trace</a>
     <a href="/evals" aria-current="page"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Evals</a>
     <a href="/webhook"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 4h4l2-4h4M5 13l2-8h10l2 8v6H5v-6Z"/></svg>Webhook inbox</a>
@@ -68,9 +69,9 @@
     <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>Evals</span></div>
     <div class="page-heading">
       <div><p class="eyebrow">EVALS</p><h1>Know when a prompt change breaks something.</h1><p>Write a few inputs and the checks that matter, then run them on any model or your own agent. Change a prompt and see exactly which cases start passing or failing. Your API keys stay in this browser.</p></div>
-      <a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>
+      <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <div class="kit-steps"><div><span>01</span><strong>Write cases</strong><p>Inputs plus checks: text, regex, JSON fields, length, speed or an AI judge.</p></div><div><span>02</span><strong>Run and compare</strong><p>Free model, Claude, GPT, Gemini and more, or your agent. Prompt A vs B.</p></div><div><span>03</span><strong>Save and automate</strong><p>Run from CI with a pass-rate badge. Share a read-only report.</p></div></div>
+    <dialog class="kit-tour" id="kit-tour" data-slug="evals" aria-labelledby="kit-tour-h"><div class="kit-tour-s"><p class="eyebrow">Step 1 of 3</p><h2 id="kit-tour-h">Write cases</h2><p>Inputs plus checks: text, regex, JSON fields, length, speed or an AI judge.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 2 of 3</p><h2>Run and compare</h2><p>Free model, Claude, GPT, Gemini and more, or your agent. Prompt A vs B.</p></div><div class="kit-tour-s" hidden><p class="eyebrow">Step 3 of 3</p><h2>Save and automate</h2><p>Run from CI with a pass-rate badge. Share a read-only report.</p></div><div class="kit-tour-b"><span class="kit-tour-dots"><i class="on"></i><i></i><i></i></span><button class="btn btn-quiet" type="button" data-tour="skip">Skip</button><button class="btn" type="button" data-tour="next">Next</button></div></dialog>
     <div class="kit-grid">
       <div>
       <section class="ac-card" aria-labelledby="e-h"><div class="ac-card-h"><h2 id="e-h">Suite</h2><span class="soft" id="e-count"></span></div><div class="ac-card-b">
@@ -80,7 +81,7 @@
       <label class="check"><input type="checkbox" id="e-ab"> Compare with a second prompt (B)</label>
       <label class="k-full" id="e-promptb-w" hidden>Prompt B<textarea id="e-promptb" rows="3" spellcheck="false"></textarea></label>
       <h3 class="e-sub">Models</h3><div id="e-targets" class="e-targets"></div>
-      <div class="k-row e-addrow"><label>Provider<select id="e-prov"></select></label><label id="e-model-w">Model<input type="text" id="e-model" spellcheck="false"></label><label id="e-key-w">API key (stays in this browser)<input type="password" id="e-key" autocomplete="off" spellcheck="false"></label><label id="e-base-w" hidden>Base URL<input type="text" id="e-base" placeholder="https://…/v1"></label><div><button class="btn btn-quiet" type="button" id="e-addt">Add model</button></div></div>
+      <details class="e-more e-addm"><summary>+ Add a model</summary><div class="k-row e-addrow"><label>Provider<select id="e-prov"></select></label><label id="e-model-w">Model<input type="text" id="e-model" spellcheck="false"></label><label id="e-key-w">API key (stays in this browser)<input type="password" id="e-key" autocomplete="off" spellcheck="false"></label><label id="e-base-w" hidden>Base URL<input type="text" id="e-base" placeholder="https://…/v1"></label><div><button class="btn btn-quiet" type="button" id="e-addt">Add model</button></div></div></details>
       <div id="e-endpoint" hidden><h3 class="e-sub">My agent endpoint</h3><div class="k-row"><label>URL<input type="text" id="e-ep-url" placeholder="https://my-agent.example.com/chat"></label><label>Method<select id="e-ep-method"><option>POST</option><option>GET</option><option>PUT</option></select></label><label>Output field in the JSON reply<input type="text" id="e-ep-path" placeholder="e.g. output or choices.0.message.content (empty = whole reply)"></label></div><div class="k-row"><label>Body ({{input}} is filled in)<input type="text" id="e-ep-body" spellcheck="false"></label><label>Authorization header (stays in this browser)<input type="password" id="e-ep-auth" autocomplete="off" placeholder="Bearer …"></label></div></div>
       <h3 class="e-sub">Cases</h3><div id="e-cases"></div>
       <div class="btn-row"><button class="btn btn-quiet" type="button" id="e-addcase">+ Add case</button><label class="btn btn-quiet">Import JSON<input type="file" id="e-import" accept=".json,application/json" hidden></label><button class="btn btn-quiet" type="button" id="e-export">Export JSON</button></div>
@@ -91,16 +92,16 @@
       </div>
       <section class="ac-card kit-side" aria-labelledby="mine-h"><div class="ac-card-h"><h2 id="mine-h">On this device</h2><span class="soft" id="k-mine-n"></span></div><ul class="ac-list" id="k-mine"></ul></section>
     </div>
-    <section class="ac-card" id="ai" aria-labelledby="ai-h" style="margin-top:16px"><div class="ac-card-h"><h2 id="ai-h">For your AI</h2><a href="/tools.txt" target="_blank">Full API guide</a></div><div class="ac-card-b kit-connect">
+    <details class="ac-card kit-ai" id="ai" style="margin-top:16px"><summary class="ac-card-h"><h2 id="ai-h">For your AI: links and MCP</h2><span class="soft">Show</span></summary><div class="ac-card-b kit-connect"><p class="kit-guide"><a href="/tools.txt" target="_blank">Full API guide</a></p>
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api"><li><code>POST https://wezzet.com/api/evals/new {&quot;suite&quot;:{...}}</code></li><li><code>https://wezzet.com/api/evals/run?id=ID&amp;key=KEY&amp;target=free&amp;strict=1</code></li><li><code>https://wezzet.com/api/evals/run?id=ID&amp;key=KEY&amp;target=endpoint</code></li><li><code>https://wezzet.com/api/evals/badge/ID.svg</code></li><li><code>https://wezzet.com/api/evals/ID?key=KEY</code></li></ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use <code>eval_run</code>, <code>eval_read</code>.</p><p>Tell your AI: “Use evals from wezzet.com/tools.txt”.</p></div>
-    </div></section>
+    </div></details>
     <section class="related" aria-labelledby="related"><h2 id="related">Related tools</h2><ul><li><a href="/trace">Agent Trace</a></li><li><a href="/tokens">Token counter</a></li><li><a href="/mcp-tester">MCP tester</a></li><li><a href="/mock-api">Mock API</a></li><li><a href="/ai">WezzetAI</a></li></ul></section>
     <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/evals">FAQ</a></p>
   </div>
 </main>
 <footer class="comms-footer"><a href="/agents">Agent kit</a><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
-<script src="/assets/kit.js?v=4" defer></script>
+<script src="/assets/kit.js?v=5" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>

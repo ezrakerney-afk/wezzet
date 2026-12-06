@@ -15,7 +15,8 @@
       ] : []),
       el("li", { textContent: "Remote desktop devices: free 3, Pro 20" }),
       el("li", { textContent: "Agent Trace steps per trace: free 2,000, Pro 50,000, kept up to 90 days" }),
-      el("li", { textContent: "Evals test cases per suite: free 50, Pro 500" }));
+      el("li", { textContent: "Evals test cases per suite: free 50, Pro 500" }),
+      el("li", { textContent: "Agent Memory memories per bank: free 1,000, Pro 20,000" }));
     const box = $("pro-action");
     if (s.me && s.me.plan === "pro") return box.replaceChildren(el("b", { textContent: "You have Wezzet Pro." }), " ", el("a", { href: "/signin", textContent: "Manage" }));
     if (!s.stripe) return box.replaceChildren(el("button", { type: "button", className: "btn", disabled: true, textContent: "Coming soon" }));
