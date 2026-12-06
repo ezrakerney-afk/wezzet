@@ -680,7 +680,7 @@
     const PR = { 'claude-fable-5-2': [8, 40], 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
     const price = (m, ti, to) => { m = String(m || '').toLowerCase(); for (const [k, [i, o]] of Object.entries(PR)) if (m.includes(k.replace('claude-', ''))) return ((ti || 0) * i + (to || 0) * o) / 1e6; return 0; };
     const PROV = {
-      free: { label: 'Free model (Llama 3.3 70B)', nokey: true },
+      free: { label: 'Free model (open-weight, may be slow)', nokey: true },
       anthropic: { label: 'Anthropic (Claude)', model: 'claude-haiku-5-5' },
       openai: { label: 'OpenAI', base: 'https://api.openai.com/v1' },
       gemini: { label: 'Google Gemini' },

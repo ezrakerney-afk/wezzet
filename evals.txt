@@ -18,7 +18,7 @@ Checks: contains, icontains (any case), not_contains, equals, starts_with, regex
   max_ms (latency), ai_judge (value = rubric; graded by the free model).
 
 2. Run it (first 25 cases on the server)
-  https://wezzet.com/api/evals/run?id=ID&key=KEY&target=free        built-in free model (Llama 3.3 70B)
+  https://wezzet.com/api/evals/run?id=ID&key=KEY&target=free        built-in free open-weight model (may be slow when busy)
   https://wezzet.com/api/evals/run?id=ID&key=KEY&target=endpoint    your agent; send its auth in an x-endpoint-auth header
   &target=anthropic|gemini|openai|openrouter|groq|mistral|deepseek|xai|compat&model=MODEL (&base=URL for compat)
      with your provider key in an x-api-key header: used for that run only, never stored.

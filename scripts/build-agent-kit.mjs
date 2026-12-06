@@ -1,7 +1,7 @@
 // Builds the agent kit pages (/agents hub + one page per tool + the public /view page) from one template.
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 3, kitjs: 3, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 3, kitjs: 4, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   trace: 'M4 4v16M7 6h6M10 12h8M14 18h6',
