@@ -31,3 +31,17 @@
   .dashboard .sidebar nav a{white-space:nowrap;flex:none}
   .comms-page .comms-sidebar .ac-nav{display:flex;flex-direction:row;gap:2px;padding:0;overflow-x:auto;scrollbar-width:none}
 }
+
+/* open, full-width app pages (Ezra 2026-12-07): no card boxes around content */
+html body .comms-content:not(#z), html body.kit-page .comms-content, html body .kit-view:not(#z), html body .tool-grid:not(#z) { max-width: none; }
+html body .ac-card:not(#z) { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html body .ac-card:not(#z) + .ac-card { margin-top: 28px; }
+html body .ac-card-h:not(#z) { padding: 0 0 10px; }
+html body .ac-card-b:not(#z) { padding: 16px 0; }
+html body .comms-activity:not(#z) { border: 0; border-block: 1px solid var(--line); border-radius: 0; background: none; padding: 14px 0; }
+html body .news-carousel:not(#z) { border: 0; border-left: 3px solid #cb2a35; border-radius: 0; box-shadow: none; background: none; }
+html body .home-extension:not(#z) { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 22px 0 0; }
+html body .home-promos:not(#z) a { border: 0; border-radius: 0; background: none; padding: 6px 0; }
+html body .home-promos:not(#z) a:hover { background: none; color: #cb2a35; }
+html body .free-strip:not(#z) li { border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; padding: 4px 0 4px 12px; }
+html body .home-drop:not(#z) { background: none; box-shadow: none; }

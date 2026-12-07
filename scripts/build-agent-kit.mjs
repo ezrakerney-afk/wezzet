@@ -2,7 +2,7 @@
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
 const TOURS = JSON.parse(fs.readFileSync(new URL('./tour-steps.json', import.meta.url), 'utf8'));
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 2, kit: 4, kitjs: 7, tour: 3, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 5, kit: 4, kitjs: 7, tour: 3, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   memory: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4',

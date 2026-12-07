@@ -224,3 +224,6 @@ body.tr-away .tr-welcome{display:none}
 .tr-tabs .tr-navcap:hover,.tr-tabs .tr-navcap:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:860px){.tr-tabs .tr-navcap{display:none}}
 @media (min-width:861px) and (hover:hover){.tr-side:not(:hover):not(:has(:focus-visible)) .tr-navcap{visibility:hidden}}
+/* open layout (2026-12-07): sections are plain, divided by lines, not boxed */
+.tr-card{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:18px 0}
+.tr-card.tr-gate{border-top:0;padding-top:0;max-width:none}
