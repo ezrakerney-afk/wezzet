@@ -122,4 +122,45 @@ assert.equal((await call("b", "/api/chat/host/delete", { name: "my-game" })).s, 
 assert.equal((await call("a", "/api/chat/host/delete", { name: "my-game" })).s, 200);
 assert.equal((await raw("anon", "/host/my-game")).status, 404);
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM host_parts WHERE site = 'my-game'").get().n, 0);
+// host_publish {path, url}: allowlisted GitHub links, redirects re-checked, all-or-nothing, size + sha256 returned.
+{
+  const realFetch = globalThis.fetch, big = "<title>Big</title>" + "x".repeat(1100000);
+  globalThis.fetch = async (u) => {
+    u = String(u);
+    if (u === "https://raw.githubusercontent.com/o/r/main/index.html") return new Response(big);
+    if (u === "https://raw.githubusercontent.com/o/r/main/a.css") return new Response("p{color:blue}");
+    if (u === "https://raw.githubusercontent.com/o/r/main/404.css") return new Response("no", { status: 404 });
+    if (u === "https://raw.githubusercontent.com/o/r/main/huge.js") return new Response("y".repeat(2200000));
+    if (u === "https://raw.githubusercontent.com/o/r/main/bounce.js") return new Response(null, { status: 302, headers: { location: "http://169.254.169.254/latest" } });
+    if (u === "https://github.com/o/r/releases/download/v1/g.js") return new Response(null, { status: 302, headers: { location: "https://release-assets.githubusercontent.com/x/g.js" } });
+    if (u === "https://release-assets.githubusercontent.com/x/g.js") return new Response("let g=1");
+    throw new Error("unexpected fetch " + u);
+  };
+  const up = (files, extra = {}) => call("a", "/api/chat/host/upload", { name: "url-game", files, ...extra });
+  for (const bad of ["http://raw.githubusercontent.com/o/r/main/index.html", "https://example.com/x.html", "https://127.0.0.1/x.html", "https://localhost/x.html", "https://github.com/o/r/blob/main/x.html", "https://raw.githubusercontent.com:8443/x.html"])
+    assert.equal((await up([{ path: "index.html", url: bad }])).s, 400, bad);
+  r = await up([{ path: "index.html", url: "https://raw.githubusercontent.com/o/r/main/index.html" }, { path: "a.js", url: "https://raw.githubusercontent.com/o/r/main/bounce.js" }]);
+  assert.equal(r.s, 400); assert.match(r.error, /^a\.js: redirected to a blocked link/);
+  r = await up([{ path: "index.html", url: "https://raw.githubusercontent.com/o/r/main/index.html" }, { path: "a.css", url: "https://raw.githubusercontent.com/o/r/main/404.css" }]);
+  assert.equal(r.s, 502); assert.match(r.error, /a\.css: the link answered 404/);
+  assert.equal((await up([{ path: "h.js", url: "https://raw.githubusercontent.com/o/r/main/huge.js" }])).s, 413);
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM host_sites WHERE name = 'url-game'").get().n, 0);
+  r = await up([{ path: "index.html", url: "https://raw.githubusercontent.com/o/r/main/index.html" }, { path: "a.css", url: "https://raw.githubusercontent.com/o/r/main/a.css" }, { path: "g.js", url: "https://github.com/o/r/releases/download/v1/g.js" }]);
+  assert.equal(r.s, 201, JSON.stringify(r).slice(0, 300));
+  assert.equal(r.sent[0].size, big.length); assert.match(r.sent[0].sha256, /^[0-9a-f]{12}$/);
+  const vu = (await (await raw("anon", "/host/url-game")).text()).match(/src="(\/host\/url-game\/v[a-z0-9]+\/)"/)[1];
+  assert.equal(await (await raw("anon", vu)).text(), big);
+  assert.equal(await (await raw("anon", vu + "g.js")).text(), "let g=1");
+  // Raw PUT upload with a hosting key.
+  const k = await call("a", "/api/chat/host/key", { name: "url-game" });
+  const key = k.key || k.token;
+  assert.match(key, /^wzh_/, JSON.stringify(k));
+  const put = (q, body, kk = key) => worker.fetch(new Request("https://wezzet.com/api/chat/host/file?" + q, { method: "PUT", headers: { authorization: "Bearer " + kk, "cf-connecting-ip": "10.0.0.1" }, body }), env, ctx);
+  let pr = await put("name=url-game&path=a.css", "p{color:green}");
+  assert.equal(pr.status, 200, await pr.clone().text());
+  assert.equal((await pr.json()).files, 3);
+  assert.equal((await put("name=site-two&path=a.css", "x")).status, 403);
+  assert.equal((await put("name=url-game&path=x.exe", "MZ")).status, 400);
+  globalThis.fetch = realFetch;
+}
 console.log("host tests passed");

@@ -100,8 +100,25 @@
     const h = list.find((f) => f.path === "index.html") || list.find((f) => /\.html?$/i.test(f.path));
     if (h && !$("title").value) h.file.text().then((t) => { const m = t.match(/<title[^>]*>([^<]{1,80})/i); if (m && !$("title").value) $("title").value = m[1].trim(); });
   }
-  $("files").onchange = (e) => setFiles([...e.target.files].map((file) => ({ file, path: file.name })));
-  $("folder").onchange = (e) => setFiles([...e.target.files].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
+  // A .zip is unpacked in the browser (fflate, loaded only when needed), so a whole site can be one file.
+  let fflateP;
+  const loadFflate = () => fflateP || (fflateP = new Promise((ok, no) => { if (window.fflate) return ok(); const sc = document.createElement("script"); sc.src = "/vendor/fflate-0.8.3.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
+  async function unzip(list) {
+    if (!list.some((f) => /\.zip$/i.test(f.path))) return list;
+    const out = [];
+    for (const f of list) {
+      if (!/\.zip$/i.test(f.path)) { out.push(f); continue; }
+      try {
+        await loadFflate();
+        const all = fflate.unzipSync(new Uint8Array(await f.file.arrayBuffer()));
+        for (const [p, bytes] of Object.entries(all)) if (!p.endsWith("/") && !/(^|\/)__MACOSX\//.test(p)) out.push({ file: new File([bytes], p.split("/").pop()), path: p });
+      } catch { note($("msg"), "Couldn't open " + f.path + ". Is it a .zip file?", true); }
+    }
+    return out;
+  }
+  const pick = async (list) => setFiles(await unzip(list));
+  $("files").onchange = (e) => pick([...e.target.files].map((file) => ({ file, path: file.name })));
+  $("folder").onchange = (e) => pick([...e.target.files].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
   const drop = $("drop");
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("on"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("on"));
@@ -114,8 +131,8 @@
       else res();
     });
     const items = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-    if (items.length) { for (const it of items) await walk(it, ""); setFiles(out); }
-    else setFiles([...e.dataTransfer.files].map((file) => ({ file, path: file.name })));
+    if (items.length) { for (const it of items) await walk(it, ""); pick(out); }
+    else pick([...e.dataTransfer.files].map((file) => ({ file, path: file.name })));
   });
   const live = (r) => 'Live at <a href="/host/' + r.name + '" target="_blank" rel="noopener">wezzet.com/host/' + r.name + "</a>";
   $("go").onclick = async () => {

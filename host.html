@@ -90,7 +90,7 @@
           <p class="h-hint" id="namehint"></p>
           <label class="h-full">Short description<input type="text" id="about" placeholder="Optional. Shown in Explore." maxlength="160"></label>
           <div class="h-drop" id="drop">
-            <p><b>Drop files or a folder here</b></p>
+            <p><b>Drop files, a folder or a .zip here</b></p>
             <p class="h-hint">index.html is the start page. Up to 2 MB and 200 files.</p>
             <div class="btn-row" style="justify-content:center">
               <label class="btn btn-quiet">Choose files<input type="file" id="files" multiple hidden></label>
@@ -138,14 +138,14 @@
           <p class="h-hint">Keys expire after 90 days. Replacing a key immediately disables the previous one. Creating a key does not reserve the address or publish a page.</p>
           <div id="h-key-result" hidden><label>Secret key (shown once)<input id="h-key-value" type="password" readonly autocomplete="off"></label><div class="btn-row"><button id="h-key-copy" class="btn" type="button">Copy key</button><button id="h-ai-copy" class="btn btn-quiet" type="button">Copy instructions for AI</button></div><p class="h-hint">Keep this key out of your HTML, screenshots and public repositories.</p></div>
           <p id="h-key-status" role="status"></p><h3>Page access</h3><ul id="h-key-list" class="ac-list"></ul>
-          <details><summary>What does my AI need?</summary><p>An AI with web/API access or an MCP connection to <code>https://wezzet.com/mcp</code>. The tools are <code>host_publish</code> and <code>host_source</code>. A chat that cannot call tools can still produce files for you to upload.</p><p>Free accounts: one page, 2 MB total, 200 files. Static HTML, CSS and JavaScript only. No server backend, cookies or localStorage.</p></details>
+          <details><summary>What does my AI need?</summary><p>An AI with web/API access or an MCP connection to <code>https://wezzet.com/mcp</code>. The tools are <code>host_publish</code> and <code>host_source</code>. A chat that cannot call tools can still produce files for you to upload.</p><p>Big files, like a 1 MB game: the AI can put the file on GitHub (a repo, gist or release) and pass its link as <code>url</code> instead of the file contents. Wezzet fetches it, and if any file fails, nothing changes. AIs with web access can also upload raw files with <code>PUT /api/chat/host/file</code>. See the <a href="/host-api.md">API guide</a>.</p><p>Free accounts: one page, 2 MB total, 200 files. Static HTML, CSS and JavaScript only. No server backend, cookies or localStorage.</p></details>
         </div>
       </section>
 
       <section class="ac-tab section faq" id="help" aria-labelledby="help-h" hidden>
         <h2 id="help-h">Help</h2>
-        <ul class="ac-feats"><li><b>Upload or write</b>Drop in a folder, or build a page in the editor with live preview.</li><li><b>Your own link</b>Pick a name and share wezzet.com/host/your-name.</li><li><b>Multiplayer</b>Add one script and your game gets rooms, invite links and a lobby. <a href="/multiplayer">How it works</a>.</li><li><b>Safe by design</b>Every page runs in an isolated sandbox. Report a page from its Explore card.</li></ul>
-        <details><summary>Who can see my page?</summary><p>Anyone with the link. Pages also show in the Explore list unless you turn that off when you publish or in My pages.</p></details><details><summary>What can I upload?</summary><p>HTML, CSS, JavaScript, images, sounds, fonts, JSON and WebAssembly, up to 2 MB per page. Free accounts get 1 page, and Wezzet Pro gets 5. Name the start page index.html, or upload a single HTML file.</p></details><details><summary>Can I make a page without any files?</summary><p>Yes. Open the Editor, pick a template or write your own HTML, watch the live preview, then publish.</p></details><details><summary>Why can't my page save data?</summary><p>Hosted pages run in a sandbox, cut off from the rest of Wezzet, so your visitors' accounts stay safe. That also blocks cookies and localStorage. Password fields aren't allowed either.</p></details><details><summary>How do I update or delete it?</summary><p>Go to My pages. Edit opens the page in the editor, Replace uploads new files under the same name, and Delete removes it.</p></details><details><summary>How are views counted?</summary><p>Each time someone opens your page link, it counts one view. Bots and previews are skipped.</p></details>
+        <ul class="ac-feats"><li><b>Upload or write</b>Drop in a folder or .zip, or build a page in the editor with live preview.</li><li><b>Your own link</b>Pick a name and share wezzet.com/host/your-name.</li><li><b>Multiplayer</b>Add one script and your game gets rooms, invite links and a lobby. <a href="/multiplayer">How it works</a>.</li><li><b>Safe by design</b>Every page runs in an isolated sandbox. Report a page from its Explore card.</li></ul>
+        <details><summary>Who can see my page?</summary><p>Anyone with the link. Pages also show in the Explore list unless you turn that off when you publish or in My pages.</p></details><details><summary>What can I upload?</summary><p>HTML, CSS, JavaScript, images, sounds, fonts, JSON and WebAssembly, up to 2 MB per page. Free accounts get 1 page, and Wezzet Pro gets 5. Name the start page index.html, or upload a single HTML file. A .zip is unpacked for you.</p></details><details><summary>Can I make a page without any files?</summary><p>Yes. Open the Editor, pick a template or write your own HTML, watch the live preview, then publish.</p></details><details><summary>Why can't my page save data?</summary><p>Hosted pages run in a sandbox, cut off from the rest of Wezzet, so your visitors' accounts stay safe. That also blocks cookies and localStorage. Password fields aren't allowed either.</p></details><details><summary>How do I update or delete it?</summary><p>Go to My pages. Edit opens the page in the editor, Replace uploads new files under the same name, and Delete removes it.</p></details><details><summary>How are views counted?</summary><p>Each time someone opens your page link, it counts one view. Bots and previews are skipped.</p></details>
       <details><summary>Can my game be multiplayer?</summary><p>Yes. Add <code>&lt;script src="https://wezzet.com/host/mp.js"&gt;&lt;/script&gt;</code> and call <code>WezzetMP.lobby()</code>. Players get a room code and an invite link, and connect straight to each other. Guide: <a href="/multiplayer">wezzet.com/multiplayer</a>. Example: <a href="/host/dot-arena">Dot Arena</a>.</p></details>
       </section>
     </div></div>
@@ -154,7 +154,7 @@
 
 <footer class="comms-footer"><a href="/privacy">Privacy</a><a href="mailto:wezzet.com@gmail.com">Support</a><a href="https://x.com/WezzetX" rel="noopener">@WezzetX</a></footer>
 <script src="/assets/account.js?v=3" defer></script>
-<script src="/assets/host.js?v=8" defer></script>
+<script src="/assets/host.js?v=9" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
