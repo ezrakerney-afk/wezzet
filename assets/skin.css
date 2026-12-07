@@ -249,3 +249,28 @@ body:not(.dashboard) .wz-cards a { display: flex; flex-direction: column; gap: 3
 body:not(.dashboard) .wz-cards a:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
 .wz-cards strong { font-weight: 650; }
 .wz-cards span { color: var(--ink-soft); font-size: .88rem; line-height: 1.45; }
+
+/* ---- open, full-width pages (Ezra 2026-12-07): no card around the tool, use the page width ---- */
+html body:not(.dashboard) main > .wrap, html body:not(.dashboard) main[data-dev] > .wrap,
+.site-header .wrap, .site-footer .wrap { max-width: 1680px; padding-inline: clamp(16px, 4vw, 56px); }
+body:not(.dashboard) .tool-frame, body:not(.dashboard) #app.tight, body:not(.dashboard) .panel, body:not(.dashboard) .calc, body:not(.dashboard) .tt-card {
+  border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0;
+}
+body:not(.dashboard) .calc { padding: 18px 0; border-bottom: 1px solid var(--line); }
+body:not(.dashboard) .tight, body:not(.dashboard) .tools, body:not(.dashboard) .files, body:not(.dashboard) .stats,
+body:not(.dashboard) table.plain, body:not(.dashboard) .faq details, body:not(.dashboard) .pad-wrap,
+body:not(.dashboard) main[data-dev] .section, body:not(.dashboard) main[data-dev] .faq { max-width: none; }
+body:not(.dashboard) main p { max-width: 90ch; }
+body:not(.dashboard) .lede { max-width: 80ch; }
+body:not(.dashboard) .guide { max-width: none; }
+body:not(.dashboard) .guide > * { max-width: 90ch; }
+body:not(.dashboard) .note { background: none; padding: 0; border-radius: 0; max-width: 90ch; }
+body:not(.dashboard) .note.error { background: none; color: var(--bad); font-weight: 600; }
+body:not(.dashboard) .dropzone { background: none; box-shadow: none; border-radius: 14px; }
+body:not(.dashboard) .tool { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 16px 0; }
+body:not(.dashboard) .tool:hover { background: none; }
+body:not(.dashboard) .tools { gap: 0; }
+body:not(.dashboard) .stat, body:not(.dashboard) .free-strip li { border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; padding: 4px 0 4px 12px; }
+body:not(.dashboard) .dv-card, body:not(.dashboard) .dv-steps li { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding-inline: 0; background: none; }
+body:not(.dashboard) .dv-hub a { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding-inline: 0; }
+body:not(.dashboard) .dv-hub a:hover { transform: none; color: var(--accent); }
