@@ -197,6 +197,8 @@
     ["orf to jpg", "/orf-to-jpg", "image photo raw camera convert orf to jpg"],
     ["password generator", "/password", "password random secure strong generate"],
     ["remote desktop", "/remote", "wezzet remote desktop control computer pc access windows from browser screen share remote access remote control remote login multiple devices ai agent computer use screenshot click type teamviewer anydesk alternative"],
+    ["multiplayer for html games: lobbies, join links", "/multiplayer", "multiplayer game lobby room code invite link join friends online multiplayer html game javascript webrtc peer to peer networking game server free host multiplayer browser game"],
+    ["dot arena multiplayer game", "/host/dot-arena", "dot arena multiplayer game play with friends online party game collect gems free html game browser game io game"],
     ["free html games", "/host", "free games online browser games html games play games no download open source games 2048 hextris"],
     ["2048 game", "/host/2048", "2048 game puzzle number sliding tiles merge play free html game browser game online game"],
     ["hextris game", "/host/hextris", "hextris hexagon puzzle game blocks arcade play free html game browser game online game"],

@@ -51,5 +51,6 @@ Read a file and project metadata using the same Authorization header. Edit only 
 - Static HTML, CSS, JavaScript, images, audio, fonts, JSON and WebAssembly are supported. No server-side code.
 - Pages fill the browser without Wezzet toolbars or advertisements injected into the hosted document.
 - An isolated sandbox permits scripts, forms, downloads and games, but not access to Wezzet accounts. Cookies/localStorage are unavailable. Build games with in-memory state or explicit file export/import for saves.
+- Multiplayer: add `<script src="https://wezzet.com/host/mp.js"></script>` and call `WezzetMP.lobby({ title, min, max })` for rooms, invite links and messages between players (peer to peer). Guide: https://wezzet.com/multiplayer
 - Password fields, executable uploads and automatic external redirects are disallowed. Normal content rules and moderation still apply.
 - Treat `400` as invalid content, `401` as invalid/expired key, `403` as a scope/account limit, `409` as name conflict or stale source, `413` as size limit, and `429` as a rate limit. Show the server's error and fix it; do not bypass limits.

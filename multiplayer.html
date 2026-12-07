@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free multiplayer for HTML games: lobbies and join links | Wezzet</title>
+<meta name="description" content="Add multiplayer to any HTML game with one script: rooms, join codes, invite links, a ready-made lobby screen and messages between players. Free on Wezzet Host.">
+<link rel="canonical" href="https://wezzet.com/multiplayer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Free multiplayer for HTML games">
+<meta property="og:url" content="https://wezzet.com/multiplayer">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=7">
+<style>.mp-doc pre{overflow:auto;padding:14px 16px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.1));font-size:14px;line-height:1.5}.mp-doc table{border-collapse:collapse;width:100%;max-width:90ch}.mp-doc td,.mp-doc th{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid rgba(127,127,127,.25)}.mp-doc td code{white-space:nowrap}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head"><h1>Multiplayer for HTML games</h1>  <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No server to run</li><li>One script</li></ul>
+    </div>
+    <section class="section mp-doc">
+      <p>Add one script to a game on <a href="/host">Wezzet Host</a> and players can make a room, share a code or link, and play together. Try it in <a href="/host/dot-arena">Dot Arena</a>: open it in two tabs or send the link to a friend.</p>
+      <h2>Quick start</h2>
+      <p>Put this in your game's <code>index.html</code>. The lobby screen handles names, room codes, invite links and the list of open rooms.</p>
+<pre><code>&lt;script src="https://wezzet.com/host/mp.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+WezzetMP.lobby({ title: "My game", min: 2, max: 4 }).then(room =&gt; {
+  if (!room) return startSolo();          // player chose "Play alone"
+  room.on("message", (data, from) =&gt; {    // from = { id, name }
+    if (data.type === "move") movePlayer(from.id, data.x, data.y);
+  });
+  room.on("join", p =&gt; addPlayer(p));
+  room.on("leave", p =&gt; removePlayer(p));
+  room.send({ type: "move", x: 10, y: 20 }); // to everyone else
+});
+&lt;/script&gt;</code></pre>
+      <p>Invite links look like <code>wezzet.com/host/your-game?join=CODE</code>. Opening one joins the room straight away.</p>
+      <h2>Reference</h2>
+      <table>
+        <tr><td><code>WezzetMP.lobby(options)</code></td><td>Shows the lobby. Resolves with the room when the host presses Start (or right away if you join a game already running), or <code>null</code> for "Play alone". Options: <code>title</code>, <code>min</code> players to start (default 2), <code>max</code> players (2 to 16, default 8), <code>public</code> (default true lists the room), <code>solo</code> (false hides "Play alone"), <code>lockOnStart</code> (false lets people join mid-game).</td></tr>
+        <tr><td><code>WezzetMP.create(options)</code></td><td>Make a room without the lobby screen. Options: <code>max</code>, <code>public</code>, <code>name</code> (room name), <code>player</code> (your name).</td></tr>
+        <tr><td><code>WezzetMP.join(code, { player })</code></td><td>Join a room by code.</td></tr>
+        <tr><td><code>WezzetMP.list()</code></td><td>Open public rooms for this game: <code>[{ code, name, players, max }]</code>.</td></tr>
+        <tr><td><code>WezzetMP.joinCode()</code></td><td>The code from an invite link, or an empty string.</td></tr>
+        <tr><td><code>room.send(data)</code></td><td>Send any JSON value to everyone else. <code>room.send(data, playerId)</code> sends to one player. Add <code>{ fast: true }</code> for positions and other updates that can be dropped: they skip retries, so they never lag.</td></tr>
+        <tr><td><code>room.on(event, fn)</code></td><td>Events: <code>message</code> (data, from), <code>join</code> (player), <code>leave</code> (player), <code>players</code> (list), <code>start</code> (data), <code>close</code> (reason: <code>host-left</code>, <code>left</code>, <code>disconnected</code>, <code>expired</code>).</td></tr>
+        <tr><td><code>room.players</code>, <code>room.me</code>, <code>room.host</code>, <code>room.isHost</code></td><td>Players as <code>{ id, name }</code>, your id, the host's id, and whether you are the host.</td></tr>
+        <tr><td><code>room.code</code>, <code>room.link</code></td><td>The room code and its invite link.</td></tr>
+        <tr><td><code>room.start(data)</code>, <code>room.lock()</code>, <code>room.unlock()</code></td><td>Host only: start the game for everyone, stop new players joining, or let them join again.</td></tr>
+        <tr><td><code>room.leave()</code></td><td>Leave. If the host leaves, the room ends for everyone.</td></tr>
+      </table>
+      <h2>How it works</h2>
+      <p>The player who makes the room is the host. Everyone else connects straight to the host's browser (WebRTC), and the host's browser passes messages on. Wezzet only introduces the players, so game messages never go through a server and there is no lag from one. A good pattern is to let the host run the game rules and send the state, while each player sends their own input.</p>
+      <h2>Limits</h2>
+      <p>Up to 16 players per room. Messages up to 16,000 characters, about 120 per second per player. A room ends when the host leaves or closes the tab. Rooms in the open list are shown for one game only. Players behind very strict networks may not be able to connect.</p>
+      <h2>Not on Wezzet Host?</h2>
+      <p>The script also works on other sites. Rooms are grouped by the page address, and invite links point back to the same page.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>

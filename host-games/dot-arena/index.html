@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Dot Arena</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#101014;color:#ececef;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  #hud{position:fixed;left:12px;top:10px;pointer-events:none;text-shadow:0 1px 2px #000}
+  #hud b{font-size:13px;letter-spacing:.04em;color:#f65e68}
+  #hud div{margin-top:2px}
+  #info{position:fixed;right:12px;top:10px;font-size:13px;color:#a1a1aa;text-align:right}
+  #info button{font:inherit;font-weight:600;margin-left:6px;padding:6px 10px;border-radius:8px;border:1px solid #3f3f46;background:#1f1f24;color:#ececef;cursor:pointer}
+  #banner{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(24px,5vw,48px);font-weight:800;text-shadow:0 2px 6px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><b>DOT ARENA</b><div id="scores"></div></div>
+<div id="info"><span id="room"></span><button id="invite" hidden>Copy invite</button><button id="leave" hidden>Leave</button></div>
+<div id="banner"></div>
+<script src="/host/mp.js"></script>
+<script>
+// Dot Arena: a small multiplayer demo for Wezzet Multiplayer (https://wezzet.com/multiplayer).
+// The host player runs the gems and scores; every player moves their own dot.
+(function () {
+  "use strict";
+  var W = 1000, H = 600, R = 16, GEM = 10, SPEED = 300, WIN = 15;
+  var COLORS = ["#f65e68", "#4fb3ff", "#ffd23f", "#5ce07a", "#c77dff", "#ff9f43", "#2ee6d6", "#ff6fb5"];
+  var cv = document.getElementById("c"), cx = cv.getContext("2d");
+  var room = null, me = "solo", players = {}, gems = [], winner = null, resetAt = 0;
+  var keys = {}, pointer = null;
+
+  function fit() { var d = window.devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; }
+  addEventListener("resize", fit); fit();
+  addEventListener("keydown", function (e) { keys[e.key.toLowerCase()] = true; if (e.key.indexOf("Arrow") === 0) e.preventDefault(); });
+  addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+  function toWorld(e) { var s = scale(); return { x: (e.clientX - s.ox) / s.k, y: (e.clientY - s.oy) / s.k }; }
+  cv.addEventListener("pointerdown", function (e) { pointer = toWorld(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", function (e) { if (pointer) pointer = toWorld(e); });
+  cv.addEventListener("pointerup", function () { pointer = null; });
+  function scale() { var k = Math.min(cv.clientWidth / W, cv.clientHeight / H); return { k: k, ox: (cv.clientWidth - W * k) / 2, oy: (cv.clientHeight - H * k) / 2 }; }
+
+  function player(id, name) {
+    if (!players[id]) players[id] = { id: id, name: name || "Player", x: 100 + Math.random() * (W - 200), y: 100 + Math.random() * (H - 200), score: 0, color: COLORS[Object.keys(players).length % COLORS.length] };
+    if (name) players[id].name = name;
+    return players[id];
+  }
+  function newGem() { return [40 + Math.random() * (W - 80), 40 + Math.random() * (H - 80)]; }
+  function isHost() { return !room || room.isHost; }
+
+  function hostTick() {
+    if (winner && Date.now() > resetAt) { winner = null; for (var id in players) players[id].score = 0; gems = [newGem(), newGem(), newGem()]; }
+    if (winner) return;
+    for (var pid in players) {
+      var p = players[pid];
+      for (var i = 0; i < gems.length; i++) {
+        var dx = p.x - gems[i][0], dy = p.y - gems[i][1];
+        if (dx * dx + dy * dy < (R + GEM) * (R + GEM)) {
+          gems[i] = newGem(); p.score++;
+          if (p.score >= WIN) { winner = p.name; resetAt = Date.now() + 4000; }
+        }
+      }
+    }
+  }
+  function state() {
+    var ps = {}; for (var id in players) { var p = players[id]; ps[id] = [Math.round(p.x), Math.round(p.y), p.score, p.name, p.color]; }
+    return { t: "st", p: ps, g: gems.map(function (g) { return [Math.round(g[0]), Math.round(g[1])]; }), w: winner };
+  }
+
+  var last = performance.now(), sendAt = 0;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var m = players[me];
+    if (m) {
+      var vx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+      var vy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+      if (pointer) { var dx = pointer.x - m.x, dy = pointer.y - m.y, d = Math.hypot(dx, dy); if (d > 4) { vx = dx / d; vy = dy / d; } }
+      var l = Math.hypot(vx, vy) || 1;
+      m.x = Math.max(R, Math.min(W - R, m.x + vx / l * SPEED * dt));
+      m.y = Math.max(R, Math.min(H - R, m.y + vy / l * SPEED * dt));
+    }
+    if (isHost()) hostTick();
+    if (room && now > sendAt) {
+      sendAt = now + 60;
+      if (room.isHost) room.send(state(), { fast: true });
+      else if (m) room.send({ t: "pos", x: Math.round(m.x), y: Math.round(m.y) }, room.host, { fast: true });
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function draw() {
+    var d = window.devicePixelRatio || 1, s = scale();
+    cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.fillStyle = "#101014"; cx.fillRect(0, 0, cv.clientWidth, cv.clientHeight);
+    cx.setTransform(d * s.k, 0, 0, d * s.k, d * s.ox, d * s.oy);
+    cx.fillStyle = "#17171b"; cx.fillRect(0, 0, W, H);
+    cx.strokeStyle = "#26262c"; cx.lineWidth = 1;
+    for (var x = 50; x < W; x += 50) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
+    for (var y = 50; y < H; y += 50) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    cx.fillStyle = "#fff";
+    gems.forEach(function (g) { cx.save(); cx.translate(g[0], g[1]); cx.rotate(Math.PI / 4); cx.fillRect(-GEM / 1.4, -GEM / 1.4, GEM * 1.4, GEM * 1.4); cx.restore(); });
+    var list = Object.keys(players).map(function (k) { return players[k]; });
+    list.forEach(function (p) {
+      cx.beginPath(); cx.arc(p.x, p.y, R, 0, 7); cx.fillStyle = p.color; cx.fill();
+      if (p.id === me) { cx.lineWidth = 3; cx.strokeStyle = "#fff"; cx.stroke(); }
+      cx.fillStyle = "#ececef"; cx.font = "600 14px system-ui,sans-serif"; cx.textAlign = "center"; cx.fillText(p.name, p.x, p.y - R - 6);
+    });
+    var sc = document.getElementById("scores"), html = "";
+    list.sort(function (a, b) { return b.score - a.score; }).forEach(function (p) { html += '<div style="color:' + p.color + '">' + esc(p.name) + ": " + p.score + "</div>"; });
+    if (sc.innerHTML !== html) sc.innerHTML = html;
+    var b = document.getElementById("banner");
+    b.style.display = winner ? "flex" : "none"; if (winner) b.textContent = winner + " wins!";
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function begin(r) {
+    room = r;
+    if (!room) { player(me, "You"); gems = [newGem(), newGem(), newGem()]; document.getElementById("room").textContent = "Solo practice, first to " + WIN; return; }
+    me = room.me;
+    room.players.forEach(function (p) { player(p.id, p.name); });
+    if (room.isHost) gems = [newGem(), newGem(), newGem()];
+    document.getElementById("room").textContent = "Room " + room.code + ", first to " + WIN;
+    var inv = document.getElementById("invite"), lv = document.getElementById("leave");
+    inv.hidden = !room.isHost; lv.hidden = false;
+    inv.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(room.link).then(function () { inv.textContent = "Copied"; setTimeout(function () { inv.textContent = "Copy invite"; }, 1500); }); };
+    lv.onclick = function () { room.leave(); location.reload(); };
+    if (room.isHost) room.unlock(); // drop-in: friends can still join mid-game with the link
+    room.on("join", function (p) { player(p.id, p.name); });
+    room.on("leave", function (p) { delete players[p.id]; });
+    room.on("message", function (m, from) {
+      if (!m) return;
+      if (room.isHost && m.t === "pos" && players[from.id]) {
+        players[from.id].x = Math.max(R, Math.min(W - R, +m.x || 0)); players[from.id].y = Math.max(R, Math.min(H - R, +m.y || 0));
+      } else if (!room.isHost && m.t === "st") {
+        for (var id in players) if (!m.p[id]) delete players[id];
+        for (var pid in m.p) {
+          var v = m.p[pid], p = player(pid, v[3]);
+          p.score = v[2]; p.color = v[4];
+          if (pid !== me) { p.x = v[0]; p.y = v[1]; }
+        }
+        gems = m.g || []; winner = m.w || null;
+      }
+    });
+    room.on("close", function (why) {
+      var b = document.getElementById("banner"); b.style.display = "flex"; b.textContent = why === "host-left" ? "The host left" : "Disconnected";
+      setTimeout(function () { location.reload(); }, 2500);
+    });
+  }
+
+  requestAnimationFrame(frame);
+  WezzetMP.lobby({ title: "Dot Arena", min: 1, max: 8, lockOnStart: false }).then(begin);
+})();
+</script>
+</body>
+</html>

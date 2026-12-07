@@ -50,6 +50,12 @@ export default {
     if (url.pathname.startsWith("/api/chat/host/") && env.DB) { try { return await hostApi(request, env, url, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); } }
     // Raw game files are only served inside the sandboxed /host/<name>/ frame, never same-origin.
     if (url.pathname.startsWith("/host-games/")) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
+    if (url.pathname.startsWith("/api/mp/")) return mpApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500, MP_CORS));
+    // Multiplayer client for hosted games (they load it from the sandboxed frame, so CORS is open).
+    if (url.pathname === "/host/mp.js") {
+      const a = await env.ASSETS.fetch(new Request(url.origin + "/assets/mp.js"));
+      return new Response(a.body, { status: a.status, headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=300", "access-control-allow-origin": "*", "cross-origin-resource-policy": "cross-origin", "x-content-type-options": "nosniff" } });
+    }
     if (url.pathname.startsWith("/host/") && env.DB) return hostServe(request, env, url, ctx).catch(() => hostGone("Something went wrong. Try again in a moment.", 500));
     if (url.pathname.startsWith("/api/chat/remote/") || url.pathname.startsWith("/api/remote/")) return rdApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500));
     if (url.pathname === "/dl/remote.ps1") return new Response(rdInstall(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
@@ -6487,8 +6493,9 @@ async function hostServe(request, env, url, ctx) {
         dim("r", ref), ...(fresh ? [dim("c", String((request.cf && request.cf.country) || "XX")), dim("d", dev)] : [])]).catch(() => {}));
       setDay = day;
     }
-    const t = hostEsc(s.title || name), src = `/host/${name}/${hostVer(s)}/`;
-    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>`;
+    const join = (url.searchParams.get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    const t = hostEsc(s.title || name), src = `/host/${name}/${hostVer(s)}/` + (join ? "?join=" + join : "");
+    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>`;
     return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-robots-tag": "noindex",
       "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'",
       // A day-number cookie so a visitor is counted once per day for this page. It holds no ID.
@@ -6505,7 +6512,7 @@ async function hostServe(request, env, url, ctx) {
   const file = hostPath(rel);
   const s = await env.DB.prepare("SELECT hidden, updated FROM host_sites WHERE name = ?").bind(name).first();
   if (!s || s.hidden) return new Response("Not found", { status: 404, headers: { "content-security-policy": HOST_SANDBOX, "cache-control": "no-store" } });
-  if (m[2] !== hostVer(s)) return Response.redirect(`${url.origin}/host/${name}/${hostVer(s)}${m[3] || "/"}`, 302);
+  if (m[2] !== hostVer(s)) return Response.redirect(`${url.origin}/host/${name}/${hostVer(s)}${m[3] || "/"}${url.search}`, 302);
   const f = file && await env.DB.prepare("SELECT type, parts FROM host_files WHERE site = ? AND path = ?").bind(name, file).first();
   // Featured games (Wezzet account) keep their files in the repo under /host-games/<name>/, served here with the same sandbox.
   if (!f && file && !(await env.DB.prepare("SELECT 1 FROM host_files WHERE site = ? LIMIT 1").bind(name).first())) {
@@ -6528,6 +6535,130 @@ async function hostServe(request, env, url, ctx) {
   } });
   ctx.waitUntil(cache.put(key, res.clone()).catch(() => {}));
   return res;
+}
+
+// ---- Wezzet Multiplayer (2026-12-07): lobbies for hosted games. /host/mp.js connects players peer to peer (WebRTC data channels,
+// host player = hub). The server only matches players: rooms + a few signaling messages per join live in D1 (mp_rooms, mp_sig).
+// Game traffic never touches the server. Rooms vanish 60 s after the host stops polling.
+const MP_LIMITS = { create: [30, 3600], join: [200, 3600], send: [600, 3600] };
+const MP_CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" };
+const MP_ALIVE = 60e3;
+let mpReady = false;
+const mpJson = (d, s = 200, h = {}) => json(d, s, { ...MP_CORS, ...h });
+const mpRnd = (n, abc) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => abc[b % abc.length]).join("");
+const mpKey = (peer) => sha(SALT + "|mp|" + peer);
+const mpClean = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
+async function mpInit(env) {
+  if (mpReady) return;
+  await env.DB.batch([
+    "CREATE TABLE IF NOT EXISTS mp_rooms (code TEXT PRIMARY KEY, game TEXT, host TEXT, name TEXT, max INTEGER, players INTEGER DEFAULT 1, pub INTEGER DEFAULT 0, open INTEGER DEFAULT 1, created INTEGER, seen INTEGER)",
+    "CREATE INDEX IF NOT EXISTS mp_rooms_game ON mp_rooms (game, seen)",
+    "CREATE INDEX IF NOT EXISTS mp_rooms_seen ON mp_rooms (seen)",
+    "CREATE TABLE IF NOT EXISTS mp_sig (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT, dst TEXT, src TEXT, data TEXT, at INTEGER)",
+    "CREATE INDEX IF NOT EXISTS mp_sig_dst ON mp_sig (dst, id)",
+    "CREATE INDEX IF NOT EXISTS mp_sig_at ON mp_sig (at)",
+    "CREATE TABLE IF NOT EXISTS actions (who TEXT, action TEXT, created_at INTEGER)",
+    "CREATE INDEX IF NOT EXISTS actions_who ON actions (who, action, created_at)",
+  ].map((q) => env.DB.prepare(q)));
+  mpReady = true;
+}
+async function mpLimit(env, who, action) {
+  const [max, sec] = MP_LIMITS[action];
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM actions WHERE who = ? AND action = ? AND created_at > ?").bind(who, "mp-" + action, Date.now() - sec * 1000).first();
+  if ((r ? r.n : 0) >= max) return false;
+  await env.DB.prepare("INSERT INTO actions (who, action, created_at) VALUES (?, ?, ?)").bind(who, "mp-" + action, Date.now()).run();
+  return true;
+}
+async function mpApi(request, env, url, ctx) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: MP_CORS });
+  if (!env.DB) return mpJson({ error: "Multiplayer isn't available right now." }, 503);
+  await mpInit(env);
+  const DB = env.DB, now = Date.now(), p = url.pathname.replace(/\/+$/, "").slice("/api/mp/".length);
+  let b = {};
+  if (request.method === "POST") { try { b = await request.json(); } catch {} if (!b || typeof b !== "object") b = {}; }
+  const who = () => sha(SALT + "|ip|" + (request.headers.get("cf-connecting-ip") || "local"));
+  const code = String(b.code || url.searchParams.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  const room = async () => code ? DB.prepare("SELECT * FROM mp_rooms WHERE code = ?").bind(code).first() : null;
+  const alive = (r) => r && now - r.seen < MP_ALIVE;
+  const authed = async () => { const peer = String(b.peer || ""); return /^[a-z0-9]{12}$/.test(peer) && String(b.key || "") === await mpKey(peer) ? peer : null; };
+  if (Math.random() < 0.02) ctx.waitUntil(DB.batch([DB.prepare("DELETE FROM mp_rooms WHERE seen < ?").bind(now - 3600e3), DB.prepare("DELETE FROM mp_sig WHERE at < ?").bind(now - 600e3)]).catch(() => {}));
+
+  if (p === "list" && request.method === "GET") {
+    const game = mpClean(url.searchParams.get("game"), 64).toLowerCase();
+    if (!game) return mpJson({ error: "Missing game." }, 400);
+    const key = new Request(`${url.origin}/api/mp/list?game=${encodeURIComponent(game)}`);
+    const hit = await caches.default.match(key); if (hit) return hit;
+    const rows = (await DB.prepare("SELECT code, name, players, max, created FROM mp_rooms WHERE game = ? AND seen > ? AND pub = 1 AND open = 1 AND players < max ORDER BY created DESC LIMIT 20").bind(game, now - MP_ALIVE).all()).results || [];
+    const res = mpJson({ rooms: rows }, 200, { "cache-control": "public, max-age=5" });
+    ctx.waitUntil(caches.default.put(key, res.clone()).catch(() => {}));
+    return res;
+  }
+  if (p === "room" && request.method === "GET") {
+    const r = await room();
+    if (!alive(r)) return mpJson({ error: "No room with that code. It may have ended." }, 404);
+    return mpJson({ code: r.code, game: r.game, name: r.name, players: r.players, max: r.max, open: !!r.open && r.players < r.max });
+  }
+  if (request.method !== "POST") return mpJson({ error: "Not found." }, 404);
+
+  if (p === "create") {
+    const game = mpClean(b.game, 64).toLowerCase();
+    if (!game) return mpJson({ error: "Missing game." }, 400);
+    if (!await mpLimit(env, await who(), "create")) return mpJson({ error: "Too many rooms made from your network. Try again later." }, 429);
+    const max = Math.max(2, Math.min(16, Number(b.max) || 8));
+    const peer = mpRnd(12, "abcdefghijkmnpqrstuvwxyz23456789");
+    let c = "";
+    for (let i = 0; i < 5 && !c; i++) { const t = mpRnd(5, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"); const ex = await DB.prepare("SELECT seen FROM mp_rooms WHERE code = ?").bind(t).first(); if (!ex || now - ex.seen > MP_ALIVE) c = t; }
+    if (!c) return mpJson({ error: "Busy. Try again." }, 503);
+    await DB.prepare("INSERT OR REPLACE INTO mp_rooms (code, game, host, name, max, players, pub, open, created, seen) VALUES (?, ?, ?, ?, ?, 1, ?, 1, ?, ?)")
+      .bind(c, game, peer, mpClean(b.name, 40) || "Room " + c, max, b.public ? 1 : 0, now, now).run();
+    return mpJson({ code: c, peer, key: await mpKey(peer), max, ice: (await turnIce(env, 7200)).ice });
+  }
+  if (p === "join") {
+    const r = await room();
+    if (!alive(r)) return mpJson({ error: "No room with that code. It may have ended." }, 404);
+    if (!r.open) return mpJson({ error: "That game already started." }, 409);
+    if (r.players >= r.max) return mpJson({ error: "That room is full." }, 409);
+    if (!await mpLimit(env, await who(), "join")) return mpJson({ error: "Too many joins from your network. Try again later." }, 429);
+    const peer = mpRnd(12, "abcdefghijkmnpqrstuvwxyz23456789");
+    return mpJson({ code: r.code, name: r.name, game: r.game, host: r.host, max: r.max, peer, key: await mpKey(peer), ice: (await turnIce(env, 7200)).ice });
+  }
+  const me = await authed();
+  if (!me) return mpJson({ error: "Not allowed." }, 403);
+  const r = await room();
+  if (!alive(r)) return mpJson({ closed: true, error: "The room ended." }, 410);
+  const isHost = r.host === me;
+  if (p === "send") {
+    const to = String(b.to || ""), data = JSON.stringify(b.data ?? null);
+    if (!(isHost ? /^[a-z0-9]{12}$/.test(to) && to !== me : to === r.host)) return mpJson({ error: "Not allowed." }, 403);
+    if (data.length > 12000) return mpJson({ error: "Too big." }, 413);
+    if (!await mpLimit(env, await who(), "send")) return mpJson({ error: "Too many messages. Try again later." }, 429);
+    await DB.prepare("INSERT INTO mp_sig (room, dst, src, data, at) VALUES (?, ?, ?, ?, ?)").bind(r.code, to, me, data, now).run();
+    return mpJson({ ok: true });
+  }
+  if (p === "update" && isHost) {
+    // Host reports player count / open state, or closes the room.
+    if (b.close) { await DB.batch([DB.prepare("DELETE FROM mp_rooms WHERE code = ?").bind(r.code), DB.prepare("DELETE FROM mp_sig WHERE room = ?").bind(r.code)]); return mpJson({ ok: true }); }
+    await DB.prepare("UPDATE mp_rooms SET players = ?, open = ?, seen = ? WHERE code = ?").bind(Math.max(1, Math.min(r.max, Number(b.players) || 1)), b.open === false ? 0 : 1, now, r.code).run();
+    return mpJson({ ok: true });
+  }
+  if (p === "poll") {
+    // Long poll: wait up to ~20 s for signaling messages for this peer.
+    if (isHost) {
+      const players = Number(b.players), open = b.open === false ? 0 : 1;
+      await DB.prepare("UPDATE mp_rooms SET seen = ?, players = ?, open = ? WHERE code = ?").bind(now, Number.isFinite(players) ? Math.max(1, Math.min(r.max, players)) : r.players, open, r.code).run();
+    }
+    const wait = Math.max(0, Math.min(20e3, Number(b.wait) || 0)), end = now + wait;
+    for (let i = 0; ; i++) {
+      const rows = (await DB.prepare("SELECT id, src, data FROM mp_sig WHERE dst = ? ORDER BY id LIMIT 20").bind(me).all()).results || [];
+      if (rows.length) {
+        await DB.prepare(`DELETE FROM mp_sig WHERE id IN (${rows.map(() => "?").join(",")})`).bind(...rows.map((x) => x.id)).run();
+        return mpJson({ msgs: rows.map((x) => { let d = null; try { d = JSON.parse(x.data); } catch {} return { from: x.src, data: d }; }) });
+      }
+      if (Date.now() >= end) return mpJson({ msgs: [] });
+      await new Promise((res) => setTimeout(res, i < 4 ? 400 : 1000));
+    }
+  }
+  return mpJson({ error: "Not found." }, 404);
 }
 
 // ---- Agent kit (2026-12-01): webhook inbox, share links, ask a human, MCP tester, secret drop, mock API, key-value store, forms, page watcher, scheduled pings, token counter ----

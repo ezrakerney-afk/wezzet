@@ -9,6 +9,7 @@ Cover images for /host are in assets/host-games/<name>.jpg.
 
 | Page | Game | Source | License |
 |---|---|---|---|
+| dot-arena | Dot Arena, made for Wezzet as the multiplayer demo (uses /host/mp.js) | this repo | same as the site |
 | 2048 | 2048 by Gabriele Cirulli | https://github.com/gabrielecirulli/2048 | MIT |
 | hextris | Hextris by Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang | https://github.com/Hextris/hextris | GPL-3.0 |
 | t-rex-runner | T-Rex Runner from Chromium, extracted by wayou | https://github.com/wayou/t-rex-runner | BSD-3-Clause |

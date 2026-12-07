@@ -34,7 +34,7 @@
   });
   addEventListener("popstate", () => showTab(location.hash.slice(1)));
 
-  const FEATURED = ["2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
+  const FEATURED = ["dot-arena","2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
   // ---- Explore: everyone's listed pages, with sorting ----
   let xPage = 0, xRows = [];
   function drawExplore() {
