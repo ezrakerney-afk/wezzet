@@ -2,7 +2,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
-  const MAX = 2 * 1048576;
+  let MAX = 2 * 1048576; // Wezzet Pro: 25 MB (the server sends the real limit with "mine")
+  const mbs = () => MAX / 1048576 + " MB";
   const kb = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(2) + " MB");
   const num = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : String(n || 0));
   const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : s < 86400 * 30 ? Math.round(s / 86400) + " d ago" : new Date(t).toLocaleDateString(); };
@@ -94,7 +95,7 @@
     if (tops.size === 1 && !tops.has("")) { const t = [...tops][0] + "/"; list.forEach((f) => (f.path = f.path.slice(t.length))); }
     picked = list.sort((a, b) => a.path.localeCompare(b.path));
     const total = list.reduce((s, f) => s + f.file.size, 0);
-    $("picked").textContent = list.length ? list.length + (list.length === 1 ? " file, " : " files, ") + kb(total) + " of 2 MB" + (total > MAX ? ". That's too big." : "") : "";
+    $("picked").textContent = list.length ? list.length + (list.length === 1 ? " file, " : " files, ") + kb(total) + " of " + mbs() + (total > MAX ? ". That's too big." : "") : "";
     $("meter").hidden = !list.length; $("meter").classList.toggle("over", total > MAX); $("meterbar").style.width = Math.min(100, (total / MAX) * 100) + "%";
     $("filelist").replaceChildren(...list.slice(0, 200).map((f) => el("li", {}, el("span", { textContent: f.path }), el("span", { textContent: kb(f.file.size) }))));
     const h = list.find((f) => f.path === "index.html") || list.find((f) => /\.html?$/i.test(f.path));
@@ -141,7 +142,7 @@
     const name = $("name").value.replace(/-$/, "");
     if (name.length < 3) { note(msg, "Pick a page name of at least 3 characters.", true); $("name").focus(); return; }
     if (!picked.length) { note(msg, "Choose files or a folder first, or write the page in the editor.", true); return; }
-    if (picked.reduce((s, f) => s + f.file.size, 0) > MAX) { note(msg, "Sites can be up to 2 MB in total.", true); return; }
+    if (picked.reduce((s, f) => s + f.file.size, 0) > MAX) { note(msg, "Pages can be up to " + mbs() + " in total." + (MAX > 2 * 1048576 ? "" : ' <a href="/pro">Wezzet Pro</a> allows 25 MB.'), true, MAX <= 2 * 1048576); return; }
     $("go").disabled = true; note(msg, "Publishing...");
     const files = await Promise.all(picked.map(async (f) => ({ path: f.path, data: b64(await f.file.arrayBuffer()) })));
     const r = await call("upload", { method: "POST", body: JSON.stringify({ name, title: $("title").value, about: $("about").value, listed: $("listed").checked, files }) });
@@ -256,6 +257,7 @@
   }
   async function loadMine() {
     const r = await call("mine");
+    if (r.limits) MAX = r.limits.bytes;
     const sites = r.sites || [];
     $("m-guest").hidden = !!sites.length;
     $("m-guest").innerHTML = r.me ? 'You have no pages yet. <a href="#new">Publish your first one</a> or <a href="#editor">write one in the editor</a>.' : '<a href="/signin">Sign in</a> to see your pages, or <a href="#new">publish your first one</a>.';
@@ -306,7 +308,9 @@
 
   const acct = $("host-account");
   const setAcct = () => { const m = window.wzAccount && window.wzAccount.me; acct.textContent = m ? m.name : "Sign in →"; if (m) acct.href = "#mine"; else acct.href = "/signin"; };
-  document.addEventListener("wz-account", () => { setAcct(); if (!$("mine").hidden) loadMine(); });
+  const loadLimits = () => call("mine").then((r) => { MAX = (r && r.limits && r.limits.bytes) || 2 * 1048576; }).catch(() => {});
+  loadLimits();
+  document.addEventListener("wz-account", () => { setAcct(); loadLimits(); if (!$("mine").hidden) loadMine(); });
   me().then(setAcct);
 
   showTab(location.hash.slice(1));

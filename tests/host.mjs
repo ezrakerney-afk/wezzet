@@ -51,7 +51,9 @@ assert.equal((await call("a", "/api/chat/host/upload", { name: "ab", files: [{ p
 assert.equal((await call("a", "/api/chat/host/upload", { name: "my-game", files: [{ path: "../x.html", data: b64("<p>hi") }] })).s, 400);
 assert.equal((await call("a", "/api/chat/host/upload", { name: "my-game", files: [{ path: "a.exe", data: b64("MZ") }] })).s, 400);
 assert.match((await call("a", "/api/chat/host/upload", { name: "my-game", files: [{ path: "a.html", data: b64('<input type="password">') }] })).error, /password/);
-assert.equal((await call("a", "/api/chat/host/upload", { name: "my-game", files: [{ path: "a.html", data: "x".repeat(3e6) }] })).s, 413);
+// Free (Bob): 2 MB cap with a Pro hint. Pro (Alice): 25 MB.
+{ const big = await call("b", "/api/chat/host/upload", { name: "bob-big", files: [{ path: "a.html", data: "x".repeat(3e6) }] }); assert.equal(big.s, 413); assert.equal(big.pro, true); }
+assert.equal((await call("a", "/api/chat/host/upload", { name: "my-game", files: [{ path: "a.html", data: "x".repeat(36e6) }] })).s, 413);
 // Single file becomes index.html; folder site with css.
 let r = await call("a", "/api/chat/host/upload", { name: "my-game", title: "My Game", files: [{ path: "game.html", data: b64("<title>G</title><p>hello game") }] });
 assert.equal(r.s, 201, JSON.stringify(r));
@@ -130,7 +132,7 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM host_parts WHERE site = 'my-
     if (u === "https://raw.githubusercontent.com/o/r/main/index.html") return new Response(big);
     if (u === "https://raw.githubusercontent.com/o/r/main/a.css") return new Response("p{color:blue}");
     if (u === "https://raw.githubusercontent.com/o/r/main/404.css") return new Response("no", { status: 404 });
-    if (u === "https://raw.githubusercontent.com/o/r/main/huge.js") return new Response("y".repeat(2200000));
+    if (u === "https://raw.githubusercontent.com/o/r/main/huge.js") return new Response("y".repeat(26500000));
     if (u === "https://raw.githubusercontent.com/o/r/main/bounce.js") return new Response(null, { status: 302, headers: { location: "http://169.254.169.254/latest" } });
     if (u === "https://github.com/o/r/releases/download/v1/g.js") return new Response(null, { status: 302, headers: { location: "https://release-assets.githubusercontent.com/x/g.js" } });
     if (u === "https://release-assets.githubusercontent.com/x/g.js") return new Response("let g=1");
@@ -151,6 +153,13 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM host_parts WHERE site = 'my-
   const vu = (await (await raw("anon", "/host/url-game")).text()).match(/src="(\/host\/url-game\/v[a-z0-9]+\/)"/)[1];
   assert.equal(await (await raw("anon", vu)).text(), big);
   assert.equal(await (await raw("anon", vu + "g.js")).text(), "let g=1");
+  // Pro page bigger than 2 MB, and no daily upload count for Pro.
+  r = await up([{ path: "index.html", text: "<p>big" }, { path: "big.js", data: Buffer.from("z".repeat(3000000)).toString("base64") }], { merge: true });
+  assert.equal(r.s, 200, JSON.stringify(r).slice(0, 200)); assert.ok(r.size > 3000000);
+  r = await up([{ path: "late.js", text: "z".repeat(5000000) + 'el.type = "password"' }], { merge: true });
+  assert.equal(r.s, 400); assert.match(r.error, /password/);
+  const mine = await call("a", "/api/chat/host/mine"); assert.equal(mine.me.pro, true); assert.equal(mine.limits.bytes, 25 * 1048576);
+  assert.equal((await call("b", "/api/chat/host/mine")).limits.bytes, 2 * 1048576);
   // Raw PUT upload with a hosting key.
   const k = await call("a", "/api/chat/host/key", { name: "url-game" });
   const key = k.key || k.token;
@@ -158,7 +167,7 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM host_parts WHERE site = 'my-
   const put = (q, body, kk = key) => worker.fetch(new Request("https://wezzet.com/api/chat/host/file?" + q, { method: "PUT", headers: { authorization: "Bearer " + kk, "cf-connecting-ip": "10.0.0.1" }, body }), env, ctx);
   let pr = await put("name=url-game&path=a.css", "p{color:green}");
   assert.equal(pr.status, 200, await pr.clone().text());
-  assert.equal((await pr.json()).files, 3);
+  assert.equal((await pr.json()).files, 4);
   assert.equal((await put("name=site-two&path=a.css", "x")).status, 403);
   assert.equal((await put("name=url-game&path=x.exe", "MZ")).status, 400);
   globalThis.fetch = realFetch;

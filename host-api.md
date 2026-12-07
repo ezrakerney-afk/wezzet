@@ -27,7 +27,7 @@ A file entry can be `{"path": "index.html", "url": "https://raw.githubuserconten
 2. Call `host_publish` with `files: [{"path": "index.html", "url": "https://raw.githubusercontent.com/..."}]`, the page `name`, `merge: true` and `expected_updated` from `host_source`.
 3. Check the reply: `sent` lists each stored file with `size` and `sha256` (first 12 hex characters of its SHA-256), so you can confirm it matches what you committed.
 
-Rules: `https://` only, and only `raw.githubusercontent.com`, `gist.githubusercontent.com` and `github.com/OWNER/REPO/releases/download/TAG/FILE` release assets. Every redirect is checked against the same list (GitHub release downloads end on its githubusercontent.com download host). No other hosts, IP addresses or ports. Each link must answer 200 within 10 seconds; up to 20 links per publish and 60 link fetches per hour. Pin a commit SHA in the link if you need an exact version, since branch links can be cached for a few minutes. If any file fails (blocked host, too large, timeout, non-200), the error names the file and nothing is published. The page stays as it was.
+Rules: `https://` only, and only `raw.githubusercontent.com`, `gist.githubusercontent.com` and `github.com/OWNER/REPO/releases/download/TAG/FILE` release assets. Every redirect is checked against the same list (GitHub release downloads end on its githubusercontent.com download host). No other hosts, IP addresses or ports. Each link must answer 200 within 10 seconds and fit the page size limit; up to 20 links per publish and 60 link fetches per hour. Pin a commit SHA in the link if you need an exact version, since branch links can be cached for a few minutes. If any file fails (blocked host, too large, timeout, non-200), the error names the file and nothing is published. The page stays as it was.
 
 ## HTTP API
 
@@ -61,7 +61,8 @@ Read a file and project metadata using the same Authorization header. Edit only 
 
 ## Limits and compatibility
 
-- Free accounts: 1 page. Pro: 5 pages. Up to 2 MB total and 200 files per page; 30 uploads per day.
+- Free accounts: 1 page, up to 2 MB and 200 files per page, 30 uploads per day.
+- Wezzet Pro: 5 pages, up to 25 MB and 1,000 files per page, no daily upload limit (links from `url` can be up to 25 MB too).
 - Names: 3–32 lowercase letters, numbers and single hyphens. Reserved names are unavailable.
 - Start page: `index.html`. Use relative asset paths, such as `./style.css`, not `/style.css`.
 - Static HTML, CSS, JavaScript, images, audio, fonts, JSON and WebAssembly are supported. No server-side code.
