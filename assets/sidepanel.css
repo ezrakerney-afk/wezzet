@@ -39,9 +39,26 @@ html body .ac-card:not(#z) + .ac-card { margin-top: 28px; }
 html body .ac-card-h:not(#z) { padding: 0 0 10px; }
 html body .ac-card-b:not(#z) { padding: 16px 0; }
 html body .comms-activity:not(#z) { border: 0; border-block: 1px solid var(--line); border-radius: 0; background: none; padding: 14px 0; }
-html body .news-carousel:not(#z) { border: 0; border-left: 3px solid #cb2a35; border-radius: 0; box-shadow: none; background: none; }
+html body .news-carousel:not(#z) { border: 0; border-top: 1px solid var(--home-panel-line, var(--line)); border-radius: 0; box-shadow: none; background: none; }
+html body .news-carousel:not(#z) .news-slides { padding: 22px 0 6px; min-height: 0; }
+html body .news-carousel:not(#z) .news-controls { border-top: 0; padding: 10px 0 0; }
+html body .news-carousel:not(#z) .news-dots { margin-inline: -6px auto; }
 html body .home-extension:not(#z) { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 22px 0 0; }
 html body .home-promos:not(#z) a { border: 0; border-radius: 0; background: none; padding: 6px 0; }
 html body .home-promos:not(#z) a:hover { background: none; color: #cb2a35; }
 html body .free-strip:not(#z) li { border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; padding: 4px 0 4px 12px; }
 html body .home-drop:not(#z) { background: none; box-shadow: none; }
+
+/* strips and stages that used to sit flush inside a card: give them their own clean shape */
+html body .ac-card:not(#z) :is(.ac-tools, .ac-send, .ac-guest, .ac-chat-in) { background: none; padding-inline: 0; }
+html body .ac-card:not(#z) .ac-tools { padding-block: 12px; }
+html body .ac-card:not(#z) .note.error { border-radius: 10px; padding: 10px 12px; }
+html body .ac-card:not(#z) .rd-bar { padding-inline: 0; border-bottom: 0; }
+html body .ac-card:not(#z) .rd-stage { border-radius: 14px; }
+html body .ac-card:not(#z) .h-edit { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+html body .ac-card:not(#z) .h-preview-stage { border-radius: 14px; overflow: hidden; }
+html body .ac-card:not(#z) :is(.rd-pad, .rd-grid, .h-more, .h-preview-tools, .k-empty, .ac-bar) { padding-inline: 0; }
+html body .ac-tab.section:not(#z) { border: 0; border-radius: 0; background: none; padding: 24px 0; }
+html body :is(.faq, .comms-page):not(#z) details { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding-inline: 0; }
+html body .ac-feats:not(#z) li { border: 0; border-left: 2px solid var(--line-strong); border-radius: 0; background: none; padding: 2px 0 2px 14px; }
+html body .ac-card:not(#z) :is(.k-inbox-grid, .t-grid) { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 12px; }
