@@ -6228,14 +6228,14 @@ async function hostFetchUrl(link, max) {
       at = new URL(next, at).href;
     }
     if (r.status !== 200) return { error: "the link answered " + r.status + " (needs 200)", status: 502 };
-    if (Number(r.headers.get("content-length") || 0) > max) return { error: "too large (over 2 MB)", status: 413 };
+    if (Number(r.headers.get("content-length") || 0) > max) return { error: "too large (over " + max / 1048576 + " MB)", status: 413 };
     const parts = [], rd = r.body.getReader();
     let n = 0;
     for (;;) {
       const { done, value } = await rd.read();
       if (done) break;
       n += value.length;
-      if (n > max) { try { rd.cancel(); } catch {} return { error: "too large (over 2 MB)", status: 413 }; }
+      if (n > max) { try { rd.cancel(); } catch {} return { error: "too large (over " + max / 1048576 + " MB)", status: 413 }; }
       parts.push(value);
     }
     const bytes = new Uint8Array(n); let o = 0;

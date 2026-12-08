@@ -3,7 +3,16 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
   let MAX = 2 * 1048576; // Wezzet Pro: 25 MB (the server sends the real limit with "mine")
+  let PRO = false;
   const mbs = () => MAX / 1048576 + " MB";
+  // Show this account's real limit everywhere it is written (free 2 MB, Pro 25 MB).
+  function setLimits(r) {
+    if (!r || r.error) return;
+    MAX = (r.limits && r.limits.bytes) || 2 * 1048576; PRO = !!(r.me && r.me.pro);
+    const files = (r.limits && r.limits.files) || 200;
+    if ($("h-limit")) $("h-limit").textContent = "index.html is the start page. Up to " + mbs() + " and " + files + " files" + (PRO ? " with your Pro plan." : " (25 MB with Pro).");
+    document.querySelectorAll(".h-max").forEach((b) => (b.textContent = mbs()));
+  }
   const kb = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(2) + " MB");
   const num = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : String(n || 0));
   const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : s < 86400 * 30 ? Math.round(s / 86400) + " d ago" : new Date(t).toLocaleDateString(); };
@@ -66,7 +75,7 @@
     xRows = r.sites || [];
     $("x-prev").hidden = xPage === 0; $("x-next").hidden = !r.more;
     $("x-n").textContent = r.stats && r.stats.pages ? num(r.stats.pages) + (r.stats.pages === 1 ? " page" : " pages") : "";
-    if (r.stats) $("h-stats").replaceChildren(...[[num(r.stats.pages), "pages hosted"], [num(r.stats.views), "views"], ["2 MB", "per page"], ["Free", "always"]].map(([v, l]) => el("div", { className: "ac-tile" }, el("b", { textContent: v }), el("span", { textContent: l }))));
+    if (r.stats) $("h-stats").replaceChildren(...[[num(r.stats.pages), "pages hosted"], [num(r.stats.views), "views"], [mbs(), "per page"], [PRO ? "Pro" : "Free", PRO ? "your plan" : "always"]].map(([v, l], i) => el("div", { className: "ac-tile" }, el("b", { textContent: v, className: i === 2 ? "h-max" : "" }), el("span", { textContent: l }))));
     drawExplore();
   }
   $("x-sort").onchange = () => { xPage = 0; loadExplore(); };
@@ -257,7 +266,7 @@
   }
   async function loadMine() {
     const r = await call("mine");
-    if (r.limits) MAX = r.limits.bytes;
+    setLimits(r);
     const sites = r.sites || [];
     $("m-guest").hidden = !!sites.length;
     $("m-guest").innerHTML = r.me ? 'You have no pages yet. <a href="#new">Publish your first one</a> or <a href="#editor">write one in the editor</a>.' : '<a href="/signin">Sign in</a> to see your pages, or <a href="#new">publish your first one</a>.';
@@ -308,7 +317,7 @@
 
   const acct = $("host-account");
   const setAcct = () => { const m = window.wzAccount && window.wzAccount.me; acct.textContent = m ? m.name : "Sign in →"; if (m) acct.href = "#mine"; else acct.href = "/signin"; };
-  const loadLimits = () => call("mine").then((r) => { MAX = (r && r.limits && r.limits.bytes) || 2 * 1048576; }).catch(() => {});
+  const loadLimits = () => call("mine").then(setLimits).catch(() => {});
   loadLimits();
   document.addEventListener("wz-account", () => { setAcct(); loadLimits(); if (!$("mine").hidden) loadMine(); });
   me().then(setAcct);
