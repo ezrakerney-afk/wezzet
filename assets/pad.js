@@ -95,6 +95,7 @@
     if (d.you) { me = d.you; $("me").textContent = "P" + d.you.n; $("me").style.background = d.you.color; document.body.style.setProperty("--me", d.you.color); status("Player " + d.you.n); if (d.you.full) { status("Game is full"); } }
     if (d.rumble && navigator.vibrate) navigator.vibrate(d.rumble);
     if (d.text) status(String(d.text));
+    if (d.pong != null) { lastRtt = Math.max(0, Math.round(performance.now() - d.pong)); $("lat").textContent = Math.max(1, Math.round(lastRtt / 2)) + " ms"; $("lat").className = "pad-lat " + (lastRtt < 60 ? "good" : lastRtt < 150 ? "ok" : "bad"); }
   }
   // Heartbeat so the computer can tell a sleeping phone from a still one.
   setInterval(function () { if (room && performance.now() - lastSend > 900) { lastSend = performance.now(); send({ k: mask }, true); } }, 500);
@@ -139,9 +140,14 @@
     if (!gotMotion) { gotMotion = true; send({ hello: { cid: cid, motion: true } }); }
     var m = qeuler(e.alpha || 0, e.beta || 0, e.gamma || 0); roll = e.gamma || 0;
     if (!q || performance.now() - gyroAt > 100) q = m;
-    else { if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] * m[3] < 0) m = [-m[0], -m[1], -m[2], -m[3]]; q = qnorm([q[0] + (m[0] - q[0]) * 0.1, q[1] + (m[1] - q[1]) * 0.1, q[2] + (m[2] - q[2]) * 0.1, q[3] + (m[3] - q[3]) * 0.1]); }
+    else {
+      // Trust the gyro during fast moves (smooth, no lag) and the orientation sensor when slow or still (no drift).
+      var sp = Math.hypot(rot[0] - bias[0], rot[1] - bias[1], rot[2] - bias[2]), kk = sp > 250 ? 0.015 : sp > 80 ? 0.05 : 0.14;
+      if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] * m[3] < 0) m = [-m[0], -m[1], -m[2], -m[3]];
+      q = qnorm([q[0] + (m[0] - q[0]) * kk, q[1] + (m[1] - q[1]) * kk, q[2] + (m[2] - q[2]) * kk, q[3] + (m[3] - q[3]) * kk]);
+    }
     if (!ref) recenter(true);
-    emit();
+    if (performance.now() - gyroAt > 100) emit(); // with a gyro, updates go out from the faster motion events
   });
   var swingAt = 0, flips = [], lastSign = 0;
   addEventListener("devicemotion", function (e) {
@@ -154,21 +160,25 @@
     }
     if (r && r.alpha != null) {
       rot = [r.alpha || 0, r.beta || 0, r.gamma || 0];
+      calibrate(now);
       var dt = Math.min(0.05, (e.interval > 1 ? e.interval / 1000 : e.interval) || 0.016);
       if (q) {
         // Body rates (deg/s): beta about x, gamma about y, alpha about z.
-        var w = [rot[1] * D, rot[2] * D, rot[0] * D], ang = Math.hypot(w[0], w[1], w[2]) * dt;
+        var w = [(rot[1] - bias[1]) * D, (rot[2] - bias[2]) * D, (rot[0] - bias[0]) * D], ang = Math.hypot(w[0], w[1], w[2]) * dt;
         if (ang > 1e-6) q = qnorm(qmul(q, qaxis(w[0] / (ang / dt), w[1] / (ang / dt), w[2] / (ang / dt), ang)));
         gyroAt = now;
         emit();
       }
     }
-    var m = Math.hypot(acc[0], acc[1], acc[2]), spin = Math.hypot(rot[0], rot[1], rot[2]);
+    var m = Math.hypot(acc[0], acc[1], acc[2]), spin = Math.hypot(rot[0] - bias[0], rot[1] - bias[1], rot[2] - bias[2]);
+    hist.push([now, m, spin]); while (hist.length && now - hist[0][0] > 90) hist.shift();
     // Swing: a hard, quick move or a fast turn of the wrist. Sent the moment it starts so games react at once.
     if ((m > 11 || spin > 520) && now - swingAt > 300) {
       swingAt = now;
       var d = m > 0.5 ? [acc[0] / m, acc[1] / m, acc[2] / m] : [0, 0, 0];
-      var out = { g: "swing", v: Math.round(Math.min(1, Math.max((m - 8) / 26, 0) + spin / 1600) * 100) / 100, d: d.map(r2) };
+      // Strength from the strongest moment in the last ~90 ms, so a swing's speed is read the same however it starts.
+      var pm = m, ps = spin; hist.forEach(function (x) { pm = Math.max(pm, x[1]); ps = Math.max(ps, x[2]); });
+      var out = { g: "swing", v: Math.round(Math.min(1, Math.max((pm - 8) / 24, 0) * 0.55 + Math.min(1, ps / 1100) * 0.6) * 100) / 100, d: d.map(r2) };
       if (q) { // in room terms: up/down, left/right, toward the screen, and twist
         var qr = qmul(refQ, q), aw = qrot(qr, d), v = qrot(qr, [0, 1, 0]), ww = qrot(qr, [rot[1], rot[2], rot[0]]);
         var h = Math.hypot(v[0], v[1]) > 0.2 ? [v[0], v[1]] : [0, 1], hl = Math.hypot(h[0], h[1]); h = [h[0] / hl, h[1] / hl];
@@ -181,6 +191,25 @@
     if (sg && sg !== lastSign) { lastSign = sg; flips.push(now); flips = flips.filter(function (t) { return now - t < 800; }); if (flips.length >= 4) { flips = []; send({ g: "shake" }); } }
   });
   function r2(x) { return Math.round(x * 100) / 100; }
+  // Gyro calibration: every time the phone rests still for a moment, measure the gyro's tiny constant
+  // error (bias) and take it out, so the pointer and paddle don't creep.
+  var bias = [0, 0, 0], hist = [], still = null, calibrated = false;
+  function calibrate(now) {
+    var a = Math.hypot(acc[0], acc[1], acc[2]), r = Math.hypot(rot[0], rot[1], rot[2]);
+    if (a < 0.35 && r < 4) {
+      if (!still) still = { t: now, n: 0, s: [0, 0, 0] };
+      still.n++; still.s[0] += rot[0]; still.s[1] += rot[1]; still.s[2] += rot[2];
+      if (now - still.t > 700 && still.n > 20) {
+        var k = calibrated ? 0.3 : 1;
+        for (var i = 0; i < 3; i++) bias[i] += (still.s[i] / still.n - bias[i]) * k;
+        still = null;
+        if (!calibrated) { calibrated = true; $("cal").textContent = "Sensors ready"; $("cal").className = "pad-cal ok"; }
+      }
+    } else still = null;
+  }
+  // Round-trip time to the game, shown on the pad.
+  setInterval(function () { if (room) send({ ping: Math.round(performance.now()), rtt: lastRtt }); }, 2000);
+  var lastRtt = 0;
   function r4(x) { return Math.round(x * 10000) / 10000; }
   function emit() {
     var now = performance.now();

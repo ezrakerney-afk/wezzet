@@ -163,6 +163,7 @@
     else if (typeof d.k === "number") this._buttons(p, d.k);
     else if (d.g === "swing") this._emit("swing", p, { strength: +d.v || 0, x: d.d && d.d[0] || 0, y: d.d && d.d[1] || 0, z: d.d && d.d[2] || 0, up: +d.up || 0, side: +d.side || 0, forward: +d.fwd || 0, twist: +d.twist || 0 });
     else if (d.g === "shake") this._emit("shake", p);
+    else if (d.ping != null) { this.room.send({ pong: d.ping }, p.peer); if (d.rtt) p.latency = Math.round(d.rtt / 2); }
     else if (d.g === "center") { p._ex.x = null; p._ey.x = null; this._emit("recenter", p); }
   };
   // Vibrate a phone (Android; iPhones ignore it). ms can be a pattern array.
