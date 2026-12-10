@@ -158,6 +158,16 @@
   // one spot, the screen is a flat plane, so directions map to screen points by a projective transform (a
   // homography). Five calibration shots (four corners and the middle) measure that transform for where this
   // player stands and how big the screen is, so the aim lands where the phone really points.
+  var phoneBox = { h: 300, r: 0.47 }; // the outline you hold your phone against (step 1)
+  addEventListener("keydown", function (e) { if (e.key === "]") phoneBox.h = Math.min(H * 0.9, phoneBox.h * 1.05); if (e.key === "[") phoneBox.h = Math.max(120, phoneBox.h / 1.05); });
+  var boxDrag = null;
+  addEventListener("pointerdown", function (e) {
+    if (!list().some(function (s) { return s.calStep === -2; })) return;
+    var bw = phoneBox.h * phoneBox.r, cx = W * 0.3 + bw / 2, cy = H / 2 + phoneBox.h / 2;
+    if (Math.abs(e.clientX - cx) < 40 && Math.abs(e.clientY - cy) < 40) { boxDrag = true; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  addEventListener("pointermove", function (e) { if (boxDrag) phoneBox.h = clamp(Math.max((e.clientY - H / 2) * 2, (e.clientX - W * 0.3) * 2 / phoneBox.r), 120, H * 0.95); });
+  addEventListener("pointerup", function () { boxDrag = null; });
   var CAL = [[0.12, 0.16], [0.88, 0.16], [0.88, 0.84], [0.12, 0.84], [0.5, 0.5]];
   function ray(s) {
     var p = s.p, q = p && p.quat; if (!q) return null;
@@ -200,29 +210,82 @@
   }
   function rawAim(s) { // screen point in pixels, unfiltered; null if pointing away
     if (s.mouse) return [s.x, s.y];
-    if (s.cal && s.cal.H) { var ab = proj(ray(s)); if (!ab) return null; var xy = homo(s.cal.H, ab); return xy ? [xy[0] * W, xy[1] * H] : null; }
+    if (s.cal) { var xy = mapRay(s.cal, ray(s)); return xy ? [xy[0] * W, xy[1] * H] : null; }
     var p = s.p; return p && p.motion ? [p.x * W, p.y * H] : null;
   }
-  function startCal(s) { if (s.mouse) return; s.cal = null; s.C = null; s.calStep = 0; s.calPts = []; s.fx.reset(); s.fy.reset(); remote.say(s.p, "Aim setup: shoot the 5 targets"); }
+  // ---- aim setup ----
+  // Step 1 (optional): hold the phone flat on the screen, top edge up. That tells us exactly which way the
+  //   screen faces and which way is up, in the phone's own sensor frame.
+  // Step 2: from where you'll play, shoot 5 targets. With step 1, each shot is a straight line from your
+  //   phone to a known spot on a screen of known direction, so your position is solved by least squares
+  //   (triangulation). Without step 1 (or if it doesn't fit), a projective map fitted to the 5 shots is used.
+  // Both only use the phone's rotation, never the Center reference, so they work however the phone was held
+  // when it connected.
+  var dot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  var cross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+  var norm = function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  function axes(q) { // the phone's own x (right edge), y (top) and z (out of the screen) in the room frame
+    return [[1 - 2 * (q.y * q.y + q.z * q.z), 2 * (q.x * q.y + q.w * q.z), 2 * (q.x * q.z - q.w * q.y)],
+            [2 * (q.x * q.y - q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z), 2 * (q.y * q.z + q.w * q.x)],
+            [2 * (q.x * q.z + q.w * q.y), 2 * (q.y * q.z - q.w * q.x), 1 - 2 * (q.x * q.x + q.y * q.y)]];
+  }
+  function screenAB(place, d) { // ray d through the screen's own frame: a = right per unit depth, b = down per unit depth
+    var into = -dot(d, place.n); if (into < 0.1) return null;
+    return [dot(d, place.ex) / into, -dot(d, place.ey) / into];
+  }
+  function basisAB(bs, d) { var f = dot(d, bs.f); if (f < 0.1) return null; return [dot(d, bs.r) / f, dot(d, bs.u) / f]; }
+  function mapRay(cal, d) {
+    if (!d) return null;
+    if (cal.mode === "screen") { var ab = screenAB(cal.place, d); if (!ab) return null; return [cal.px + cal.kx * ab[0], cal.py + cal.ky * ab[1]]; }
+    var ab2 = basisAB(cal.bs, d); return ab2 ? homo(cal.H, ab2) : null;
+  }
+  function fit1(xs, ys) { // y = c + k x, least squares
+    var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0; for (var i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; }
+    var den = n * sxx - sx * sx; if (Math.abs(den) < 1e-9) return null; var k = (n * sxy - sx * sy) / den; return [(sy - k * sx) / n, k];
+  }
+  function noMotion(s) { remote.sound(s.p, "empty"); remote.say(s.p, "No motion data: allow motion access, then reload this page"); toast("P" + s.n + ": no motion data from the phone"); }
+  function startCal(s) { if (s.mouse) return; s.cal = null; s.C = null; s.calStep = -2; s.place = null; s.calRays = []; s.fx.reset(); s.fy.reset(); remote.say(s.p, "Aim setup step 1: phone flat on the screen"); }
+  function placeShot(s) {
+    var q = s.p && s.p.quat; if (!q) { noMotion(s); return; }
+    var A = axes(q); s.place = { ex: A[0], ey: A[1], n: A[2] }; s.calStep = 0;
+    remote.sound(s.p, "ding", 0.8); remote.rumble(s.p, 40); remote.say(s.p, "Step 2: step back and shoot the 5 targets");
+    burst(W / 2, H / 2, s.color, 18); slots();
+  }
+  function skipPlace(s) { s.place = null; s.calStep = 0; remote.say(s.p, "Shoot the 5 targets"); slots(); }
   function calShot(s) {
-    var ab = proj(ray(s)); if (!ab) { remote.sound(s.p, "empty"); return; }
-    s.calPts.push(ab); remote.sound(s.p, "ding", 0.8); remote.rumble(s.p, 30); burst(CAL[s.calStep][0] * W, CAL[s.calStep][1] * H, s.color, 14);
-    s.calStep++;
-    if (s.calStep >= CAL.length) {
-      var Hm = solveH(s.calPts, CAL);
-      if (!Hm) { startCal(s); remote.say(s.p, "Let's try that again"); return; }
-      var err = 0; s.calPts.forEach(function (ab2, i) { var xy = homo(Hm, ab2) || [9, 9]; err = Math.max(err, Math.hypot((xy[0] - CAL[i][0]) * W, (xy[1] - CAL[i][1]) * H)); });
-      s.cal = { H: Hm, Hi: inv8(Hm), err: err }; s.calStep = -1; s.fx.reset(); s.fy.reset();
-      remote.say(s.p, "Aim set. Tap to fire!"); toast("P" + s.n + " aim set"); sfx.star(); slots();
+    var d = ray(s); if (!d) { noMotion(s); return; }
+    s.calRays.push(norm(d)); remote.sound(s.p, "ding", 0.8); remote.rumble(s.p, 30); burst(CAL[s.calStep][0] * W, CAL[s.calStep][1] * H, s.color, 14);
+    s.calStep++; slots();
+    if (s.calStep < CAL.length) return;
+    var R = s.calRays, cal = null, err = 1e9, i;
+    // triangulate with the screen's direction from step 1
+    if (s.place) {
+      var ab = R.map(function (d2) { return screenAB(s.place, d2); });
+      if (ab.every(Boolean)) {
+        var fu = fit1(ab.map(function (x) { return x[0]; }), CAL.map(function (c) { return c[0]; })), fv = fit1(ab.map(function (x) { return x[1]; }), CAL.map(function (c) { return c[1]; }));
+        if (fu && fv && fu[1] > 0 && fv[1] > 0) { cal = { mode: "screen", place: s.place, px: fu[0], kx: fu[1], py: fv[0], ky: fv[1] }; err = 0; for (i = 0; i < 5; i++) { var m = mapRay(cal, R[i]); err = Math.max(err, Math.hypot((m[0] - CAL[i][0]) * W, (m[1] - CAL[i][1]) * H)); } }
+      }
     }
+    // projective map in a frame built from the shots themselves
+    if (!cal || err > Math.min(W, H) * 0.04) {
+      var f = norm(R.reduce(function (a, d3) { return [a[0] + d3[0], a[1] + d3[1], a[2] + d3[2]]; }, [0, 0, 0])), r = cross(f, [0, 0, 1]);
+      r = Math.hypot(r[0], r[1], r[2]) < 0.2 ? norm(cross(f, [0, 1, 0])) : norm(r); var u = cross(r, f), bs = { f: f, r: r, u: u };
+      var Hm = solveH(R.map(function (d4) { return basisAB(bs, d4); }), CAL);
+      if (Hm) { var c2 = { mode: "homo", bs: bs, H: Hm, Hi: inv8(Hm) }, e2 = 0; for (i = 0; i < 5; i++) { var m2 = mapRay(c2, R[i]) || [9, 9]; e2 = Math.max(e2, Math.hypot((m2[0] - CAL[i][0]) * W, (m2[1] - CAL[i][1]) * H)); } if (!cal || e2 < err * 0.5) { cal = c2; err = e2; } }
+    }
+    if (!cal) { startCal(s); remote.say(s.p, "That didn't work. Let's try again"); toast("P" + s.n + ": aim setup didn't fit, try again"); return; }
+    cal.err = err; s.cal = cal; s.calStep = -1; s.fx.reset(); s.fy.reset();
+    remote.say(s.p, "Aim set. Tap to fire!"); toast("P" + s.n + " aim set" + (cal.mode === "screen" ? " (screen + 5 shots)" : "")); sfx.star(); slots();
   }
   // Phone pressed Center: if this player is set up, they're pointing at the middle; take out any drift.
   function fixDrift(s) {
     s.centerAt = performance.now();
-    if (!s.cal || !s.cal.H) return;
+    if (!s.cal) return;
     setTimeout(function () {
-      var Hi = s.cal.Hi, t = [Hi[0] * 0.5 + Hi[1] * 0.5 + Hi[2], Hi[3] * 0.5 + Hi[4] * 0.5 + Hi[5], Hi[6] * 0.5 + Hi[7] * 0.5 + Hi[8]];
-      var want = [t[0] / t[2], 1, t[1] / t[2]]; s.C = null; var now = ray(s); if (!now) return;
+      var c = s.cal, want;
+      if (c.mode === "screen") { var a = (0.5 - c.px) / c.kx, b = (0.5 - c.py) / c.ky, P = c.place; want = [a * P.ex[0] - b * P.ey[0] - P.n[0], a * P.ex[1] - b * P.ey[1] - P.n[1], a * P.ex[2] - b * P.ey[2] - P.n[2]]; }
+      else { var Hi = c.Hi, t = [Hi[0] * 0.5 + Hi[1] * 0.5 + Hi[2], Hi[3] * 0.5 + Hi[4] * 0.5 + Hi[5], Hi[6] * 0.5 + Hi[7] * 0.5 + Hi[8]], A2 = t[0] / t[2], B2 = t[1] / t[2], bs = c.bs; want = [bs.f[0] + A2 * bs.r[0] + B2 * bs.u[0], bs.f[1] + A2 * bs.r[1] + B2 * bs.u[1], bs.f[2] + A2 * bs.r[2] + B2 * bs.u[2]]; }
+      s.C = null; var now = ray(s); if (!now) return;
       s.C = rotFromTo(now, want); s.fx.reset(); s.fy.reset(); toast("P" + s.n + " re-centered");
     }, 220);
   }
@@ -234,17 +297,17 @@
   remote.on("leave", function (p) { delete players[p.cid || p.id]; slots(); });
   remote.on("press", function (p, b) {
     var s = shooterOf(p);
-    if (b === "b" || b === "a") { if (state.paused) { resume(); return; } if (s.calStep >= 0) calShot(s); else fire(s); }
-    else if (b === "plus") togglePause();
+    if (b === "b" || b === "a") { if (state.paused) { resume(); return; } if (s.calStep === -2) placeShot(s); else if (s.calStep >= 0) calShot(s); else fire(s); }
+    else if (b === "plus") { if (s.calStep === -2) skipPlace(s); else togglePause(); }
     else if (b === "minus") { startCal(s); slots(); }
   });
-  remote.on("recenter", function (p) { var s = shooterOf(p); if (s.calStep > 0) startCal(s); else fixDrift(s); });
+  remote.on("recenter", function (p) { var s = shooterOf(p); if (s.calStep >= 0) startCal(s); else if (s.calStep === -1) fixDrift(s); });
   remote.on("shake", function (p) { reload(shooterOf(p)); });
 
   function slots() {
     var ps = list().filter(function (s) { return !s.mouse; });
     $("slots").innerHTML = ps.length ? ps.map(function (s) {
-      var st = !s.p.connected ? "Phone asleep, reconnects by itself" : s.calStep >= 0 ? "Setting up aim: target " + (s.calStep + 1) + " of 5" : s.cal ? "Ready" : "Connected";
+      var st = !s.p.connected ? "Phone asleep, reconnects by itself" : s.calStep === -2 ? "Aim setup: phone on the screen" : s.calStep >= 0 ? "Aim setup: target " + (s.calStep + 1) + " of 5" : s.cal ? "Ready" : "Connected";
       return '<div class="slot"><i style="background:' + s.color + '"></i><span><b>P' + s.n + " · " + (s.p.name || "Player").replace(/[<&]/g, "") + "</b><span>" + st + "</span></span></div>";
     }).join("") : '<div class="slot"><i style="background:#555"></i><span><b>No phones yet</b><span>Up to 4 players. You can also click with a mouse.</span></span></div>';
   }
@@ -410,7 +473,7 @@
       s.flash = Math.max(0, s.flash - dt * 8);
     });
     // menu: the menu buttons under a phone's aim light up
-    if (!state.playing) { [].forEach.call(document.querySelectorAll(".big,.quiet"), function (b) { b.classList.remove("hot"); }); list().forEach(function (s) { if (s.mouse || s.calStep >= 0 || s.off) return; var el = document.elementFromPoint(s.x, s.y), b = el && el.closest && el.closest("button"); if (b) b.classList.add("hot"); }); }
+    if (!state.playing) { [].forEach.call(document.querySelectorAll(".big,.quiet"), function (b) { b.classList.remove("hot"); }); list().forEach(function (s) { if (s.mouse || s.calStep !== -1 || s.off) return; var el = document.elementFromPoint(s.x, s.y), b = el && el.closest && el.closest("button"); if (b) b.classList.add("hot"); }); }
     if (state.playing && !state.paused) {
       state.t += dt;
       if (state.banner && (state.banner.t -= dt) <= 0) state.banner = null;
@@ -551,12 +614,28 @@
     toasts.forEach(function (t, i) { g.globalAlpha = Math.min(1, t.t); g.font = "700 14px system-ui"; g.textAlign = "right"; var tw = g.measureText(t.text).width + 24; pill(W - tw - 16, H - 60 - i * 40, tw, 32, "rgba(18,12,8,.85)"); g.fillStyle = "#fff"; g.fillText(t.text, W - 28, H - 39 - i * 40); g.globalAlpha = 1; });
     // overlay layer (above menus): calibration targets, muzzle flashes, crosshairs
     fg.clearRect(0, 0, W, H);
+    var placing = ps.filter(function (s) { return s.calStep === -2; });
+    if (placing.length) {
+      var bh = phoneBox.h, bw = bh * phoneBox.r, bcx = W * 0.3, bx = bcx - bw / 2, by = H / 2 - bh / 2, fs = Math.round(Math.min(18, W / 52));
+      fg.fillStyle = "rgba(14,8,5,.97)"; fg.fillRect(0, 0, W, H);
+      fg.fillStyle = "rgba(255,255,255,.07)"; rr(fg, bx, by, bw, bh, bw * 0.14); fg.fill();
+      fg.setLineDash([10, 8]); fg.lineWidth = 3; fg.strokeStyle = placing[0].color; rr(fg, bx, by, bw, bh, bw * 0.14); fg.stroke(); fg.setLineDash([]);
+      fg.fillStyle = placing[0].color; rr(fg, bcx - bw * 0.18, by + 10, bw * 0.36, 6, 3); fg.fill(); // top edge marker
+      fg.font = "800 13px system-ui"; fg.textAlign = "center"; fg.fillText("TOP", bcx, by + 32);
+      fg.fillStyle = "#fff"; fg.beginPath(); fg.moveTo(bx + bw, by + bh - 22); fg.lineTo(bx + bw, by + bh); fg.lineTo(bx + bw - 22, by + bh); fg.closePath(); fg.fill(); // resize handle
+      var lx = bx + bw + 48, mw = Math.max(200, W - lx - 30);
+      fg.textAlign = "left"; fg.fillStyle = "#fff"; fg.font = "900 " + Math.round(Math.min(34, W / 26)) + "px system-ui";
+      fg.fillText("Aim setup, step 1", lx, H / 2 - 70, mw);
+      fg.font = "600 " + fs + "px system-ui"; fg.fillStyle = "#e8dccd";
+      ["Hold your phone flat against the screen in this outline,", "its screen facing you and its top edge up.", "Then tap FIRE on the phone.", "", "Drag the corner (or press [ and ]) to fit your phone.", "Can't reach the screen? Press + on your phone to skip."].forEach(function (l, i) { fg.fillText(l, lx, H / 2 - 34 + i * (fs + 8), mw); });
+      fg.font = "800 14px system-ui"; fg.textAlign = "center"; fg.fillStyle = "#fff"; fg.fillText(placing.map(function (s) { return "P" + s.n; }).join(" · "), bcx, by + bh + 26);
+    }
     var calib = ps.filter(function (s) { return s.calStep >= 0; });
     if (calib.length) {
       fg.fillStyle = "rgba(10,5,2,.55)"; fg.fillRect(0, 0, W, H);
       fg.fillStyle = "#fff"; fg.textAlign = "center"; fg.font = "900 " + Math.round(Math.min(38, W / 22)) + "px system-ui"; fg.fillText("Aim setup", W / 2, H * 0.36);
       fg.font = "600 " + Math.round(Math.min(18, W / 48)) + "px system-ui"; fg.fillStyle = "#e8dccd";
-      fg.fillText("Stand where you'll play. Point the TOP EDGE of your phone at each target and tap to fire.", W / 2, H * 0.36 + 34);
+      fg.fillText("Step 2: stand where you'll play. Point the TOP EDGE of your phone at each target and tap FIRE.", W / 2, H * 0.36 + 34);
       fg.fillText("Keep the phone at the same spot; only turn it.", W / 2, H * 0.36 + 60);
       calib.forEach(function (s, i) {
         var tp = CAL[s.calStep], x = tp[0] * W + (i - (calib.length - 1) / 2) * 34, y = tp[1] * H, pulse = 1 + Math.sin(time / 160) * 0.08, R = 30 * pulse;
@@ -567,7 +646,7 @@
     }
     ps.forEach(function (s) { if (performance.now() - (s.centerAt || 0) < 1200) { fg.strokeStyle = s.color; fg.lineWidth = 3; fg.beginPath(); fg.arc(W / 2, H / 2, 18, 0, 7); fg.stroke(); fg.fillStyle = s.color; fg.beginPath(); fg.arc(W / 2, H / 2, 4, 0, 7); fg.fill(); } });
     muzzle.forEach(function (m) { fg.globalAlpha = m.t / 0.12; var rg = fg.createRadialGradient(m.x, m.y, 0, m.x, m.y, 40 * u); rg.addColorStop(0, "rgba(255,250,220,.95)"); rg.addColorStop(0.3, "rgba(255,200,90,.5)"); rg.addColorStop(1, "rgba(255,160,60,0)"); fg.fillStyle = rg; fg.beginPath(); fg.arc(m.x, m.y, 40 * u, 0, 7); fg.fill(); fg.globalAlpha = 1; });
-    ps.forEach(function (s) { if (!s.mouse && (s.p && s.p.connected) && (s.p.motion || s.cal)) crosshair(s, fg); else if (s.mouse && state.playing) crosshair(s, fg); });
+    ps.forEach(function (s) { if (!s.mouse && (s.p && s.p.connected) && s.calStep === -1 && (s.p.motion || s.cal)) crosshair(s, fg); else if (s.mouse && state.playing) crosshair(s, fg); });
     if (!ps.some(function (s) { return !s.mouse; }) && !state.playing && $("menu").hidden && $("over").hidden) { /* nothing */ }
   }
 
