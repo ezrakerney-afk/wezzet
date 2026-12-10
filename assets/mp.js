@@ -19,11 +19,19 @@
   function get(path) {
     return fetch(API + path).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Network error"); return j; }); });
   }
+  // Wait for network addresses, but not for the slowest ones: once a relay (or, after a moment, a public)
+  // address is in, that is enough to connect. Cuts joining from ~4 s to well under 1 s on most networks.
   function gathered(pc) {
     return new Promise(function (res) {
       if (pc.iceGatheringState === "complete") return res();
-      var t = setTimeout(res, 3000);
-      pc.addEventListener("icegatheringstatechange", function () { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+      var done = false, t = setTimeout(fin, 2000), soon = 0;
+      function fin() { if (done) return; done = true; clearTimeout(t); clearTimeout(soon); res(); }
+      pc.addEventListener("icegatheringstatechange", function () { if (pc.iceGatheringState === "complete") fin(); });
+      pc.addEventListener("icecandidate", function (e) {
+        var c = e.candidate; if (!c) return fin();
+        if (/ typ relay/.test(c.candidate)) { clearTimeout(soon); soon = setTimeout(fin, 150); }
+        else if (/ typ srflx/.test(c.candidate) && !soon) soon = setTimeout(fin, 700);
+      });
     });
   }
   function linkFor(code) {

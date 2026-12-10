@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="/assets/pad.css?v=1">
+<link rel="stylesheet" href="/assets/pad.css?v=2">
 </head>
 <body>
 <main id="join" class="pad-join">
@@ -28,6 +28,7 @@
     <button id="go" type="submit">Connect</button>
     <p id="err" role="alert"></p>
   </form>
+  <p class="pad-small">Tip: scanning the QR code on the game screen with your camera connects you with no typing.</p>
   <p class="pad-small">Hold the phone like a TV remote, top end pointing at the screen. Your phone's motion sensors send where it points, its tilt and swings straight to the computer. Find games at <a href="/host#remote">Phone remote games</a>.</p>
 </main>
 
@@ -35,7 +36,7 @@
   <div class="pad-top">
     <span id="me" class="pad-me">P?</span>
     <span id="status" class="pad-status">Connecting...</span>
-    <button id="center" type="button" class="pad-center">Recenter</button>
+    <button id="center" type="button" class="pad-center">Center</button>
   </div>
   <div class="pad-dpad" aria-label="Direction pad">
     <button data-b="up" aria-label="Up">▲</button><button data-b="left" aria-label="Left">◀</button><button data-b="right" aria-label="Right">▶</button><button data-b="down" aria-label="Down">▼</button>
@@ -44,9 +45,10 @@
   <div class="pad-row"><button data-b="minus" aria-label="Minus">−</button><button data-b="home" aria-label="Home, recenter" class="pad-home">⌂</button><button data-b="plus" aria-label="Plus">+</button></div>
   <button data-b="b" class="pad-b">B</button>
   <div class="pad-row pad-12"><button data-b="one">1</button><button data-b="two">2</button></div>
-  <p id="hint" class="pad-hint">Point at the middle of the screen and tap Recenter.</p>
+  <p id="hint" class="pad-hint">Point at the middle of the screen and tap ⌂ to center.</p>
 </main>
+<div id="veil" class="pad-veil" hidden><p id="veil-t"></p><button id="veil-b" type="button">Start</button></div>
 <script src="/host/mp.js"></script>
-<script src="/assets/pad.js?v=1"></script>
+<script src="/assets/pad.js?v=2"></script>
 </body>
 </html>

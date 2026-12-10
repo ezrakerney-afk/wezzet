@@ -45,7 +45,7 @@
   });
   addEventListener("popstate", () => showTab(location.hash.slice(1)));
 
-  const FEATURED = ["rally-point","dot-arena","2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
+  const FEATURED = ["ping-pong","dot-arena","2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
   // ---- Explore: everyone's listed pages, with sorting ----
   let xPage = 0, xRows = [];
   function drawExplore() {
@@ -73,7 +73,7 @@
   async function loadRemote() {
     if (rLoaded) return; rLoaded = true;
     const r = await call("explore?remote=1&sort=top");
-    const rows = (r.sites || []).sort((a, b) => (b.name === "rally-point") - (a.name === "rally-point"));
+    const rows = (r.sites || []).sort((a, b) => (b.name === "ping-pong") - (a.name === "ping-pong"));
     $("r-list").replaceChildren(...(rows.length ? rows.map((s) => el("li", {}, el("a", { href: "/host/" + s.name },
       ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=1", alt: "", loading: "lazy", width: 480, height: 300 })] : []),
       el("b", { textContent: s.title || s.name }), el("div", { className: "h-url", textContent: "/host/" + s.name }),
@@ -92,11 +92,11 @@
         const ps = remote.players;
         qr = qr || remote.qr(200);
         $("r-out").replaceChildren(el("div", { className: "r-pair" }, ...(qr ? [qr] : []), el("p", { innerHTML: "Scan with your phone camera, or open <b>wezzet.com/pad</b> and type<br><b class=\"r-code\">" + remote.code + "</b>" })),
-          ...(ps.length ? ps.map((p) => el("div", { className: "r-p" }, el("b", { textContent: "P" + p.n + " " + p.name, style: "color:" + p.color }),
+          ...(ps.length ? ps.map((p) => el("div", { className: "r-p" }, el("b", { textContent: "P" + p.n + " " + p.name + (p.connected ? "" : " (phone asleep or away: it reconnects by itself)"), style: "color:" + p.color }),
             el("span", { textContent: p.motion ? `points at ${Math.round(p.x * 100)}%, ${Math.round(p.y * 100)}% · turn ${p.yaw.toFixed(1)}° · up ${p.pitch.toFixed(1)}° · tilt ${p.roll.toFixed(0)}°` : "no motion data yet" }),
             el("span", { textContent: "buttons: " + (WezzetRemote.buttons.filter((b) => p.buttons[b]).join(" ") || "none") + (last[p.id] ? " · " + last[p.id] : "") }))) : [el("p", { className: "h-soft", textContent: "Waiting for a phone..." })]));
       };
-      remote.on("ready", draw).on("connect", draw).on("disconnect", draw).on("button", draw);
+      remote.on("ready", draw).on("connect", draw).on("disconnect", draw).on("reconnect", draw).on("leave", draw).on("button", draw);
       remote.on("swing", (p, s) => { last[p.id] = "swing " + Math.round(s.strength * 100) + "%"; remote.rumble(p, 40); draw(); });
       remote.on("shake", (p) => { last[p.id] = "shake"; draw(); });
       remote.on("error", (e) => { $("r-out").textContent = e.message; });

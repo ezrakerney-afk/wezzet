@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ping Pong: swing your phone like a paddle</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12;color:#f2f2f5;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  .ov{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(20,24,36,.55),rgba(5,6,10,.88))}
+  .ov[hidden]{display:none}
+  .card{width:min(760px,92vw);text-align:center}
+  h1{font-size:clamp(44px,7vw,78px);margin:0;letter-spacing:-.03em;font-weight:900;line-height:1}
+  h1 i{font-style:normal;color:#f65e68}
+  .tag{color:#c9ccd6;margin:10px 0 22px;font-size:17px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .modes button{padding:18px 14px 16px;border-radius:18px;text-align:left}
+  .modes b{display:block;font-size:19px;margin-bottom:4px}
+  .modes span{display:block;font-size:13px;color:#b8bcc8;font-weight:500}
+  button{font:inherit;font-weight:700;padding:11px 18px;border-radius:12px;border:2px solid #2d3240;background:#161a23;color:#fff;cursor:pointer;transition:transform .08s,border-color .12s,background .12s}
+  button:hover,button.focus{border-color:#f65e68;background:#1d2130}
+  button.focus{transform:scale(1.03);box-shadow:0 0 0 4px rgba(246,94,104,.25)}
+  button.sel{border-color:#f65e68;color:#ff8f96}
+  .opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .opts div{display:flex;gap:6px;align-items:center}
+  .opts small{color:#9aa0ae;margin-right:4px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+  .opts button{padding:7px 12px;font-size:14px}
+  #slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  #slots span{padding:6px 12px;border-radius:99px;background:#1b1f2a;font-weight:600;font-size:13px;border:1px solid #2d3240}
+  #slots span.on{border-color:currentColor}
+  .help{font-size:13px;color:#9aa0ae;margin-top:14px;line-height:1.6}
+  .help b{color:#d5d8e0}
+  .big{font-size:20px;padding:14px 34px;background:#f65e68;border-color:#f65e68;color:#111}
+  .big:hover,.big.focus{background:#ff7b83;border-color:#fff}
+  .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stats div{background:#151923;border-radius:14px;padding:12px}
+  .stats b{display:block;font-size:28px}
+  .stats span{font-size:12px;color:#9aa0ae;text-transform:uppercase;letter-spacing:.06em}
+  .pair{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:18px;text-align:left}
+  .pair #qr canvas{width:112px;height:112px;border-radius:10px;display:block;image-rendering:pixelated}
+  .pair p{margin:2px 0 8px;color:#c9ccd6}
+  .pair #code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#fff;font-size:18px}
+  .pair #slots{justify-content:flex-start;margin:0}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="ov" id="menu">
+  <div class="card">
+    <h1>Ping <i>Pong</i></h1>
+    <p class="tag">Swing your phone like a paddle.</p>
+    <div class="modes">
+      <button data-mode="match" class="sel"><b>Match</b><span>Play the computer, or a friend with a second phone. First to 11.</span></button>
+      <button data-mode="challenge"><b>Return Challenge</b><span>A ball machine fires faster and faster. Hit the targets for bonus points.</span></button>
+      <button data-mode="practice"><b>Practice</b><span>Easy balls, no score. Learn timing, spin and smashes.</span></button>
+    </div>
+    <div class="opts">
+      <div id="lvl"><small>Skill</small><button data-l="0">Easy</button><button data-l="1" class="sel">Normal</button><button data-l="2">Hard</button><button data-l="3">Pro</button></div>
+      <div id="len"><small>Match</small><button data-n="6">To 6</button><button data-n="11" class="sel">To 11</button></div>
+    </div>
+    <div class="row"><button class="big" id="go">Play</button></div>
+    <div class="pair"><div id="qr"></div><div><b>Scan with your phone camera to play</b><p>or open <b>wezzet.com/pad</b> and type <b id="code">...</b></p><div id="slots"><span id="s1">P1: mouse or phone</span><span id="s2">P2: computer</span></div></div></div>
+    <p class="help"><b>Swing</b> when the ball reaches you: early sends it left, late sends it right. <b>Point</b> the phone to aim. <b>Swing up</b> for topspin, <b>chop down</b> for backspin, <b>twist</b> for sidespin. Hit a high ball <b>hard</b> to smash, swing <b>softly</b> for a drop shot or lob. <b>+</b> pauses, <b>⌂</b> recenters.<br>No phone? Click or press Space to swing (Shift = hard, Ctrl = soft, ↑/↓ = top/back spin), mouse to aim.</p>
+  </div>
+</div>
+
+<div class="ov" id="pause" hidden>
+  <div class="card"><h1 id="pause-h">Paused</h1><p class="tag" id="pause-t">Press + or Space to keep playing.</p>
+    <div class="row"><button class="big" id="resume">Resume</button><button id="quit">Quit to menu</button></div></div>
+</div>
+
+<div class="ov" id="over" hidden>
+  <div class="card"><h1 id="over-h">You win!</h1><p class="tag" id="over-t"></p>
+    <div class="stats" id="over-s"></div>
+    <div class="row"><button class="big" id="again">Play again</button><button id="tomenu">Menu</button></div></div>
+</div>
+
+<script src="/host/remote.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("c"), g = cv.getContext("2d"), W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener("resize", size); size();
+  var rnd = function (a, b) { return a + Math.random() * (b - a); }, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+
+  // ================= sound =================
+  var ac = null, master = null;
+  function audio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination); } catch (e) {} if (ac && ac.state === "suspended") ac.resume(); return ac; }
+  function noise(dur, f, q, vol, type) {
+    if (!audio()) return; var n = ac.createBufferSource(), b = ac.createBuffer(1, Math.max(1, ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    n.buffer = b; var fl = ac.createBiquadFilter(); fl.type = type || "bandpass"; fl.frequency.value = f; fl.Q.value = q; var gn = ac.createGain(); gn.gain.value = vol;
+    n.connect(fl); fl.connect(gn); gn.connect(master); n.start();
+  }
+  function tone(f, dur, vol, type, slide) {
+    if (!audio()) return; var o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + dur);
+  }
+  var sfx = {
+    hit: function (p) { noise(0.05, 2400 + p * 1600, 1.2, 0.9); tone(700 + p * 500, 0.06, 0.25, "triangle"); },
+    bounce: function () { noise(0.03, 3800, 2, 0.5); tone(1450, 0.035, 0.12, "sine"); },
+    net: function () { noise(0.12, 300, 0.8, 0.7, "lowpass"); },
+    floor: function () { noise(0.05, 1800, 1.5, 0.25); },
+    whoosh: function () { noise(0.16, 900, 0.6, 0.18); },
+    point: function (good) { tone(good ? 660 : 392, 0.18, 0.12, "triangle"); setTimeout(function () { tone(good ? 990 : 330, 0.22, 0.1, "triangle"); }, 120); },
+    cheer: function (v) { if (!audio()) return; for (var i = 0; i < 3; i++) setTimeout(function () { noise(0.9, rnd(900, 1500), 0.5, 0.12 * v); }, i * 130); },
+    target: function () { tone(880, 0.1, 0.15, "square"); setTimeout(function () { tone(1320, 0.16, 0.12, "square"); }, 90); },
+  };
+
+  // ================= phones =================
+  var remote = WezzetRemote.start({ max: 2, cursors: false, name: "Ping Pong", position: "bottom-left" });
+  function phone(k) { var p = remote.player(k + 1); return p && p.connected ? p : null; }
+  function slots() {
+    [0, 1].forEach(function (k) {
+      var p = remote.player(k + 1), el = $("s" + (k + 1));
+      el.textContent = "P" + (k + 1) + ": " + (p ? p.name + (p.connected ? " (phone)" : " (phone away)") : k ? "computer" : "mouse or phone");
+      el.className = p && p.connected ? "on" : ""; el.style.color = p ? p.color : "";
+    });
+  }
+  remote.on("ready", function () { var q = remote.qr(112); if (q) $("qr").appendChild(q); $("code").textContent = remote.code; if (!G || G.over) remote.showPairing(false); });
+  remote.on("connect", function (p) { slots(); remote.say(p, p.n === 1 ? "You're Player 1 (near side)" : "You're Player 2 (far side)"); remote.rumble(p, [30, 60, 30]); sfx.target(); toast((p.n === 1 ? "P1" : "P2") + " phone connected"); });
+  remote.on("reconnect", function (p) { slots(); toast("P" + p.n + " is back"); if (G && G.paused === "phone") resume(); });
+  remote.on("disconnect", function (p) { slots(); if (G && !G.over && p.n <= 2 && (p.n === 1 || G.p2human)) pause("phone", "P" + p.n + "'s phone went to sleep", "The game waits here. Wake the phone and it reconnects by itself."); });
+  remote.on("leave", slots);
+  remote.on("swing", function (p, s) {
+    var k = p.n - 1; if (k > 1 || !G || G.paused || G.over) return;
+    swing(k, { power: 0.25 + s.strength * 0.75, up: s.up, twist: s.twist, aim: aimOf(k) });
+  });
+  remote.on("press", function (p, b) {
+    if (b === "plus" || b === "minus") { if (G && !G.over) { if (G.paused) resume(); else pause("user"); } return; }
+    if (menuOpen()) { if (b === "a" || b === "one" || b === "two") activate(); else if (b === "up" || b === "down" || b === "left" || b === "right") moveFocus(b); return; }
+    if (!G || G.paused || G.over) return;
+    var k = p.n - 1; if (k > 1) return;
+    // Phones without motion sensors: A = swing, B = power swing, d-pad up/down = spin.
+    if (!p.motion && (b === "a" || b === "b")) swing(k, { power: b === "b" ? 0.95 : 0.65, up: p.buttons.up ? 0.7 : p.buttons.down ? -0.7 : 0, twist: 0, aim: aimOf(k) });
+  });
+
+  // ================= world =================
+  var TW = 0.7625, TL = 2.74, NZ = TL / 2, NET = 0.1525, BR = 0.02, FLOOR = -0.76, GRAV = 9.81;
+  var HIT_Z = [-0.22, TL + 0.22];
+  function aimOf(k) { // -1..1 from the player's own view
+    var p = phone(k);
+    if (p && p.motion) return clamp((p.x - 0.5) * 2.2, -1, 1);
+    if (k === 0) return clamp((mouse.x - 0.5) * 2, -1, 1);
+    return 0;
+  }
+  function isCpu(k) { return k === 1 && !G.p2human; }
+
+  // ================= game state =================
+  var G = null, level = 1, matchTo = 11, mode = "match", mouse = { x: 0.5, y: 0.5 }, keys = {}, best = 0;
+  var fx = [], trail = [], shake = 0, flash = 0, msg = null, toasts = [], crowd = makeCrowd();
+
+  function newGame(m) {
+    mode = m || mode;
+    var p2 = !!remote.player(2) && mode === "match";
+    G = { mode: mode, score: [0, 0], server: 0, serveCount: 0, t: 0, ball: null, state: "serve", hitter: 0, bounces: 0, swing: [null, null],
+      pad: [{ x: 0.2, y: 0.25, sw: -9, power: 0, up: 0 }, { x: -0.2, y: 0.25, sw: -9, power: 0, up: 0 }], cpu: null, ideal: null, rally: 0,
+      stats: { longest: 0, smashes: 0, perfect: 0, hits: 0, aces: 0 }, chal: 0, targets: [], p2human: p2, paused: null, over: false, wait: 0, lastTiming: null, speed: 1 };
+    if (mode === "challenge") { G.server = 1; spawnTargets(); }
+    if (mode === "practice") G.server = 1;
+    hide("menu"); hide("over"); hide("pause"); remote.showPairing(false);
+    setupServe();
+    slots();
+  }
+  function setupServe() {
+    var k = G.server, b = G.ball = { x: k ? -0.25 : 0.25, y: 0.3, z: k ? TL + 0.25 : -0.25, vx: 0, vy: 0, vz: 0, top: 0, side: 0, live: false, toss: 0 };
+    G.state = "serve"; G.hitter = k; G.bounces = 0; G.rally = 0; G.cpu = null; G.ideal = null; G.swing = [null, null]; trail = [];
+    G.serveAt = G.t + (isCpu(k) || mode !== "match" ? (mode === "challenge" ? Math.max(0.6, 1.3 - G.chal * 0.02) : 1.2) : 0);
+    if (mode === "match") say(isCpu(k) ? "Computer serves" : "P" + (k + 1) + ": swing to serve", 1.4, "#fff", 0.6);
+    else if (mode === "challenge" && G.chal === 0) say("Return every ball!", 1.6, "#fff", 0.6);
+  }
+
+  // ---- shots: solve a constant-acceleration flight that lands exactly on a target ----
+  function accel(b) { var d = b.vz >= 0 ? 1 : -1; return { x: b.side * 2.6 * d, y: -GRAV - b.top * 7, z: 0 }; }
+  function solve(b, tx, tz, T) {
+    var a = accel(b);
+    b.vx = (tx - b.x - 0.5 * a.x * T * T) / T; b.vz = (tz - b.z) / T; b.vy = (BR - b.y - 0.5 * a.y * T * T) / T;
+  }
+  function netClear(b) { // height when crossing the net
+    var a = accel(b), t = (NZ - b.z) / b.vz; if (t <= 0) return 9; return b.y + b.vy * t + 0.5 * a.y * t * t;
+  }
+  // k hits. o = { power 0..1, up -1..1, twist deg/s, aim -1..1, dt timing s (- early, + late) }
+  function shoot(k, o) {
+    var b = G.ball, dir = k === 0 ? 1 : -1, high = b.y > 0.42, dt = o.dt || 0;
+    var power = clamp(o.power, 0.1, 1), up = o.up || 0, kind = "drive";
+    var depth = 0.5 + power * 0.42, T = 0.8 - power * 0.38, top = power * 0.25, side = clamp((o.twist || 0) / 700, -1, 1) * 0.8;
+    if (up > 0.35) { top = 0.35 + up * 0.6 * power; kind = "topspin"; }
+    else if (up < -0.35) { top = -0.45 - Math.min(0.35, -up * 0.3); T *= 1.18; depth -= 0.08; kind = "chop"; }
+    if (high && power > 0.62 && up >= -0.2) { kind = "smash"; T = 0.36 - (power - 0.62) * 0.18; depth = 0.82; top = 0.4; G.stats.smashes++; }
+    else if (power < 0.32 && up > 0.25) { kind = "lob"; T = 1.35; depth = 0.85; top = 0.1; }
+    else if (power < 0.3) { kind = "drop"; T = 0.72; depth = 0.18; top = -0.25; }
+    T /= G.speed;
+    // Direction: timing (early = left, late = right from the hitter's view) plus where the phone points.
+    var timing = clamp(dt / 0.2, -1.3, 1.3);
+    var aimX = clamp(timing * 0.75 + (o.aim || 0) * 0.55, -1.35, 1.35);
+    var miss = 0, err = Math.abs(timing);
+    var risk = Math.max(0, err - 0.75) * 0.9 + (kind === "smash" ? 0.06 : 0) + Math.max(0, power - 0.9) * 0.6 + (o.risk || 0);
+    if (G.lastIncoming && G.lastIncoming.top < -0.3 && kind === "drive" && power > 0.75) risk += 0.12; // hitting a chop flat
+    if (Math.random() < risk) miss = Math.random() < 0.55 ? 1 : 2; // 1 = into the net, 2 = long
+    var tx = aimX * TW * 0.9 * dir, tz = NZ + dir * NZ * clamp(depth, 0.12, 0.95);
+    if (miss === 2) tz = k === 0 ? TL + rnd(0.1, 0.4) : -rnd(0.1, 0.4);
+    if (miss === 1) tz = NZ + dir * rnd(0.05, 0.25);
+    b.top = top; b.side = side * dir;
+    solve(b, tx, tz, T);
+    if (!miss) { var tries = 0; while (netClear(b) < NET + 0.035 && tries++ < 12) { T *= 1.07; solve(b, tx, tz, T); } }
+    else if (miss === 1) { while (netClear(b) > NET * 0.7) { T *= 0.9; solve(b, tx, tz, T); if (T < 0.15) break; } }
+    b.live = true; G.state = "rally"; G.hitter = k; G.bounces = 0; G.rally++; G.ideal = null; G.cpu = null; G.stats.hits++;
+    G.stats.longest = Math.max(G.stats.longest, G.rally);
+    if (Math.abs(dt) < 0.035 && !isCpu(k)) { G.stats.perfect++; }
+    if (!isCpu(k)) G.lastTiming = { dt: dt, t: G.t, kind: kind, power: power };
+    G.pad[k].sw = G.t; G.pad[k].power = power; G.pad[k].up = up;
+    var pr = project(b.x, b.y, b.z);
+    burst(pr.x, pr.y, kind === "smash" ? 26 : 10, kind === "smash" ? "#ffd34d" : "#ffffff", kind === "smash" ? 1.6 : 1);
+    sfx.hit(power);
+    if (kind === "smash") { shake = 0.35; flash = 0.18; say("SMASH!", 0.9, "#ffd34d", 1); sfx.cheer(0.6); }
+    else if (!isCpu(k) && Math.abs(dt) < 0.035) say("Perfect!", 0.6, "#8ef0a8", 0.7);
+    var ph = phone(k); if (ph) remote.rumble(ph, kind === "smash" ? [60, 20, 60] : Math.round(25 + power * 40));
+    G.lastIncoming = { top: b.top };
+    if (G.rally === 10 || G.rally === 20) sfx.cheer(0.5);
+  }
+  function serve(k, o) {
+    var b = G.ball, dir = k === 0 ? 1 : -1;
+    b.x = G.pad[k].x * 0.6; b.y = Math.max(0.18, b.y); b.z = HIT_Z[k];
+    b.top = clamp((o.up || 0) * 0.4, -0.4, 0.4); b.side = clamp((o.twist || 0) / 900, -0.6, 0.6) * dir;
+    var aimX = clamp((o.aim || 0) * 0.8, -0.9, 0.9);
+    solve(b, aimX * TW * 0.5 * dir, NZ - dir * NZ * 0.45, 0.36);
+    b.serveTo = { x: aimX * TW * 0.8 * dir, z: NZ + dir * NZ * (0.55 + clamp(o.power, 0, 1) * 0.35), T: (0.62 - clamp(o.power, 0, 1) * 0.2) / G.speed };
+    b.live = true; G.state = "serving"; G.hitter = k; G.bounces = 0; G.rally = 1; G.pad[k].sw = G.t; G.pad[k].power = o.power;
+    sfx.hit(0.4); var ph = phone(k); if (ph) remote.rumble(ph, 35);
+    G.lastIncoming = { top: b.top };
+  }
+
+  // ---- swings: a swing is matched to the moment the ball reaches the player ----
+  function swing(k, o) {
+    if (!G || G.paused || G.over || isCpu(k)) return;
+    if (G.t - G.pad[k].sw < 0.28) return;
+    sfx.whoosh();
+    if (G.state === "serve") {
+      if (G.server !== k || mode !== "match" || G.t < G.serveAt - 0.01) { G.pad[k].sw = G.t; return; }
+      serve(k, o); return;
+    }
+    G.pad[k].sw = G.t; G.pad[k].power = o.power; G.pad[k].up = o.up || 0;
+    if (G.state !== "rally" || G.hitter === k) return;
+    var id = ideal(k); if (!id) return;
+    var dt = G.t - id.t;
+    if (dt < -0.6) return;               // way early: just a practice swing
+    if (dt < -0.22) { whiff(k, "Too early!"); return; }
+    if (dt <= 0.0) { G.swing[k] = { o: o, dt: dt }; return; }  // hit lands when the ball arrives
+    if (dt <= 0.2) { o.dt = dt; shoot(k, o); return; }
+  }
+  function whiff(k, why) { if (!isCpu(k)) { say(why, 0.8, "#ffb36b", 0.7); G.whiffed = k; } }
+  // When (and where) will the ball reach player k? Simulated ahead with the same physics.
+  function ideal(k) {
+    if (G.ideal && G.ideal.k === k) return G.ideal;
+    var b = G.ball, s = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, top: b.top, side: b.side }, bounces = G.bounces, t = 0, dt = 1 / 240;
+    for (var i = 0; i < 900; i++) {
+      var a = accel(s); s.vx += a.x * dt; s.vy += a.y * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; t += dt;
+      if (s.y <= BR && s.vy < 0 && onTable(s)) { if (bounces >= 1 && ownSide(k, s.z)) { return (G.ideal = { k: k, t: G.t + t - 0.03, x: s.x, y: s.y + 0.06, short: true }); } bounce(s, true); bounces++; }
+      if (bounces >= 1 && (k === 0 ? s.z <= HIT_Z[0] : s.z >= HIT_Z[1])) return (G.ideal = { k: k, t: G.t + t, x: s.x, y: s.y });
+      if (s.y < FLOOR + 0.3) return null;
+    }
+    return null;
+  }
+  function onTable(s) { return Math.abs(s.x) <= TW + 0.005 && s.z >= -0.005 && s.z <= TL + 0.005; }
+  function ownSide(k, z) { return k === 0 ? z < NZ : z > NZ; }
+  function bounce(s, quiet) {
+    s.y = BR; s.vy = -s.vy * 0.82;
+    var d = s.vz >= 0 ? 1 : -1;
+    s.vz = s.vz * 0.86 + d * s.top * 0.9; s.vx *= 0.9;
+    if (s.top < -0.2 && Math.abs(s.vz) < 1.2) s.vz *= 0.8; // heavy chop sits up and slows
+    s.top *= 0.55; s.side *= 0.6;
+  }
+
+  function point(winner, why, col) {
+    if (G.state === "dead") return;
+    G.state = "dead"; G.wait = G.t + 1.5; G.swing = [null, null];
+    if (mode === "challenge") { say(why, 1.6, "#ffb36b", 0.9); sfx.point(false); G.wait = G.t + 1.8; G.endChallenge = true; return; }
+    if (mode === "practice") { say(why, 0.9, col || "#fff", 0.7); G.wait = G.t + 0.9; return; }
+    G.score[winner]++;
+    var human = !isCpu(winner);
+    say(why, 1.3, col || (winner === 0 ? "#ff8f96" : "#8fbaff"), 0.9); sfx.point(winner === 0 || G.p2human);
+    if (G.rally >= 8) sfx.cheer(Math.min(1, G.rally / 14));
+    [0, 1].forEach(function (k) { var ph = phone(k); if (ph) remote.say(ph, "P1 " + G.score[0] + " - " + G.score[1] + " " + (G.p2human ? "P2" : "CPU")); });
+    var a = G.score[0], c = G.score[1];
+    if ((a >= matchTo || c >= matchTo) && Math.abs(a - c) >= 2) { G.over = true; setTimeout(gameOver, 1500); return; }
+    G.serveCount++;
+    if (a >= matchTo - 1 && c >= matchTo - 1) G.server = 1 - G.server; else if (G.serveCount % 2 === 0) G.server = 1 - G.server;
+    if (Math.max(a, c) >= matchTo - 1 && a !== c) setTimeout(function () { if (G && !G.over && G.state === "serve") say("Match point", 1.2, "#ffd34d", 0.7); }, 1550);
+  }
+
+  // ================= update =================
+  function update(dt) {
+    if (!G || G.paused) return;
+    G.t += dt;
+    var b = G.ball;
+    if (G.state === "dead" && G.t > G.wait && !G.over) {
+      if (G.endChallenge) { G.over = true; best = Math.max(best, G.chal); gameOver(); return; }
+      setupServe();
+    }
+    if (G.state === "serve") {
+      b.toss += dt; b.y = 0.22 + Math.abs(Math.sin(b.toss * 2.6)) * 0.3; b.x = G.pad[G.server].x * 0.6;
+      if (G.t >= G.serveAt && (isCpu(G.server) || mode !== "match")) {
+        if (mode === "match") serve(1, { power: [0.35, 0.5, 0.65, 0.75][level] * rnd(0.85, 1.1), up: rnd(-0.6, 0.6) * (level / 3), twist: rnd(-400, 400) * (level / 3), aim: rnd(-1, 1) });
+        else feed();
+      }
+    }
+    // physics (fixed steps)
+    if (b.live) {
+      var steps = Math.ceil(dt / (1 / 240)), h = dt / steps;
+      for (var i = 0; i < steps && b.live && G.state !== "dead"; i++) step(b, h);
+    }
+    // queued early swings fire when the ball arrives
+    for (var k = 0; k < 2; k++) {
+      var q = G.swing[k];
+      if (q && G.state === "rally" && G.hitter !== k) { var id = ideal(k); if (id && G.t >= id.t) { G.swing[k] = null; q.o.dt = q.dt; shoot(k, q.o); } }
+      else if (q && (G.state !== "rally" || G.hitter === k)) G.swing[k] = null;
+    }
+    // computer player
+    if (G.state === "rally" && G.hitter === 0 && isCpu(1) && mode === "match") cpuThink();
+    // paddles follow the ball
+    for (var k2 = 0; k2 < 2; k2++) {
+      var want = b.x, id2 = G.state === "rally" && G.hitter !== k2 ? ideal(k2) : null;
+      if (id2) want = id2.x; else if (G.state === "serve" && G.server === k2) want = k2 ? -0.25 : 0.25;
+      var pd = G.pad[k2]; pd.x += (clamp(want, -1.5, 1.5) + (k2 === 0 ? 0.12 : -0.12) - pd.x) * Math.min(1, dt * (isCpu(k2) ? 6 : 10));
+      pd.y += ((id2 ? clamp(id2.y, 0.05, 0.9) : 0.25) - pd.y) * Math.min(1, dt * 8);
+    }
+    // trail
+    if (b.live) { trail.push({ x: b.x, y: b.y, z: b.z }); if (trail.length > 10) trail.shift(); } else trail = [];
+    if (shake > 0) shake -= dt; if (flash > 0) flash -= dt;
+    fx = fx.filter(function (p) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; return p.life > 0; });
+    if (msg && (msg.t -= dt) <= 0) msg = null;
+    toasts = toasts.filter(function (t) { return (t.t -= dt) > 0; });
+  }
+  function step(b, h) {
+    var a = accel(b), z0 = b.z, y0 = b.y;
+    b.vx += a.x * h; b.vy += a.y * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
+    if (G.state === "dead") { // point is over: the ball just falls and rolls
+      if (b.y <= BR && b.vy < 0 && onTable(b)) { b.y = BR; b.vy = -b.vy * 0.8; }
+      if (b.y <= FLOOR + BR && b.vy < 0) { b.y = FLOOR + BR; b.vy = -b.vy * 0.45; b.vx *= 0.7; b.vz *= 0.7; }
+      return;
+    }
+    var k = G.hitter, recv = 1 - k;
+    // net
+    if ((z0 - NZ) * (b.z - NZ) <= 0 && Math.abs(b.x) < TW + 0.15) {
+      if (b.y < NET + BR) { b.z = NZ - (b.vz > 0 ? 0.03 : -0.03); b.vz *= -0.12; b.vx *= 0.3; b.vy = Math.min(b.vy, 0) * 0.3; sfx.net(); shake = 0.08; return foul(k, "Net!"); }
+    }
+    // table
+    if (b.y <= BR && b.vy < 0 && onTable(b)) {
+      bounce(b); sfx.bounce(); G.bounces++;
+      var pr = project(b.x, BR, b.z); burst(pr.x, pr.y, 4, "rgba(255,255,255,.8)", 0.5);
+      if (G.state === "serving") {
+        if (G.bounces === 1) { if (!ownSide(k, b.z)) return foul(k, "Fault!"); var st = b.serveTo; b.top *= 0.8; solve(b, st.x, st.z, st.T); var tr = 0; while (netClear(b) < NET + 0.03 && tr++ < 10) { st.T *= 1.06; solve(b, st.x, st.z, st.T); } return; }
+        if (G.bounces === 2) { if (ownSide(k, b.z)) return foul(k, "Fault!"); G.state = "rally"; G.bounces = 1; G.ideal = null; checkTarget(b); return; }
+      }
+      if (G.state === "rally") {
+        if (G.bounces === 1) { if (ownSide(k, b.z)) return foul(k, "Fault!"); G.ideal = null; checkTarget(b); return; }
+        // second bounce on the receiver's side: they missed it
+        return win(k, isCpu(recv) ? null : "Missed it!");
+      }
+    }
+    // floor
+    if (b.y <= FLOOR + BR && b.vy < 0) {
+      b.y = FLOOR + BR; b.vy = -b.vy * 0.5; b.vz *= 0.6; b.vx *= 0.6; sfx.floor();
+      if (G.state === "serving" || (G.state === "rally" && G.bounces === 0)) return foul(k, "Out!");
+      if (G.state === "rally") return win(k, isCpu(recv) ? null : "Missed it!");
+    }
+    // ball got past the receiver
+    if (G.state === "rally" && G.bounces >= 1 && (recv === 0 ? b.z < HIT_Z[0] - 0.45 : b.z > HIT_Z[1] + 0.45)) return win(k, isCpu(recv) ? null : (G.whiffed === recv ? "Too early!" : "Too late!"));
+    if (G.state === "rally" && G.bounces === 0 && (recv === 0 ? b.z < -0.15 : b.z > TL + 0.15) && b.y < 0.6) return foul(k, "Out!");
+  }
+  // The hitter faults (net, out, wrong side): point to the other player.
+  function foul(k, why) {
+    G.whiffed = null;
+    if (mode === "challenge" && k === 1) { G.state = "dead"; G.wait = G.t + 0.6; return; } // machine's bad ball: next one
+    if (mode === "practice") { point(1 - k, why, k === 0 ? "#ffb36b" : "#8ef0a8"); return; }
+    if (mode === "challenge") { point(1, why); return; }
+    point(1 - k, why);
+  }
+  // The hitter wins the point (receiver missed).
+  function win(k, why) {
+    G.whiffed = null;
+    if (mode === "challenge") { if (k === 0) { G.chal++; say("+1", 0.5, "#8ef0a8", 0.6); G.state = "dead"; G.wait = G.t + 0.35; G.speed = Math.min(1.7, 1 + G.chal * 0.025); return; } point(1, why || "Missed!"); return; }
+    if (mode === "practice") { if (k === 1) point(1, why || "Missed it!", "#ffb36b"); else { say("Nice shot!", 0.7, "#8ef0a8", 0.6); G.state = "dead"; G.wait = G.t + 0.6; } return; }
+    var ace = G.rally <= 1 && !isCpu(k); if (ace) G.stats.aces++;
+    point(k, why || (ace ? "Ace!" : "Point P" + (k + 1)));
+  }
+  // Ball machine (Return Challenge / Practice).
+  function feed() {
+    var b = G.ball, lvl = mode === "practice" ? 0 : Math.min(3, G.chal / 6);
+    b.x = rnd(-0.3, 0.3); b.y = 0.3; b.z = TL + 0.2; b.top = mode === "practice" ? 0.1 : rnd(-0.5, 0.6) * Math.min(1, G.chal / 8); b.side = mode === "practice" ? 0 : rnd(-0.4, 0.4) * Math.min(1, G.chal / 12);
+    var T = (mode === "practice" ? 0.68 : Math.max(0.42, 0.75 - lvl * 0.1)) / Math.max(1, G.speed * 0.9);
+    var tx = rnd(-0.6, 0.6) * TW, tz = rnd(0.4, 0.8) * NZ, tr = 0;
+    solve(b, tx, tz, T); while (netClear(b) < NET + 0.05 && tr++ < 12) { T *= 1.07; solve(b, tx, tz, T); }
+    b.live = true; G.state = "rally"; G.hitter = 1; G.bounces = 0; G.ideal = null; G.rally = 0; G.lastIncoming = { top: b.top };
+    sfx.hit(0.3);
+  }
+  // Targets on the far side (Return Challenge).
+  function spawnTargets() { G.targets = []; for (var i = 0; i < 2; i++) G.targets.push({ x: rnd(-0.55, 0.55), z: rnd(NZ + 0.35, TL - 0.2), r: 0.13, pts: i ? 3 : 2, pop: 0 }); }
+  function checkTarget(b) {
+    if (mode !== "challenge" || G.hitter !== 0) return;
+    G.targets.forEach(function (t) {
+      if (Math.hypot(b.x - t.x, b.z - t.z) < t.r + BR) {
+        G.chal += t.pts; sfx.target(); var pr = project(t.x, 0.05, t.z); burst(pr.x, pr.y, 30, "#ffd34d", 1.4); say("+" + t.pts + " target!", 0.8, "#ffd34d", 0.8);
+        t.x = rnd(-0.55, 0.55); t.z = rnd(NZ + 0.35, TL - 0.2); t.pop = 0.4;
+        var ph = phone(0); if (ph) remote.rumble(ph, [40, 40, 80]);
+      }
+    });
+  }
+  // Computer player: plans one swing per incoming ball, with timing error by skill.
+  function cpuThink() {
+    if (G.cpu) { if (G.t >= G.cpu.at) { var c = G.cpu; G.cpu = null; if (c.hit) shoot(1, c.o); else { G.pad[1].sw = G.t; } } return; }
+    var id = ideal(1); if (!id) return;
+    var noise = [0.11, 0.075, 0.05, 0.03][level], slow = [0.85, 0.95, 1.05, 1.15][level];
+    var incoming = Math.hypot(G.ball.vz, G.ball.vy), hard = clamp((incoming - 5) / 8, 0, 1);
+    var missP = [0.16, 0.08, 0.035, 0.015][level] + hard * [0.35, 0.22, 0.12, 0.07][level] + (Math.abs(id.x) > 0.9 ? 0.15 : 0);
+    var dtE = rnd(-noise, noise), high = id.y > 0.36;
+    var o = { power: clamp(rnd(0.4, 0.75) * slow + (high && level >= 1 ? 0.35 : 0), 0.2, 1), up: Math.random() < 0.3 * level / 3 ? rnd(0.4, 0.9) : Math.random() < 0.2 ? rnd(-0.9, -0.4) : rnd(-0.2, 0.3),
+      twist: level >= 2 && Math.random() < 0.3 ? rnd(-500, 500) : 0, aim: rnd(-0.9, 0.9), dt: dtE, risk: level === 0 ? 0.05 : 0 };
+    if (level >= 2 && Math.random() < 0.08) { o.power = 0.22; o.up = Math.random() < 0.5 ? 0.6 : 0; } // drop shot / lob now and then
+    G.cpu = { at: id.t + dtE, hit: Math.random() > missP, o: o };
+  }
+
+  // ================= drawing =================
+  var CAM = { x: 0, y: 1.32, z: -2.05 }, TGT = { x: 0, y: 0, z: 1.7 }, F = 1, f = null, r = null, u = null;
+  function camera() {
+    var bx = G && G.ball ? G.ball.x : 0;
+    CAM.x += (bx * 0.18 - CAM.x) * 0.05;
+    var sx = shake > 0 ? rnd(-1, 1) * shake * 0.05 : 0, sy = shake > 0 ? rnd(-1, 1) * shake * 0.05 : 0;
+    var c = { x: CAM.x + sx, y: CAM.y + sy, z: CAM.z }, d = { x: TGT.x + CAM.x * 0.5 - c.x, y: TGT.y - c.y, z: TGT.z - c.z }, l = Math.hypot(d.x, d.y, d.z);
+    f = { x: d.x / l, y: d.y / l, z: d.z / l }; var rl = Math.hypot(f.z, f.x); r = { x: f.z / rl, y: 0, z: -f.x / rl };
+    u = { x: f.y * r.z - f.z * r.y, y: f.z * r.x - f.x * r.z, z: f.x * r.y - f.y * r.x };
+    camera.c = c; F = Math.min(H * 1.08, W * 0.78);
+  }
+  function project(x, y, z) {
+    var c = camera.c, dx = x - c.x, dy = y - c.y, dz = z - c.z, zc = Math.max(0.05, dx * f.x + dy * f.y + dz * f.z);
+    return { x: W / 2 + (dx * r.x + dy * r.y + dz * r.z) * F / zc, y: H * 0.47 - (dx * u.x + dy * u.y + dz * u.z) * F / zc, s: F / zc };
+  }
+  function poly(pts, fill, stroke, lw) { g.beginPath(); for (var i = 0; i < pts.length; i++) { var p = pts[i]; i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } }
+  function quad(x0, z0, x1, z1, y, fill, stroke, lw) { poly([project(x0, y, z0), project(x1, y, z0), project(x1, y, z1), project(x0, y, z1)], fill, stroke, lw); }
+  function makeCrowd() { var c = []; for (var row = 0; row < 4; row++) for (var i = 0; i < 46; i++) c.push({ x: -6.2 + i * 0.27 + (row % 2) * 0.13 + rnd(-0.04, 0.04), row: row, hue: Math.floor(rnd(0, 360)), l: rnd(35, 70), ph: rnd(0, 6) }); return c; }
+
+  function draw(time) {
+    camera();
+    // arena back wall + lights
+    var wall = g.createLinearGradient(0, 0, 0, H * 0.6); wall.addColorStop(0, "#0c0f1a"); wall.addColorStop(1, "#1b2236");
+    g.fillStyle = wall; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 5; i++) { var lx = W * (0.1 + i * 0.2), gr = g.createRadialGradient(lx, 0, 0, lx, 0, H * 0.45); gr.addColorStop(0, "rgba(255,240,215,.16)"); gr.addColorStop(1, "rgba(255,240,215,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.6); }
+    // crowd stands
+    var standTop = project(0, 1.6, 8.2).y, cheer = G && G.rally >= 6 ? 1 : 0;
+    crowd.forEach(function (p) {
+      var z = 8.4 + p.row * 0.45, y = 0.25 + p.row * 0.42 + (cheer ? Math.abs(Math.sin(time / 180 + p.ph)) * 0.08 : Math.sin(time / 900 + p.ph) * 0.01);
+      var q = project(p.x, y, z), rad = 0.11 * q.s;
+      g.fillStyle = "hsl(" + p.hue + ",35%," + (p.l * 0.55) + "%)"; g.beginPath(); g.ellipse(q.x, q.y + rad * 1.6, rad * 1.25, rad * 1.3, 0, 0, 7); g.fill();
+      g.fillStyle = "hsl(30,30%," + (p.l * 0.6) + "%)"; g.beginPath(); g.arc(q.x, q.y, rad * 0.8, 0, 7); g.fill();
+    });
+    // floor
+    var fl0 = project(-9, FLOOR, -2), fl1 = project(9, FLOOR, -2), fl2 = project(9, FLOOR, 8), fl3 = project(-9, FLOOR, 8);
+    var flg = g.createLinearGradient(0, fl3.y, 0, H); flg.addColorStop(0, "#5a1d24"); flg.addColorStop(1, "#2a0d12");
+    poly([fl0, fl1, fl2, fl3], flg);
+    g.strokeStyle = "rgba(255,255,255,.06)"; g.lineWidth = 1;
+    for (var zz = -1; zz < 8; zz += 0.8) { var a1 = project(-9, FLOOR, zz), a2 = project(9, FLOOR, zz); g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke(); }
+    // court boundary + barriers with sponsor-free boards
+    quad(-3.2, -1.2, 3.2, TL + 2.6, FLOOR, null, "rgba(255,255,255,.18)", 2);
+    var bz = TL + 3.1, bh = 0.7;
+    for (var bx = -4.5; bx < 4.5; bx += 1.5) {
+      var p1 = project(bx + 0.04, FLOOR, bz), p2 = project(bx + 1.46, FLOOR, bz), p3 = project(bx + 1.46, FLOOR + bh, bz), p4 = project(bx + 0.04, FLOOR + bh, bz);
+      var col = Math.round((bx + 4.5) / 1.5) % 2 ? "#b81f2a" : "#1f2a44";
+      poly([p1, p2, p3, p4], col);
+      g.fillStyle = "rgba(255,255,255,.85)"; g.font = "800 " + Math.round(0.26 * p1.s) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(col === "#b81f2a" ? "PING PONG" : "wezzet", (p1.x + p2.x) / 2, (p1.y + p4.y) / 2);
+    }
+    // far player (behind table)
+    if (G && G.mode === "match") figure(1); else if (G) machine();
+    // table shadow, legs, body
+    quad(-TW - 0.1, -0.05, TW + 0.1, TL + 0.1, FLOOR + 0.001, "rgba(0,0,0,.35)");
+    [[-TW + 0.12, 0.35], [TW - 0.12, 0.35], [-TW + 0.12, TL - 0.35], [TW - 0.12, TL - 0.35]].forEach(function (l) {
+      var t = project(l[0], -0.03, l[1]), b2 = project(l[0], FLOOR, l[1]); g.strokeStyle = "#20242c"; g.lineWidth = Math.max(2, 0.05 * t.s); g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(b2.x, b2.y); g.stroke();
+    });
+    var e0 = project(-TW, 0, 0), e1 = project(TW, 0, 0), e2 = project(TW, -0.035, 0), e3 = project(-TW, -0.035, 0);
+    poly([e0, e1, e2, e3], "#0d2f52");
+    var t0 = project(-TW, 0, 0), t1 = project(TW, 0, 0), t2 = project(TW, 0, TL), t3 = project(-TW, 0, TL);
+    var tg = g.createLinearGradient(0, t3.y, 0, t0.y); tg.addColorStop(0, "#1a4f86"); tg.addColorStop(1, "#1f64a8");
+    poly([t0, t1, t2, t3], tg);
+    // gloss
+    var gl = g.createLinearGradient(t3.x, t3.y, t1.x, t1.y); gl.addColorStop(0.3, "rgba(255,255,255,0)"); gl.addColorStop(0.5, "rgba(255,255,255,.07)"); gl.addColorStop(0.7, "rgba(255,255,255,0)"); poly([t0, t1, t2, t3], gl);
+    // lines
+    g.strokeStyle = "#f6f7fa"; g.lineWidth = Math.max(1.5, 0.02 * t0.s); poly([t0, t1, t2, t3], null, "#f6f7fa", Math.max(1.5, 0.02 * t0.s));
+    var m0 = project(0, 0, 0), m1 = project(0, 0, TL); g.lineWidth = Math.max(1, 0.006 * m0.s); g.beginPath(); g.moveTo(m0.x, m0.y); g.lineTo(m1.x, m1.y); g.stroke();
+    // targets
+    if (G && G.mode === "challenge") G.targets.forEach(function (t) {
+      var c = project(t.x, 0.002, t.z), rx = t.r * c.s, ry = rx * 0.32, pulse = 1 + Math.sin(time / 200) * 0.06;
+      g.fillStyle = "rgba(255,211,77,.25)"; g.beginPath(); g.ellipse(c.x, c.y, rx * pulse, ry * pulse, 0, 0, 7); g.fill();
+      g.strokeStyle = "#ffd34d"; g.lineWidth = 3; g.stroke(); g.beginPath(); g.ellipse(c.x, c.y, rx * 0.5, ry * 0.5, 0, 0, 7); g.stroke();
+      g.fillStyle = "#ffd34d"; g.font = "800 " + Math.round(rx * 0.7) + "px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+" + t.pts, c.x, c.y - ry * 2.2);
+    });
+    var ball = G && G.ball, behind = ball && ball.z > NZ;
+    if (G && G.mode === "match") paddle(1);
+    if (ball && behind) drawBall(ball);
+    // net
+    var n0 = project(-TW - 0.15, 0, NZ), n1 = project(TW + 0.15, 0, NZ), n2 = project(TW + 0.15, NET, NZ), n3 = project(-TW - 0.15, NET, NZ);
+    poly([n0, n1, n2, n3], "rgba(20,22,30,.55)");
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1;
+    for (var nx = -TW - 0.15; nx <= TW + 0.16; nx += 0.06) { var q1 = project(nx, 0, NZ), q2 = project(nx, NET, NZ); g.beginPath(); g.moveTo(q1.x, q1.y); g.lineTo(q2.x, q2.y); g.stroke(); }
+    for (var ny = 0.03; ny < NET; ny += 0.03) { var w1 = project(-TW - 0.15, ny, NZ), w2 = project(TW + 0.15, ny, NZ); g.beginPath(); g.moveTo(w1.x, w1.y); g.lineTo(w2.x, w2.y); g.stroke(); }
+    g.strokeStyle = "#fff"; g.lineWidth = Math.max(2, 0.02 * n3.s); g.beginPath(); g.moveTo(n3.x, n3.y); g.lineTo(n2.x, n2.y); g.stroke();
+    [[-TW - 0.15], [TW + 0.15]].forEach(function (pp) { var a = project(pp[0], -0.03, NZ), b2 = project(pp[0], NET + 0.01, NZ); g.strokeStyle = "#cfd3da"; g.lineWidth = Math.max(2, 0.025 * a.s); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.stroke(); });
+    if (ball && !behind) drawBall(ball);
+    if (G) paddle(0);
+    // aim marker
+    if (G && !G.over && phone(0) && phone(0).motion || (G && !phone(0))) {
+      var am = aimOf(0), ap = project(am * TW * 0.9, 0.003, NZ + NZ * 0.7);
+      g.strokeStyle = "rgba(255,143,150,.55)"; g.lineWidth = 2; g.beginPath(); g.ellipse(ap.x, ap.y, 0.07 * ap.s, 0.022 * ap.s, 0, 0, 7); g.stroke();
+    }
+    // particles
+    fx.forEach(function (p) { g.globalAlpha = Math.max(0, p.life / p.max); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    hud(time);
+    if (flash > 0) { g.fillStyle = "rgba(255,255,255," + flash * 2 + ")"; g.fillRect(0, 0, W, H); }
+  }
+  function drawBall(b) {
+    // shadow on table or floor
+    var onT = Math.abs(b.x) <= TW && b.z >= 0 && b.z <= TL, sy = onT ? 0.001 : FLOOR + 0.001, sh = project(b.x, sy, b.z), hgt = b.y - sy;
+    g.fillStyle = "rgba(0,0,0," + clamp(0.45 - hgt * 0.25, 0.08, 0.45) + ")"; g.beginPath(); g.ellipse(sh.x, sh.y, BR * sh.s * (1 + hgt), BR * sh.s * 0.4 * (1 + hgt), 0, 0, 7); g.fill();
+    for (var i = 0; i < trail.length - 1; i++) { var t = trail[i], tp = project(t.x, t.y, t.z), a = i / trail.length; g.fillStyle = "rgba(255,190,120," + a * 0.35 + ")"; g.beginPath(); g.arc(tp.x, tp.y, Math.max(1, BR * tp.s * a), 0, 7); g.fill(); }
+    var p = project(b.x, b.y, b.z), rad = Math.max(2.5, BR * p.s);
+    var gr = g.createRadialGradient(p.x - rad * 0.35, p.y - rad * 0.35, rad * 0.1, p.x, p.y, rad); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.6, "#ffe9cf"); gr.addColorStop(1, "#f2a65a");
+    g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill();
+  }
+  function paddle(k) {
+    var pd = G.pad[k], ph = phone(k), z = k === 0 ? -0.32 : TL + 0.32;
+    var age = G.t - pd.sw, swingA = age < 0.25 ? Math.sin(age / 0.25 * Math.PI) : 0, dir = k === 0 ? 1 : -1;
+    var x = pd.x + swingA * -0.18 * dir, y = pd.y + swingA * (0.1 + pd.up * 0.1), zz = z + swingA * 0.25 * dir;
+    var p = project(x, y, zz), rad = 0.1 * p.s;
+    var roll = ph && ph.motion ? clamp(ph.roll, -80, 80) * Math.PI / 180 * 0.7 : 0;
+    g.save(); g.translate(p.x, p.y); g.rotate(dir * (0.45 + roll) - swingA * 0.9 * dir);
+    // handle
+    var hg = g.createLinearGradient(-rad * 0.18, 0, rad * 0.18, 0); hg.addColorStop(0, "#8a5a32"); hg.addColorStop(1, "#c48a52");
+    g.fillStyle = hg; roundRect(-rad * 0.17, rad * 0.78, rad * 0.34, rad * 1.05, rad * 0.1); g.fill();
+    // blade (wood edge + rubber)
+    g.fillStyle = "#d9b48a"; g.beginPath(); g.ellipse(0, 0, rad * 0.95, rad * 1.02, 0, 0, 7); g.fill();
+    var rg = g.createRadialGradient(-rad * 0.3, -rad * 0.3, rad * 0.1, 0, 0, rad); rg.addColorStop(0, k === 0 ? "#ff5a62" : "#6aa5ff"); rg.addColorStop(1, k === 0 ? "#b3141f" : "#1d4fb0");
+    g.fillStyle = rg; g.beginPath(); g.ellipse(0, 0, rad * 0.88, rad * 0.95, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  // The far player: a simple athlete figure that follows their paddle.
+  function figure(k) {
+    var pd = G.pad[k], z = TL + 0.75, x = pd.x - 0.05, col = G.p2human ? "#3e8ef7" : "#4d5872";
+    var feet = project(x, FLOOR, z), hip = project(x, -0.05, z), sh = project(x, 0.42, z), head = project(x, 0.6, z), hand = project(pd.x, pd.y + 0.02, TL + 0.36);
+    var s = hip.s;
+    g.strokeStyle = "#151821"; g.lineCap = "round"; g.lineWidth = 0.1 * s;
+    g.beginPath(); g.moveTo(hip.x - 0.07 * s, hip.y); g.lineTo(feet.x - 0.12 * s, feet.y); g.moveTo(hip.x + 0.07 * s, hip.y); g.lineTo(feet.x + 0.12 * s, feet.y); g.stroke();
+    g.fillStyle = col; roundRect(sh.x - 0.17 * s, sh.y - 0.02 * s, 0.34 * s, hip.y - sh.y + 0.05 * s, 0.07 * s); g.fill();
+    g.strokeStyle = col; g.lineWidth = 0.075 * s; g.beginPath(); g.moveTo(sh.x - 0.14 * s, sh.y + 0.04 * s); g.lineTo(hand.x, hand.y); g.stroke();
+    g.fillStyle = "#e0b48e"; g.beginPath(); g.arc(head.x, head.y, 0.1 * s, 0, 7); g.fill();
+    g.fillStyle = "#2a2018"; g.beginPath(); g.arc(head.x, head.y - 0.035 * s, 0.1 * s, Math.PI, 0); g.fill();
+    g.lineCap = "butt";
+  }
+  function machine() {
+    var a = project(-0.28, FLOOR, TL + 0.55), b2 = project(0.28, FLOOR, TL + 0.55), c = project(0.28, 0.25, TL + 0.55), d = project(-0.28, 0.25, TL + 0.55), m = project(0, 0.3, TL + 0.4);
+    poly([a, b2, c, d], "#262b38", "#3a4152", 2);
+    g.fillStyle = "#f65e68"; g.beginPath(); g.arc(m.x, m.y, 0.07 * m.s, 0, 7); g.fill();
+    g.fillStyle = "#11141b"; g.beginPath(); g.arc(m.x, m.y, 0.04 * m.s, 0, 7); g.fill();
+  }
+  function burst(x, y, n, c, sp) { for (var i = 0; i < n; i++) { var a = rnd(0, 7), v = rnd(60, 260) * (sp || 1); fx.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(1.5, 3.5), c: c, life: rnd(0.25, 0.55), max: 0.55 }); } }
+  function say(t, d, c, size) { msg = { text: t, t: d, d: d, c: c || "#fff", size: size || 1 }; }
+  function toast(t) { toasts.push({ text: t, t: 2.4 }); }
+  function hud(time) {
+    g.textBaseline = "alphabetic";
+    if (G) {
+      // scoreboard
+      var bw = Math.min(460, W * 0.6), bx = W / 2 - bw / 2, by = 14, bh = 54;
+      g.fillStyle = "rgba(10,12,18,.82)"; roundRect(bx, by, bw, bh, 14); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1; g.stroke();
+      g.font = "700 15px system-ui,sans-serif"; g.textAlign = "left"; g.fillStyle = "#ff8f96";
+      if (G.mode === "match") {
+        var n1 = phone(0) ? phone(0).name : "P1", n2 = G.p2human ? (remote.player(2) ? remote.player(2).name : "P2") : ["Easy CPU", "CPU", "Hard CPU", "Pro CPU"][level];
+        g.fillText((G.server === 0 ? "● " : "") + n1, bx + 18, by + 33);
+        g.textAlign = "right"; g.fillStyle = "#8fbaff"; g.fillText(n2 + (G.server === 1 ? " ●" : ""), bx + bw - 18, by + 33);
+        g.textAlign = "center"; g.fillStyle = "#fff"; g.font = "900 32px system-ui,sans-serif"; g.fillText(G.score[0] + "  :  " + G.score[1], W / 2, by + 39);
+      } else {
+        g.textAlign = "center"; g.fillStyle = "#fff"; g.font = "800 22px system-ui,sans-serif";
+        g.fillText(G.mode === "challenge" ? "Returns  " + G.chal + (best ? "    Best " + best : "") : "Practice", W / 2, by + 35);
+      }
+      if (G.rally >= 4 && G.state !== "dead" && G.mode !== "challenge") { g.font = "700 13px system-ui"; g.fillStyle = "rgba(255,255,255,.75)"; g.textAlign = "center"; g.fillText("Rally " + G.rally, W / 2, by + bh + 20); }
+      // timing meter after the player's last hit
+      var lt = G.lastTiming; if (lt && G.t - lt.t < 1.6) {
+        var mw = 200, mx = W / 2 - mw / 2, my = H - 46, a = clamp(1.6 - (G.t - lt.t), 0, 1);
+        g.globalAlpha = a; g.fillStyle = "rgba(10,12,18,.75)"; roundRect(mx - 10, my - 22, mw + 20, 40, 10); g.fill();
+        g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(mx, my, mw, 6); g.fillStyle = "#8ef0a8"; g.fillRect(mx + mw / 2 - 12, my, 24, 6);
+        var px = mx + mw / 2 + clamp(lt.dt / 0.22, -1, 1) * mw / 2; g.fillStyle = "#fff"; g.beginPath(); g.arc(px, my + 3, 6, 0, 7); g.fill();
+        g.font = "600 11px system-ui"; g.fillStyle = "#cfd3dc"; g.textAlign = "left"; g.fillText("early", mx, my - 7); g.textAlign = "right"; g.fillText("late", mx + mw, my - 7);
+        g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText(lt.kind + " · " + Math.round(lt.power * 100) + "%", mx + mw / 2, my - 7); g.globalAlpha = 1;
+      }
+    }
+    if (msg) {
+      var k = 1 - msg.t / msg.d, sc = msg.size * (k < 0.15 ? 0.6 + k / 0.15 * 0.4 : 1), al = msg.t < 0.25 ? msg.t / 0.25 : 1;
+      g.globalAlpha = al; g.textAlign = "center"; g.font = "900 " + Math.round(Math.min(72, W / 11) * sc) + "px system-ui,sans-serif";
+      g.lineWidth = 8; g.strokeStyle = "rgba(0,0,0,.55)"; g.strokeText(msg.text, W / 2, H * 0.3); g.fillStyle = msg.c; g.fillText(msg.text, W / 2, H * 0.3); g.globalAlpha = 1;
+    }
+    toasts.forEach(function (t, i) { g.globalAlpha = Math.min(1, t.t); g.font = "700 14px system-ui"; g.textAlign = "right"; var tw = g.measureText(t.text).width + 24; g.fillStyle = "rgba(10,12,18,.85)"; roundRect(W - tw - 16, 84 + i * 40, tw, 32, 10); g.fill(); g.fillStyle = "#fff"; g.fillText(t.text, W - 28, 105 + i * 40); g.globalAlpha = 1; });
+  }
+
+  // ================= menus =================
+  function show(id) { $(id).hidden = false; focusIdx = 0; refocus(); }
+  function hide(id) { $(id).hidden = true; }
+  function menuOpen() { return !$("menu").hidden || !$("over").hidden || !$("pause").hidden; }
+  function visibleButtons() { var ov = ["menu", "over", "pause"].filter(function (id) { return !$(id).hidden; })[0]; return ov ? [].slice.call($(ov).querySelectorAll("button")) : []; }
+  var focusIdx = 0;
+  function refocus() { var bs = visibleButtons(); bs.forEach(function (b, i) { b.classList.toggle("focus", i === focusIdx); }); }
+  function moveFocus(d) {
+    var bs = visibleButtons(); if (!bs.length) return;
+    var cur = bs[focusIdx] || bs[0], cr = cur.getBoundingClientRect(), best2 = null, bd = 1e9;
+    bs.forEach(function (b, i) {
+      if (b === cur) return; var r2 = b.getBoundingClientRect(), dx = (r2.left + r2.width / 2) - (cr.left + cr.width / 2), dy = (r2.top + r2.height / 2) - (cr.top + cr.height / 2);
+      var ok = d === "left" ? dx < -5 : d === "right" ? dx > 5 : d === "up" ? dy < -5 : dy > 5; if (!ok) return;
+      var dist = (d === "left" || d === "right") ? Math.abs(dx) + Math.abs(dy) * 3 : Math.abs(dy) + Math.abs(dx) * 0.5; if (dist < bd) { bd = dist; best2 = i; }
+    });
+    if (best2 != null) { focusIdx = best2; refocus(); tone(520, 0.04, 0.06, "triangle"); }
+  }
+  function activate() { var b = visibleButtons()[focusIdx]; if (b) b.click(); }
+  [].forEach.call(document.querySelectorAll("[data-mode]"), function (b) { b.onclick = function () { mode = b.dataset.mode; [].forEach.call(document.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("sel", x === b); }); audio(); }; b.ondblclick = function () { newGame(b.dataset.mode); }; });
+  [].forEach.call(document.querySelectorAll("#lvl button"), function (b) { b.onclick = function () { level = +b.dataset.l; [].forEach.call(document.querySelectorAll("#lvl button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
+  [].forEach.call(document.querySelectorAll("#len button"), function (b) { b.onclick = function () { matchTo = +b.dataset.n; [].forEach.call(document.querySelectorAll("#len button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
+  $("go").onclick = function () { audio(); newGame(mode); };
+  $("resume").onclick = resume;
+  $("quit").onclick = toMenu; $("tomenu").onclick = toMenu;
+  $("again").onclick = function () { newGame(G ? G.mode : mode); };
+  function toMenu() { G = null; hide("pause"); hide("over"); show("menu"); slots(); }
+  function pause(why, h, t) { if (!G || G.over) return; G.paused = why; $("pause-h").textContent = h || "Paused"; $("pause-t").textContent = t || "Press + or Space to keep playing."; show("pause"); }
+  function resume() { if (!G) return; G.paused = null; hide("pause"); }
+  function gameOver() {
+    if (!G) return;
+    var s = G.stats, h, t;
+    if (G.mode === "challenge") { h = G.chal + " point" + (G.chal === 1 ? "" : "s"); t = G.chal >= best ? "New best!" : "Best this session: " + best; }
+    else { var p1 = G.score[0] > G.score[1]; h = p1 ? (G.p2human ? "Player 1 wins!" : "You win!") : (G.p2human ? "Player 2 wins!" : "Computer wins"); t = G.score[0] + " to " + G.score[1]; }
+    $("over-h").textContent = h; $("over-t").textContent = t;
+    $("over-s").innerHTML = "<div><b>" + s.longest + "</b><span>Longest rally</span></div><div><b>" + s.smashes + "</b><span>Smashes</span></div><div><b>" + s.perfect + "</b><span>Perfect hits</span></div>";
+    show("over"); sfx.cheer(1);
+    [0, 1].forEach(function (k) { var ph = phone(k); if (ph) remote.say(ph, h + " Press A to play again"); });
+  }
+
+  // ================= mouse + keyboard =================
+  addEventListener("mousemove", function (e) { mouse.x = e.clientX / W; mouse.y = e.clientY / H; });
+  addEventListener("mousedown", function (e) { if (e.target.closest("button,.wzr")) return; audio(); if (G && !menuOpen()) swing(0, { power: e.shiftKey ? 0.95 : e.ctrlKey ? 0.22 : 0.65, up: keys.ArrowUp ? 0.7 : keys.ArrowDown ? -0.7 : 0, twist: 0, aim: aimOf(0) }); });
+  addEventListener("keydown", function (e) {
+    keys[e.key] = true;
+    if (menuOpen()) {
+      if (e.key.indexOf("Arrow") === 0) { e.preventDefault(); moveFocus(e.key.slice(5).toLowerCase()); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!$("pause").hidden && e.key === " ") resume(); else activate(); }
+      else if (e.key === "Escape" && !$("pause").hidden) resume();
+      return;
+    }
+    if (e.key === " ") { e.preventDefault(); swing(0, { power: e.shiftKey ? 0.95 : e.ctrlKey ? 0.22 : 0.65, up: keys.ArrowUp ? 0.7 : keys.ArrowDown ? -0.7 : 0, twist: 0, aim: aimOf(0) }); }
+    if (e.key === "Escape" || e.key === "p" || e.key === "+") pause("user");
+  });
+  addEventListener("keyup", function (e) { keys[e.key] = false; });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && G && !G.paused && !G.over) pause("user"); });
+
+  // ================= loop =================
+  var last = performance.now();
+  refocus();
+  (function loop(t) { var dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt); draw(t); requestAnimationFrame(loop); })(last);
+  window.__pp = { get G() { return G; }, swing: swing, ideal: ideal, newGame: newGame }; // for tests
+})();
+</script>
+</body>
+</html>
