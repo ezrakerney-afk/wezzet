@@ -33,7 +33,10 @@
     return Promise.all(asks).then(function (r) { if (r.indexOf("denied") >= 0) { status("Motion access is off. Buttons still work."); } return true; });
   }
   $("veil-b").onclick = function () { unlock(); veil(""); };
-  document.addEventListener("pointerdown", function () { if (!unlocked) unlock(); else audio(); }, { capture: true, passive: true });
+  // iPhone only shows the motion prompt from a real click, so there the "Tap to start" button does the unlocking;
+  // a pointerdown elsewhere must not use it up first.
+  document.addEventListener("pointerdown", function () { if (!unlocked && !needsTap) unlock(); else if (unlocked) audio(); }, { capture: true, passive: true });
+  document.addEventListener("click", function () { if (unlocked) audio(); }, { capture: true, passive: true });
 
   // ---------- sounds played on the phone itself (paddle hits, shots), made on the fly with Web Audio ----------
   var AC = null, master = null, noiseBuf = null;
