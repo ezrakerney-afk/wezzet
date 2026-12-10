@@ -113,6 +113,12 @@ frame();
 
 remote.rumble(p, 60);         // vibrate a phone (Android; iPhones can't vibrate from the web)
 remote.say(p, "Score: 12");   // show a line of text on a phone
+remote.sound(p, "hit", 0.8);  // play a sound on the phone itself: "hit" (paddle on ball), "shot",
+                              //   "empty", "reload", "ding" (a hit landed), "click"; 2nd value = volume 0..1
+remote.layout(p, "trigger");  // phone screen: "trigger" = the whole screen is the B trigger (shooting
+                              //   games), "remote" = the normal buttons
+remote.ammo(p, 6, 8);         // show 6 of 8 shots on the phone; it plays "shot" or "empty" itself
+                              //   the instant the trigger is pulled, so there's no delay
 remote.showPairing(true);     // open the QR box again (false hides it)
 remote.qr(200);               // a canvas with the QR code, for your own pairing screen
 remote.quat3(p);              // [x, y, z, w]: the phone's rotation for three.js (model axes = phone axes:

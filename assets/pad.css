@@ -43,3 +43,13 @@ a{color:#f9878f}
 .pad-lat{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:#26262b;color:#a1a1aa}.pad-lat:empty{display:none}
 .pad-lat.good{color:#5fd68a}.pad-lat.ok{color:#f5c451}.pad-lat.bad{color:#f9878f}
 .pad-cal{color:#f5c451}.pad-cal.ok{color:#5fd68a}
+.pad.trig .pad-main,.pad.trig .pad-mid{display:none}
+.pad .pad-trig{flex:1;width:100%;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,#3a1d20 0,#211416 60%,#191214 100%);box-shadow:inset 0 0 0 2px rgba(246,94,104,.35)}
+.pad .pad-trig.on{background:radial-gradient(circle at 50% 45%,#f65e68 0,#7a2a30 70%);transform:none}
+.pad-trig-l{font-size:44px;font-weight:900;letter-spacing:.12em;color:#f65e68}
+.pad-trig.on .pad-trig-l{color:#fff}
+.pad-ammo{font-size:30px;letter-spacing:.08em;color:#ffd34d;min-height:1.2em}.pad-ammo.out{color:#6b6b72}
+.pad-trig small{max-width:260px;color:#a1a1aa;font-size:13px;line-height:1.4}
+.pad.trig .pad-sys [data-b=one],.pad.trig .pad-sys [data-b=two]{display:none}
+.pad.trig .pad-sys [data-b=minus],.pad.trig .pad-sys [data-b=plus]{width:auto;padding:0 16px;border-radius:99px;font-size:0}
+.pad.trig .pad-sys [data-b=minus]::after{content:"Re-aim";font-size:14px}.pad.trig .pad-sys [data-b=plus]::after{content:"Pause";font-size:14px}

@@ -6192,6 +6192,10 @@ async function hostInit(env) {
     try { await env.DB.prepare("ALTER TABLE host_sites ADD COLUMN remote INTEGER DEFAULT 0").run(); } catch {}
   }
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS host_sites_xremote ON host_sites (remote, listed, hidden, views)").run();
+  if (!(await env.DB.prepare("SELECT 1 FROM pragma_table_info('host_sites') WHERE name = 'game'").first())) {
+    try { await env.DB.prepare("ALTER TABLE host_sites ADD COLUMN game INTEGER DEFAULT 0").run(); } catch {}
+  }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS host_sites_xgame ON host_sites (game, listed, hidden, views)").run();
   // The Explore list reads through these, so each sort only touches the rows it shows.
   await env.DB.batch(["views", "created", "updated", "name"].map((c) => env.DB.prepare(`CREATE INDEX IF NOT EXISTS host_sites_x${c} ON host_sites (listed, hidden, ${c})`)));
   hostReady = true;
@@ -6284,7 +6288,7 @@ async function hostDelete(env, name) {
 
 // Drop the cached first page of each Explore sort (in this data center), so a change shows up right away.
 function hostBust(url, ctx) {
-  try { ctx.waitUntil(Promise.all(["views DESC", "created DESC", "updated DESC", "name ASC"].map((s) => caches.default.delete(new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(s)}&p=0`)))).catch(() => {})); } catch {}
+  try { ctx.waitUntil(Promise.all(["views DESC", "created DESC", "updated DESC", "name ASC"].flatMap((s) => ["r=0&k=", "r=1&k=", "r=0&k=game", "r=0&k=site"].map((x) => caches.default.delete(new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(s)}&p=0&${x}`))))).catch(() => {})); } catch {}
 }
 
 // API under /api/chat/host/* so the browser sends the site login cookie (it is scoped to /api/chat).
@@ -6329,9 +6333,9 @@ async function hostApi(request, env, url, ctx, asUid) {
   }
   if (path === "mine" && method === "GET") {
     if (!me) return json({ me: null, sites: [] });
-    const rows = (await env.DB.prepare("SELECT name, title, about, size, files, hidden, listed, views, created, updated FROM host_sites WHERE uid = ? ORDER BY updated DESC LIMIT 50").bind(me.id).all()).results || [];
+    const rows = (await env.DB.prepare("SELECT name, title, about, size, files, hidden, listed, views, created, updated, game FROM host_sites WHERE uid = ? ORDER BY updated DESC LIMIT 50").bind(me.id).all()).results || [];
     const cap = await hostCaps(env, me);
-    return json({ me: { name: me.name, admin: me.admin, pro: cap.pro }, limits: { bytes: cap.bytes, files: cap.files }, sites: rows.map((r) => ({ ...r, hidden: !!r.hidden, listed: !!r.listed, views: r.views || 0, url: "https://wezzet.com/host/" + r.name })) });
+    return json({ me: { name: me.name, admin: me.admin, pro: cap.pro }, limits: { bytes: cap.bytes, files: cap.files }, sites: rows.map((r) => ({ ...r, hidden: !!r.hidden, listed: !!r.listed, kind: r.game ? "game" : "site", views: r.views || 0, url: "https://wezzet.com/host/" + r.name })) });
   }
   if (path === "check" && method === "GET") {
     const name = String(url.searchParams.get("name") || "").toLowerCase();
@@ -6344,20 +6348,21 @@ async function hostApi(request, env, url, ctx, asUid) {
     const sort = { top: "views DESC", new: "created DESC", updated: "updated DESC", az: "name ASC" }[url.searchParams.get("sort")] || "views DESC";
     const page = Math.min(50, Math.max(0, parseInt(url.searchParams.get("page") || "0", 10) || 0));
     const remote = url.searchParams.get("remote") === "1"; // Phone remote games only
-    const key = new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(sort)}&p=${page}&r=${remote ? 1 : 0}`);
+    const kind = remote ? "" : { game: "game", site: "site", website: "site" }[url.searchParams.get("kind")] || ""; // Games tab / websites only
+    const key = new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(sort)}&p=${page}&r=${remote ? 1 : 0}&k=${kind}`);
     const hit = await caches.default.match(key);
     if (hit) return hit;
-    const rows = (await env.DB.prepare(`SELECT s.name, s.title, s.about, s.views, s.created, s.updated, ${CH_NAME} AS by FROM host_sites s LEFT JOIN ch_users u ON u.id = s.uid WHERE ${remote ? "s.remote = 1 AND " : ""}s.listed = 1 AND s.hidden = 0 ORDER BY s.${sort} LIMIT 31 OFFSET ?`).bind(page * 30).all()).results || [];
+    const rows = (await env.DB.prepare(`SELECT s.name, s.title, s.about, s.views, s.created, s.updated, s.game, s.remote, ${CH_NAME} AS by FROM host_sites s LEFT JOIN ch_users u ON u.id = s.uid WHERE ${remote ? "s.remote = 1 AND " : kind === "game" ? "s.game = 1 AND " : kind === "site" ? "s.game = 0 AND " : ""}s.listed = 1 AND s.hidden = 0 ORDER BY s.${sort} LIMIT 31 OFFSET ?`).bind(page * 30).all()).results || [];
     const st = (await env.DB.prepare("SELECT k, v FROM host_stats").all()).results || [];
     const stats = Object.fromEntries(st.map((r) => [r.k, r.v]));
-    const res = json({ sites: rows.slice(0, 30).map((r) => ({ ...r, views: r.views || 0 })), more: rows.length > 30, page, stats: { pages: stats.sites || 0, views: stats.views || 0 } }, 200, { "cache-control": "public, max-age=0, s-maxage=60" });
+    const res = json({ sites: rows.slice(0, 30).map((r) => ({ ...r, views: r.views || 0, game: !!r.game, remote: !!r.remote })), more: rows.length > 30, page, stats: { pages: stats.sites || 0, views: stats.views || 0 } }, 200, { "cache-control": "public, max-age=0, s-maxage=60" });
     ctx.waitUntil(caches.default.put(key, res.clone()).catch(() => {}));
     return res;
   }
   if (path === "source" && method === "GET") {
     if (!me) return json({ error: "Sign in first." }, 401);
     const name = String(url.searchParams.get("name") || "").toLowerCase();
-    const s = await env.DB.prepare("SELECT uid, title, about, listed, updated FROM host_sites WHERE name = ?").bind(name).first();
+    const s = await env.DB.prepare("SELECT uid, title, about, listed, updated, game FROM host_sites WHERE name = ?").bind(name).first();
     if (!s || (s.uid !== me.id && !me.admin)) return json({ error: "That isn't one of your pages." }, 404);
     const files = (await env.DB.prepare("SELECT path, size FROM host_files WHERE site = ? ORDER BY path").bind(name).all()).results || [];
     const file = hostPath(url.searchParams.get("file") || "index.html");
@@ -6365,7 +6370,7 @@ async function hostApi(request, env, url, ctx, asUid) {
     const parts = file ? (await env.DB.prepare("SELECT data FROM host_parts WHERE site = ? AND path = ? ORDER BY n").bind(name, file).all()).results || [] : [];
     let text = "";
     try { text = new TextDecoder().decode(acUnB64(parts.map((x) => x.data).join(""))); } catch {}
-    return json({ name, title: s.title, about: s.about || "", listed: !!s.listed, files, file, text, updated: s.updated });
+    return json({ name, title: s.title, about: s.about || "", listed: !!s.listed, kind: s.game ? "game" : "site", files, file, text, updated: s.updated });
   }
   if (path === "stats" && method === "GET") {
     if (!me) return json({ error: "Sign in first." }, 401);
@@ -6393,6 +6398,7 @@ async function hostApi(request, env, url, ctx, asUid) {
     const about = b.about == null ? s.about : clean(b.about, 160).replace(/\s+/g, " ");
     if (HOST_BAD.test((title + " " + (about || "")).toLowerCase())) return json({ error: "Pick different words." }, 400);
     await env.DB.prepare("UPDATE host_sites SET title = ?, about = ?, listed = ? WHERE name = ?").bind(title, about, b.listed == null ? s.listed : b.listed ? 1 : 0, name).run();
+    if (b.kind === "game" || b.kind === "site" || b.kind === "website") await env.DB.prepare("UPDATE host_sites SET game = ? WHERE name = ?").bind(b.kind === "game" ? 1 : 0, name).run();
     hostBust(url, ctx);
     return json({ ok: true });
   }
@@ -6530,6 +6536,8 @@ async function hostApi(request, env, url, ctx, asUid) {
       hostLog(env, "u" + me.id, "upload"),
       // Pages that load the phone remote script show up under Phone remote games.
       ...(usesRemote || !merge ? [env.DB.prepare("UPDATE host_sites SET remote = ? WHERE name = ?").bind(usesRemote ? 1 : 0, name)] : []),
+      // Game or website, picked on upload; it decides whether the page shows in the Games tab. Phone remote pages are games.
+      ...(usesRemote || b.kind === "game" ? [env.DB.prepare("UPDATE host_sites SET game = 1 WHERE name = ?").bind(name)] : b.kind === "site" || b.kind === "website" ? [env.DB.prepare("UPDATE host_sites SET game = 0 WHERE name = ?").bind(name)] : []),
     ];
     for (const f of files) {
       const parts = [];

@@ -29,11 +29,65 @@
     var asks = [];
     [window.DeviceOrientationEvent, window.DeviceMotionEvent].forEach(function (E) { if (E && typeof E.requestPermission === "function") asks.push(E.requestPermission().catch(function () { return "denied"; })); });
     try { var de = document.documentElement; if (de.requestFullscreen && matchMedia("(pointer:coarse)").matches) de.requestFullscreen({ navigationUI: "hide" }).then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(function () {}); }, function () {}); } catch (e) {}
-    keepAwake();
+    keepAwake(); audio();
     return Promise.all(asks).then(function (r) { if (r.indexOf("denied") >= 0) { status("Motion access is off. Buttons still work."); } return true; });
   }
   $("veil-b").onclick = function () { unlock(); veil(""); };
-  document.addEventListener("pointerdown", function () { if (!unlocked && !needsTap) unlock(); }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", function () { if (!unlocked) unlock(); else audio(); }, { capture: true, passive: true });
+
+  // ---------- sounds played on the phone itself (paddle hits, shots), made on the fly with Web Audio ----------
+  var AC = null, master = null, noiseBuf = null;
+  function audio() {
+    if (!AC) {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      AC = new C({ latencyHint: "interactive" });
+      var comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.001; comp.release.value = 0.12;
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(comp); comp.connect(AC.destination);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 1.2, AC.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function noise(t, dur, type, f, qv, peak, dec, f2, dest) {
+    var s = AC.createBufferSource(); s.buffer = noiseBuf; var fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dec); fl.Q.value = qv;
+    var g = AC.createGain(); env(g, t, 0.001, peak, dec); s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur);
+  }
+  function tone(t, type, f, f2, peak, dec, a, dest) {
+    var o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dec);
+    var g = AC.createGain(); env(g, t, a || 0.001, peak, dec); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + (a || 0) + dec + 0.05);
+  }
+  var SOUNDS = {
+    // Ping pong ball on a wooden paddle: a bright "pock" with a short woody body. v = how hard.
+    hit: function (t, v) {
+      v = Math.max(0.25, Math.min(1, v));
+      tone(t, "sine", 1650 + v * 500, 1250, 0.55 * v + 0.25, 0.045);
+      tone(t, "triangle", 820 + v * 160, 610, 0.35 * v + 0.15, 0.06);
+      noise(t, 0.03, "bandpass", 3600, 1.4, 0.7 * v + 0.2, 0.012);
+      noise(t, 0.08, "bandpass", 1100, 3, 0.25 * v, 0.05);
+      if (v > 0.8) { tone(t, "sine", 240, 90, 0.5 * v, 0.09); noise(t + 0.004, 0.2, "lowpass", 5000, 0.7, 0.25, 0.14, 700); }
+    },
+    // A punchy shot: sharp crack, body that darkens, low thump, room tail, then the action clicking back.
+    shot: function (t, v) {
+      v = v == null ? 1 : v;
+      noise(t, 0.02, "highpass", 2500, 0.7, 1.0 * v, 0.006);
+      noise(t, 0.35, "lowpass", 7000, 0.9, 0.9 * v, 0.2, 380);
+      tone(t, "sine", 165, 42, 1.0 * v, 0.16);
+      tone(t, "square", 95, 40, 0.18 * v, 0.06);
+      noise(t + 0.02, 0.6, "bandpass", 850, 0.8, 0.16 * v, 0.42, 300);
+      noise(t + 0.085, 0.04, "bandpass", 4200, 6, 0.22 * v, 0.014);
+      noise(t + 0.115, 0.04, "bandpass", 3000, 6, 0.18 * v, 0.016);
+    },
+    empty: function (t) { noise(t, 0.03, "bandpass", 3800, 8, 0.5, 0.012); tone(t, "square", 1900, 1500, 0.05, 0.02); },
+    reload: function (t) {
+      noise(t, 0.05, "bandpass", 2200, 5, 0.45, 0.02); noise(t + 0.03, 0.18, "bandpass", 1500, 1.2, 0.2, 0.12, 2800);
+      noise(t + 0.2, 0.05, "bandpass", 3200, 7, 0.55, 0.018); tone(t + 0.2, "square", 2400, 1800, 0.05, 0.02);
+    },
+    // Target hit confirmation: a clean two-tone ding.
+    ding: function (t, v) { v = v == null ? 1 : v; tone(t, "sine", 1318, 0, 0.35 * v, 0.32); tone(t, "sine", 1976, 0, 0.22 * v, 0.22); tone(t + 0.06, "sine", 2637, 0, 0.12 * v, 0.2); },
+    click: function (t) { noise(t, 0.02, "bandpass", 3000, 4, 0.3, 0.01); }
+  };
+  function play(name, v) { if (!SOUNDS[name] || !audio()) return; try { SOUNDS[name](AC.currentTime + 0.003, v); } catch (e) {} }
 
   // ---------- keep the screen on ----------
   function keepAwake() {
@@ -60,7 +114,7 @@
     joining = true; wantOn = true; clearTimeout(retryT);
     show("pad"); $("pad").classList.add("off");
     status(again ? "Reconnecting..." : "Connecting...");
-    if (!again && !unlocked && needsTap) veil("Tap to start", "Start");
+    if (!again && !unlocked) veil("Tap to start", "Start");
     history.replaceState(null, "", "/pad?c=" + code);
     WezzetMP.join(code, { player: (store.get("wz-pad-name") || "").slice(0, 16) || "Player" }).then(function (r) {
       joining = false; tries = 0; room = r;
@@ -95,6 +149,9 @@
     if (d.you) { me = d.you; $("me").textContent = "P" + d.you.n; $("me").style.background = d.you.color; document.body.style.setProperty("--me", d.you.color); status("Player " + d.you.n); if (d.you.full) { status("Game is full"); } }
     if (d.rumble && navigator.vibrate) navigator.vibrate(d.rumble);
     if (d.text) status(String(d.text));
+    if (d.snd) play(d.snd, d.v);
+    if (d.layout) setLayout(d.layout, d.lopt);
+    if (d.ammo) { ammo = d.ammo; drawAmmo(); }
     if (d.pong != null) { lastRtt = Math.max(0, Math.round(performance.now() - d.pong)); $("lat").textContent = Math.max(1, Math.round(lastRtt / 2)) + " ms"; $("lat").className = "pad-lat " + (lastRtt < 60 ? "good" : lastRtt < 150 ? "ok" : "bad"); }
   }
   // Heartbeat so the computer can tell a sleeping phone from a still one.
@@ -104,9 +161,20 @@
   function setBtn(b, on) {
     var bit = 1 << BTN.indexOf(b), was = mask;
     mask = on ? mask | bit : mask & ~bit;
-    if (mask !== was) { send({ b: mask }); if (on && navigator.vibrate) navigator.vibrate(6); }
+    if (mask !== was) {
+      send({ b: mask });
+      if (on && b === "b" && layout === "trigger") { // shot sound right here, no waiting for the computer
+        if (!ammo || ammo[0] > 0) { play("shot"); if (navigator.vibrate) navigator.vibrate(28); if (ammo) { ammo[0]--; drawAmmo(); } } else { play("empty"); if (navigator.vibrate) navigator.vibrate(8); }
+      } else if (on && navigator.vibrate) navigator.vibrate(6);
+    }
     if (b === "home" && on) recenter();
   }
+  // ---------- screens: "remote" buttons, or "trigger" (whole screen fires) for shooting games ----------
+  var layout = "remote", ammo = null;
+  function setLayout(name) { layout = name === "trigger" ? "trigger" : "remote"; pad.classList.toggle("trig", layout === "trigger"); $("trig").hidden = layout !== "trigger"; drawAmmo(); }
+  function drawAmmo() { var a = $("ammo"); if (!a) return; if (!ammo || layout !== "trigger") { a.textContent = ""; return; } var t = ""; for (var i = 0; i < ammo[1]; i++) t += i < ammo[0] ? "▮" : "▯"; a.textContent = t; a.className = "pad-ammo" + (ammo[0] ? "" : " out"); }
+  // Volume buttons: phone browsers don't pass them to web pages, but if one ever does, they fire too.
+  addEventListener("keydown", function (e) { if (layout === "trigger" && /^(AudioVolume(Up|Down)|VolumeUp|VolumeDown)$/.test(e.key)) { e.preventDefault(); if (!e.repeat) { setBtn("b", true); setTimeout(function () { setBtn("b", false); }, 60); } } });
   var held = {};
   function press(el, id) { if (held[id] === el) return; release(id); held[id] = el; el.classList.add("on"); setBtn(el.dataset.b, true); }
   function release(id) {

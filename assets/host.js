@@ -37,6 +37,7 @@
     if (id === "ai") loadKeys();
     if (id === "editor") preview();
     if (id === "remote") loadRemote();
+    if (id === "games") loadGames();
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -45,7 +46,7 @@
   });
   addEventListener("popstate", () => showTab(location.hash.slice(1)));
 
-  const FEATURED = ["ping-pong","dot-arena","2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
+  const FEATURED = ["shooting","ping-pong","dot-arena","2048","hextris","t-rex-runner","trust","racer","tower-game","we-become-what-we-behold","particle-clicker","radius-raid","breakout","a-dark-room"];
   // ---- Explore: everyone's listed pages, with sorting ----
   let xPage = 0, xRows = [];
   function drawExplore() {
@@ -105,10 +106,23 @@
     sc.onerror = () => { $("r-out").textContent = "Couldn't load the remote script. Check your connection."; $("r-start").disabled = false; };
     document.head.append(sc);
   };
+  // ---- Games tab: featured games are in the page; community games come from pages published as "Game" ----
+  let gLoaded = false;
+  async function loadGames() {
+    if (gLoaded) return; gLoaded = true;
+    const r = await call("explore?kind=game&sort=top");
+    const rows = (r.sites || []).filter((s) => !FEATURED.includes(s.name));
+    $("g-list").replaceChildren(...(rows.length ? rows.map((s) => el("li", {}, el("a", { href: "/host/" + s.name },
+      el("b", { textContent: s.title || s.name }), el("div", { className: "h-url", textContent: "/host/" + s.name }),
+      el("p", { textContent: (s.remote ? "Phone remote · " : "") + (s.about || "") }),
+      el("small", { textContent: num(s.views) + (s.views === 1 ? " play" : " plays") + (s.by ? " · by " + s.by : "") })))) : [el("li", { className: "h-empty", textContent: r.error || "No community games yet. Yours could be the first." })]));
+  }
+  const kindNow = () => (document.querySelector('input[name="kind"]:checked') || {}).value || "site";
+  const setKind = (k) => { const r = document.querySelector('input[name="kind"][value="' + (k === "game" ? "game" : "site") + '"]'); if (r) r.checked = true; };
   let xBust = "";
   async function loadExplore(fresh) {
     if (fresh) { xPage = 0; xBust = "&t=" + Date.now(); }
-    const r = await call("explore?sort=" + $("x-sort").value + "&page=" + xPage + xBust);
+    const r = await call("explore?kind=site&sort=" + $("x-sort").value + "&page=" + xPage + xBust);
     if (r.error) { $("x-list").replaceChildren(el("li", { className: "h-empty", textContent: r.error })); return; }
     xRows = r.sites || [];
     $("x-prev").hidden = xPage === 0; $("x-next").hidden = !r.more;
@@ -192,7 +206,7 @@
     if (picked.reduce((s, f) => s + f.file.size, 0) > MAX) { note(msg, "Pages can be up to " + mbs() + " in total." + (MAX > 2 * 1048576 ? "" : ' <a href="/pro">Wezzet Pro</a> allows 25 MB.'), true, MAX <= 2 * 1048576); return; }
     $("go").disabled = true; note(msg, "Publishing...");
     const files = await Promise.all(picked.map(async (f) => ({ path: f.path, data: b64(await f.file.arrayBuffer()) })));
-    const r = await call("upload", { method: "POST", body: JSON.stringify({ name, title: $("title").value, about: $("about").value, listed: $("listed").checked, files }) });
+    const r = await call("upload", { method: "POST", body: JSON.stringify({ name, title: $("title").value, about: $("about").value, listed: $("listed").checked, kind: kindNow(), files }) });
     $("go").disabled = false;
     if (r.error) { note(msg, r.error + (r.pro ? ' <a href="/pro">Get Pro</a>' : ""), true, !!r.pro); return; }
     note(msg, live(r), false, true); loadExplore(true);
@@ -317,10 +331,11 @@
       const set = el("div", { className: "h-set", hidden: true }), st = el("div", { className: "h-stats-panel", hidden: true });
       const ti = el("input", { type: "text", value: s.title || "", maxLength: 80, placeholder: "Title" }), ab = el("input", { type: "text", value: s.about || "", maxLength: 160, placeholder: "Short description" });
       const li = el("input", { type: "checkbox", checked: s.listed });
-      set.append(ti, ab, el("label", { className: "check" }, li, " Show in Explore"), b("Save", async () => { const d = await call("settings", { method: "POST", body: JSON.stringify({ name: s.name, title: ti.value, about: ab.value, listed: li.checked }) }); if (d.error) alert(d.error); else { loadMine(); loadExplore(true); } }));
+      const kd = el("select", { title: "Type" }, el("option", { value: "site", textContent: "Website" }), el("option", { value: "game", textContent: "Game" })); kd.value = s.kind === "game" ? "game" : "site";
+      set.append(ti, ab, kd, el("label", { className: "check" }, li, " Show in Explore or Games"), b("Save", async () => { const d = await call("settings", { method: "POST", body: JSON.stringify({ name: s.name, title: ti.value, about: ab.value, listed: li.checked, kind: kd.value }) }); if (d.error) alert(d.error); else { loadMine(); loadExplore(true); } }));
       return el("li", {}, info,
         b("Copy link", (e) => copy(url, e.currentTarget)), b("Edit", () => openInEditor(s.name)),
-        b("Replace", () => { $("name").value = s.name; $("name").dispatchEvent(new Event("input")); $("title").value = s.title || ""; $("about").value = s.about || ""; $("listed").checked = s.listed; history.pushState(null, "", "#new"); showTab("new"); }),
+        b("Replace", () => { $("name").value = s.name; $("name").dispatchEvent(new Event("input")); $("title").value = s.title || ""; $("about").value = s.about || ""; $("listed").checked = s.listed; setKind(s.kind); history.pushState(null, "", "#new"); showTab("new"); }),
         b("Stats", () => { st.hidden = !st.hidden; if (!st.hidden) drawStats(st, s.name, 30); }),
         b("Settings", () => (set.hidden = !set.hidden)),
         b("Delete", async () => { if (!confirm("Delete /host/" + s.name + "? This can't be undone.")) return; const d = await call("delete", { method: "POST", body: JSON.stringify({ name: s.name }) }); if (d.error) alert(d.error); loadMine(); loadExplore(true); }), set, st);

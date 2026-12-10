@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="/assets/pad.css?v=4">
+<link rel="stylesheet" href="/assets/pad.css?v=5">
 </head>
 <body>
 <main id="join" class="pad-join">
@@ -49,12 +49,13 @@
     </div>
     <button data-b="b" class="pad-b">B</button>
   </div>
+  <button data-b="b" id="trig" class="pad-trig" hidden><span class="pad-trig-l">FIRE</span><span id="ammo" class="pad-ammo"></span><small>Tap anywhere here to shoot. To reload, point away from the screen and fire.</small></button>
   <div class="pad-sys">
     <button data-b="one">1</button><button data-b="minus" aria-label="Minus">−</button><button data-b="home" id="center" class="pad-home" aria-label="Center">Center</button><button data-b="plus" aria-label="Plus">+</button><button data-b="two">2</button>
   </div>
 </main>
 <div id="veil" class="pad-veil" hidden><p id="veil-t"></p><button id="veil-b" type="button">Start</button></div>
 <script src="/host/mp.js"></script>
-<script src="/assets/pad.js?v=5"></script>
+<script src="/assets/pad.js?v=6"></script>
 </body>
 </html>

@@ -91,7 +91,7 @@
     if (motion != null) p.motion = !!motion;
     p._seq = -1; p.at = performance.now(); p._ex = new Euro(1.4, 0.035); p._ey = new Euro(1.4, 0.035);
     var was = p.connected; p.connected = true;
-    this.room.send({ you: { n: p.n, color: p.color, max: this.max } }, peer);
+    this.room.send({ you: { n: p.n, color: p.color, max: this.max }, layout: p._layout || "remote", lopt: p._lopt || null, ammo: p._ammo || null }, peer);
     if (!back) this._emit("connect", p); else if (!was) this._emit("reconnect", p);
     this._draw();
   };
@@ -169,6 +169,12 @@
   // Vibrate a phone (Android; iPhones ignore it). ms can be a pattern array.
   Remote.prototype.rumble = function (p, ms) { if (p && p.peer && this.room) this.room.send({ rumble: ms || 60 }, p.peer); };
   // Show a short line of text on a phone, e.g. its score.
+  // Play a sound on the phone itself: "hit" (paddle on ball), "shot", "empty", "reload", "ding", "click". vol 0..1.
+  Remote.prototype.sound = function (p, name, vol) { if (p && p.peer && this.room) this.room.send({ snd: String(name), v: vol == null ? 1 : +vol }, p.peer, { fast: true }); };
+  // Switch the phone's screen: "remote" (buttons) or "trigger" (the whole screen is the B trigger, for shooting games).
+  Remote.prototype.layout = function (p, name, opt) { if (!p) return; p._layout = name; p._lopt = opt || null; if (p.peer && this.room) this.room.send({ layout: name, lopt: p._lopt }, p.peer); };
+  // Show ammo on the phone (trigger layout). The phone plays "shot" or "empty" itself the instant the trigger is pulled.
+  Remote.prototype.ammo = function (p, n, max) { if (!p) return; p._ammo = [n, max]; if (p.peer && this.room) this.room.send({ ammo: p._ammo }, p.peer); };
   Remote.prototype.say = function (p, text) { if (p && p.peer && this.room) this.room.send({ text: String(text).slice(0, 80) }, p.peer); };
   // The phone's rotation as a three.js quaternion [x, y, z, w] (x right, y up, z toward the viewer), for a
   // player facing the screen. Apply it to a model whose local axes match the phone: x = right edge,

@@ -268,7 +268,7 @@ window.THREE3 = THREE;
       if (!miss) aimMark(tx, tz, k === 0 ? 0xff8f96 : 0x8fbaff, T); }
     G.pad[k].sw = G.t; G.pad[k].power = power; G.pad[k].up = up;
     burst3(b.x, b.y, b.z, kind === "smash" ? 0xffd34d : 0xffffff, kind === "smash" ? 1.6 : 1);
-    sfx.hit(power);
+    hitSound(k, kind === "smash" ? 1 : power);
     if (kind === "smash") { shake = 0.35; flash = 0.18; slowmo = 0.45; say("SMASH!", 0.9, "#ffd34d", 1); sfx.cheer(0.6); }
     else if (!isCpu(k) && Math.abs(dt) < 0.035) say("Perfect!", 0.6, "#8ef0a8", 0.7);
     var ph = phone(k); if (ph) remote.rumble(ph, kind === "smash" ? [60, 20, 60] : Math.round(25 + power * 40));
@@ -288,6 +288,8 @@ window.THREE3 = THREE;
     o.face = true; o.aim = clamp(Math.atan2(n[0], n[1]) / 0.55, -1.3, 1.3);
     o.up = clamp((o.up || 0) * 0.8 - tilt * 0.6, -1, 1);
   }
+  // The paddle sound comes out of the hitting player's own phone (the computer plays it for the CPU or a mouse).
+  function hitSound(k, v) { var ph = phone(k); if (ph && ph.connected && !isCpu(k)) remote.sound(ph, "hit", v); else sfx.hit(v); }
   function serve(k, o) {
     var b = G.ball, dir = k === 0 ? 1 : -1;
     b.x = G.pad[k].x * 0.6; b.y = Math.max(0.18, b.y); b.z = HIT_Z[k];
@@ -296,7 +298,7 @@ window.THREE3 = THREE;
     solve(b, aimX * TW * 0.5 * dir, NZ - dir * NZ * 0.45, 0.36);
     b.serveTo = { x: aimX * TW * 0.8 * dir, z: NZ + dir * NZ * (0.55 + clamp(o.power, 0, 1) * 0.35), T: (0.62 - clamp(o.power, 0, 1) * 0.2) / G.speed };
     b.live = true; G.state = "serving"; G.hitter = k; G.bounces = 0; G.rally = 1; G.pad[k].sw = G.t; G.pad[k].anim = G.t - 0.12; G.pad[k].power = o.power;
-    sfx.hit(0.4); var ph = phone(k); if (ph) remote.rumble(ph, 35);
+    hitSound(k, 0.45); var ph = phone(k); if (ph) remote.rumble(ph, 35);
     G.lastIncoming = { top: b.top };
   }
 
