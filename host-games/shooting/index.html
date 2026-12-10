@@ -158,16 +158,6 @@
   // one spot, the screen is a flat plane, so directions map to screen points by a projective transform (a
   // homography). Five calibration shots (four corners and the middle) measure that transform for where this
   // player stands and how big the screen is, so the aim lands where the phone really points.
-  var phoneBox = { h: 300, r: 0.47 }; // the outline you hold your phone against (step 1)
-  addEventListener("keydown", function (e) { if (e.key === "]") phoneBox.h = Math.min(H * 0.9, phoneBox.h * 1.05); if (e.key === "[") phoneBox.h = Math.max(120, phoneBox.h / 1.05); });
-  var boxDrag = null;
-  addEventListener("pointerdown", function (e) {
-    if (!list().some(function (s) { return s.calStep === -2; })) return;
-    var bw = phoneBox.h * phoneBox.r, cx = W * 0.3 + bw / 2, cy = H / 2 + phoneBox.h / 2;
-    if (Math.abs(e.clientX - cx) < 40 && Math.abs(e.clientY - cy) < 40) { boxDrag = true; e.preventDefault(); e.stopPropagation(); }
-  }, true);
-  addEventListener("pointermove", function (e) { if (boxDrag) phoneBox.h = clamp(Math.max((e.clientY - H / 2) * 2, (e.clientX - W * 0.3) * 2 / phoneBox.r), 120, H * 0.95); });
-  addEventListener("pointerup", function () { boxDrag = null; });
   var CAL = [[0.12, 0.16], [0.88, 0.16], [0.88, 0.84], [0.12, 0.84], [0.5, 0.5]];
   function ray(s) {
     var p = s.p, q = p && p.quat; if (!q) return null;
@@ -243,6 +233,14 @@
     var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0; for (var i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; }
     var den = n * sxx - sx * sx; if (Math.abs(den) < 1e-9) return null; var k = (n * sxy - sx * sy) / den; return [(sy - k * sx) / n, k];
   }
+  // Live line under the setup instructions, so you can see the phone's taps arriving.
+  function setupStatus(arr, x, y, align) {
+    fg.font = "700 14px system-ui"; fg.textAlign = align;
+    arr.forEach(function (s, i) {
+      var ago = s.lastPress ? (performance.now() - s.lastPress) / 1000 : -1;
+      fg.fillStyle = s.color; fg.fillText("P" + s.n + ": motion " + (s.p.quat ? "OK" : "NOT RECEIVED (allow motion access)") + " · FIRE " + (ago < 0 ? "not received yet" : ago < 1.5 ? "received!" : "last received " + Math.round(ago) + " s ago"), x, y + i * 22);
+    });
+  }
   function noMotion(s) { remote.sound(s.p, "empty"); remote.say(s.p, "No motion data: allow motion access, then reload this page"); toast("P" + s.n + ": no motion data from the phone"); }
   function startCal(s) { if (s.mouse) return; s.cal = null; s.C = null; s.calStep = -2; s.place = null; s.calRays = []; s.fx.reset(); s.fy.reset(); remote.say(s.p, "Aim setup step 1: phone flat on the screen"); }
   function placeShot(s) {
@@ -297,6 +295,10 @@
   remote.on("leave", function (p) { delete players[p.cid || p.id]; slots(); });
   remote.on("press", function (p, b) {
     var s = shooterOf(p);
+    if (s.calStep !== -1 && b !== "plus" && b !== "minus" && b !== "home") { // aim setup: any button fires
+      var now = performance.now(); if (now - (s.lastPress || 0) < 350) return; s.lastPress = now;
+      if (s.calStep === -2) placeShot(s); else calShot(s); return;
+    }
     if (b === "b" || b === "a") { if (state.paused) { resume(); return; } if (s.calStep === -2) placeShot(s); else if (s.calStep >= 0) calShot(s); else fire(s); }
     else if (b === "plus") { if (s.calStep === -2) skipPlace(s); else togglePause(); }
     else if (b === "minus") { startCal(s); slots(); }
@@ -614,29 +616,28 @@
     toasts.forEach(function (t, i) { g.globalAlpha = Math.min(1, t.t); g.font = "700 14px system-ui"; g.textAlign = "right"; var tw = g.measureText(t.text).width + 24; pill(W - tw - 16, H - 60 - i * 40, tw, 32, "rgba(18,12,8,.85)"); g.fillStyle = "#fff"; g.fillText(t.text, W - 28, H - 39 - i * 40); g.globalAlpha = 1; });
     // overlay layer (above menus): calibration targets, muzzle flashes, crosshairs
     fg.clearRect(0, 0, W, H);
-    var placing = ps.filter(function (s) { return s.calStep === -2; });
+    var placing = ps.filter(function (s) { return s.calStep === -2 && s.p && s.p.connected; });
     if (placing.length) {
-      var bh = phoneBox.h, bw = bh * phoneBox.r, bcx = W * 0.3, bx = bcx - bw / 2, by = H / 2 - bh / 2, fs = Math.round(Math.min(18, W / 52));
+      var fs = Math.round(Math.min(18, W / 52)), lx0 = W * 0.3, top = H * 0.12, bot = H * 0.88;
       fg.fillStyle = "rgba(14,8,5,.97)"; fg.fillRect(0, 0, W, H);
-      fg.fillStyle = "rgba(255,255,255,.07)"; rr(fg, bx, by, bw, bh, bw * 0.14); fg.fill();
-      fg.setLineDash([10, 8]); fg.lineWidth = 3; fg.strokeStyle = placing[0].color; rr(fg, bx, by, bw, bh, bw * 0.14); fg.stroke(); fg.setLineDash([]);
-      fg.fillStyle = placing[0].color; rr(fg, bcx - bw * 0.18, by + 10, bw * 0.36, 6, 3); fg.fill(); // top edge marker
-      fg.font = "800 13px system-ui"; fg.textAlign = "center"; fg.fillText("TOP", bcx, by + 32);
-      fg.fillStyle = "#fff"; fg.beginPath(); fg.moveTo(bx + bw, by + bh - 22); fg.lineTo(bx + bw, by + bh); fg.lineTo(bx + bw - 22, by + bh); fg.closePath(); fg.fill(); // resize handle
-      var lx = bx + bw + 48, mw = Math.max(200, W - lx - 30);
+      fg.strokeStyle = placing[0].color; fg.lineWidth = 6; fg.lineCap = "round"; fg.beginPath(); fg.moveTo(lx0, top + 30); fg.lineTo(lx0, bot); fg.stroke();
+      fg.fillStyle = placing[0].color; fg.beginPath(); fg.moveTo(lx0, top); fg.lineTo(lx0 - 16, top + 30); fg.lineTo(lx0 + 16, top + 30); fg.closePath(); fg.fill();
+      fg.font = "800 13px system-ui"; fg.textAlign = "right"; fg.fillText("TOP OF PHONE", lx0 - 22, top + 22);
+      var lx = lx0 + 56, mw = Math.max(200, W - lx - 30);
       fg.textAlign = "left"; fg.fillStyle = "#fff"; fg.font = "900 " + Math.round(Math.min(34, W / 26)) + "px system-ui";
-      fg.fillText("Aim setup, step 1", lx, H / 2 - 70, mw);
+      fg.fillText("Aim setup, step 1", lx, H / 2 - 90, mw);
       fg.font = "600 " + fs + "px system-ui"; fg.fillStyle = "#e8dccd";
-      ["Hold your phone flat against the screen in this outline,", "its screen facing you and its top edge up.", "Then tap FIRE on the phone.", "", "Drag the corner (or press [ and ]) to fit your phone.", "Can't reach the screen? Press + on your phone to skip."].forEach(function (l, i) { fg.fillText(l, lx, H / 2 - 34 + i * (fs + 8), mw); });
-      fg.font = "800 14px system-ui"; fg.textAlign = "center"; fg.fillStyle = "#fff"; fg.fillText(placing.map(function (s) { return "P" + s.n; }).join(" · "), bcx, by + bh + 26);
+      ["Hold your phone flat against the screen, screen facing you,", "with its long edge along this line and its top at the arrow.", "Then tap FIRE on the phone.", "", "Can't reach the screen? Press + on your phone to skip."].forEach(function (l, i) { fg.fillText(l, lx, H / 2 - 54 + i * (fs + 8), mw); });
+      setupStatus(placing, lx, H / 2 + 5 * (fs + 8) - 30, "left");
     }
-    var calib = ps.filter(function (s) { return s.calStep >= 0; });
+    var calib = ps.filter(function (s) { return s.calStep >= 0 && s.p && s.p.connected; });
     if (calib.length) {
       fg.fillStyle = "rgba(10,5,2,.55)"; fg.fillRect(0, 0, W, H);
       fg.fillStyle = "#fff"; fg.textAlign = "center"; fg.font = "900 " + Math.round(Math.min(38, W / 22)) + "px system-ui"; fg.fillText("Aim setup", W / 2, H * 0.36);
       fg.font = "600 " + Math.round(Math.min(18, W / 48)) + "px system-ui"; fg.fillStyle = "#e8dccd";
       fg.fillText("Step 2: stand where you'll play. Point the TOP EDGE of your phone at each target and tap FIRE.", W / 2, H * 0.36 + 34);
       fg.fillText("Keep the phone at the same spot; only turn it.", W / 2, H * 0.36 + 60);
+      setupStatus(calib, W / 2, H * 0.36 + 96, "center");
       calib.forEach(function (s, i) {
         var tp = CAL[s.calStep], x = tp[0] * W + (i - (calib.length - 1) / 2) * 34, y = tp[1] * H, pulse = 1 + Math.sin(time / 160) * 0.08, R = 30 * pulse;
         fg.strokeStyle = s.color; fg.lineWidth = 5; fg.beginPath(); fg.arc(x, y, R, 0, 7); fg.stroke(); fg.beginPath(); fg.arc(x, y, R * 0.45, 0, 7); fg.stroke();
