@@ -34,6 +34,7 @@
   button.focus{border-color:#fff;box-shadow:0 0 0 5px rgba(246,94,104,.35);transform:scale(1.02)}
   .seg{display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
   .seg small{display:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .seg button{flex:1;padding:8px 6px;font-size:14px;border-radius:9px;background:transparent;color:var(--soft)}
   .seg button.sel{background:#fff;color:#111}
   .lab{font-size:12px;font-weight:700;color:var(--soft);margin:0 0 6px;text-transform:uppercase;letter-spacing:.1em}
@@ -86,8 +87,8 @@ body.menu .wzr{display:none!important}
           <button data-mode="practice"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19c4-1 6-5 8-9s4-6 8-6M4 5h4M4 9h2"/><circle cx="18" cy="16" r="3"/></svg></span><span><b>Practice</b><span>Easy balls and no score. Learn timing, spin and smashes.</span></span><span class="go">›</span></button>
         </div>
         <div class="tips">
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19 19 5M14 5h5v5"/></svg><span><b>Swing</b>when the ball reaches you</span></div>
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg><span><b>Aim</b>by turning the paddle face, or swing early/late</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19 19 5M14 5h5v5"/></svg><span><b>Swing</b>forehand or backhand, like a real paddle</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg><span><b>Aim</b>swing early to go cross, late to go the other way</span></div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg><span><b>Spin</b>swing up for topspin, chop down for backspin</span></div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></svg><span><b>Smash</b>hit high balls hard</span></div>
         </div>
@@ -98,8 +99,10 @@ body.menu .wzr{display:none!important}
         <div id="slots"><div class="slot" id="s1"></div><div class="slot" id="s2"></div></div>
         <p class="lab">Skill</p>
         <div class="seg" id="lvl"><button data-l="0">Easy</button><button data-l="1" class="sel">Normal</button><button data-l="2">Hard</button><button data-l="3">Pro</button></div>
-        <p class="lab">Match length</p>
-        <div class="seg" id="len"><button data-n="6">First to 6</button><button data-n="11" class="sel">First to 11</button></div>
+        <div class="row2"><div><p class="lab">Match length</p>
+        <div class="seg" id="len"><button data-n="6">To 6</button><button data-n="11" class="sel">To 11</button></div></div>
+        <div><p class="lab">Paddle hand</p>
+        <div class="seg" id="hand"><button data-h="1" class="sel">Right</button><button data-h="-1">Left</button></div></div></div>
         <button class="big" id="go">Play</button>
       </aside>
     </div>
@@ -197,14 +200,14 @@ window.THREE3 = THREE;
   function isCpu(k) { return k === 1 && !G.p2human; }
 
   // ================= game state =================
-  var slowmo = 0, G = null, level = 1, matchTo = 11, mode = "match", mouse = { x: 0.5, y: 0.5 }, keys = {}, best = 0;
+  var HAND = 1, turnHist = [[], []], slowmo = 0, G = null, level = 1, matchTo = 11, mode = "match", mouse = { x: 0.5, y: 0.5 }, keys = {}, best = 0;
   var fx = [], trail = [], shake = 0, flash = 0, msg = null, toasts = [];
 
   function newGame(m) {
     mode = m || mode;
     var p2 = !!remote.player(2) && mode === "match";
     G = { mode: mode, score: [0, 0], server: 0, serveCount: 0, t: 0, ball: null, state: "serve", hitter: 0, bounces: 0, swing: [null, null],
-      pad: [{ x: 0.2, y: 0.25, sw: -9, anim: -9, power: 0, up: 0 }, { x: -0.2, y: 0.25, sw: -9, anim: -9, power: 0, up: 0 }], cpu: null, ideal: null, rally: 0,
+      pad: [{ x: 0.2, y: 0.25, sw: -9, anim: -9, power: 0, up: 0, bh: false }, { x: -0.2, y: 0.25, sw: -9, anim: -9, power: 0, up: 0, bh: false }], cpu: null, ideal: null, rally: 0,
       stats: { longest: 0, smashes: 0, perfect: 0, hits: 0, aces: 0 }, chal: 0, targets: [], p2human: p2, paused: null, over: false, wait: 0, lastTiming: null, speed: 1 };
     if (mode === "challenge") { G.server = 1; spawnTargets(); }
     if (mode === "practice") G.server = 1;
@@ -241,14 +244,17 @@ window.THREE3 = THREE;
     else if (power < 0.32 && up > 0.25) { kind = "lob"; T = 1.35; depth = 0.85; top = 0.1; }
     else if (power < 0.3) { kind = "drop"; T = 0.72; depth = 0.18; top = -0.25; }
     T /= G.speed;
-    // Direction: timing (early = left, late = right from the hitter's view) plus where the phone points.
-    var timing = clamp(dt / 0.2, -1.3, 1.3);
-    var aimX = o.face ? clamp(timing * 0.35 + o.aim * 0.85, -1.35, 1.35) : clamp(timing * 0.75 + (o.aim || 0) * 0.55, -1.35, 1.35);
-    var miss = 0, err = Math.abs(timing);
-    var risk = Math.max(0, err - 0.75) * 0.9 + (kind === "smash" ? 0.06 : 0) + Math.max(0, power - 0.9) * 0.6 + (o.risk || 0);
-    if (G.lastIncoming && G.lastIncoming.top < -0.3 && kind === "drive" && power > 0.75) risk += 0.12; // hitting a chop flat
+    // Direction, like the Wii: TIMING decides it. Swing early = ball goes left, on time = middle,
+    // late = right (from the hitter's own view). The paddle face only nudges it a little.
+    var timing = clamp(dt / 0.15, -1.6, 1.6), human = !isCpu(k);
+    var sgn = (o.bh ? -1 : 1) * handOf(k), aimX = human ? timing * 0.8 * sgn + (o.face ? o.aim * 0.25 : (o.aim || 0) * 0.3) : timing * 0.75 + (o.aim || 0) * 0.55;
+    aimX = clamp(aimX, -1.45, 1.45);
+    var miss = 0;
+    // Humans: a swing inside the window always goes in, except very early/late timing which goes wide.
+    var risk = human ? 0 : Math.max(0, Math.abs(timing) - 0.9) * 0.9 + (kind === "smash" ? 0.06 : 0) + (o.risk || 0);
     if (Math.random() < risk) miss = Math.random() < 0.55 ? 1 : 2; // 1 = into the net, 2 = long
-    var tx = aimX * TW * 0.9 * dir, tz = NZ + dir * NZ * clamp(depth, 0.12, 0.95);
+    if (human && Math.abs(aimX) > 1.12) miss = 3;                    // 3 = wide (timing way off)
+    var tx = (miss === 3 ? Math.sign(aimX) * rnd(1.15, 1.35) : clamp(aimX, -1, 1)) * TW * 0.9 * dir, tz = NZ + dir * NZ * clamp(depth, 0.12, 0.95);
     if (miss === 2) tz = k === 0 ? TL + rnd(0.1, 0.4) : -rnd(0.1, 0.4);
     if (miss === 1) tz = NZ + dir * rnd(0.05, 0.25);
     b.top = top; b.side = side * dir;
@@ -258,7 +264,8 @@ window.THREE3 = THREE;
     b.live = true; G.state = "rally"; G.hitter = k; G.bounces = 0; G.rally++; G.ideal = null; G.cpu = null; G.stats.hits++;
     G.stats.longest = Math.max(G.stats.longest, G.rally);
     if (Math.abs(dt) < 0.035 && !isCpu(k)) { G.stats.perfect++; }
-    if (!isCpu(k)) G.lastTiming = { dt: dt, t: G.t, kind: kind, power: power, k: k };
+    if (human) { G.lastTiming = { bh: o.bh, dt: dt, t: G.t, kind: kind, power: power, k: k, dir: miss === 3 ? "wide" : aimX < -0.3 ? "left" : aimX > 0.3 ? "right" : "middle" };
+      if (!miss) aimMark(tx, tz, k === 0 ? 0xff8f96 : 0x8fbaff, T); }
     G.pad[k].sw = G.t; G.pad[k].power = power; G.pad[k].up = up;
     burst3(b.x, b.y, b.z, kind === "smash" ? 0xffd34d : 0xffffff, kind === "smash" ? 1.6 : 1);
     sfx.hit(power);
@@ -279,7 +286,7 @@ window.THREE3 = THREE;
     var tilt = Math.atan2(n[2], Math.hypot(n[0], n[1]));
     if (Math.abs(tilt) > 1.15) return; // phone held flat like a remote: use timing and pointing instead
     o.face = true; o.aim = clamp(Math.atan2(n[0], n[1]) / 0.55, -1.3, 1.3);
-    o.up = clamp((o.up || 0) * 0.7 - tilt * 1.1, -1, 1);
+    o.up = clamp((o.up || 0) * 0.8 - tilt * 0.6, -1, 1);
   }
   function serve(k, o) {
     var b = G.ball, dir = k === 0 ? 1 : -1;
@@ -293,10 +300,32 @@ window.THREE3 = THREE;
     G.lastIncoming = { top: b.top };
   }
 
+  // ---- forehand / backhand, like the Wii: the player gets ready on the side the ball is coming to,
+  // the phone's angle can switch it (paddle tip pointing across your body = backhand), and the swing's
+  // own direction decides it at the moment you hit (swinging across toward your other side = forehand).
+  function stanceTick(k) {
+    var pd = G.pad[k], ph = phone(k), hs = handOf(k), now = performance.now();
+    if (ph && ph.turn && ph.move) { var h = turnHist[k]; h.push({ t: now, tz: ph.turn.z, ax: ph.move.x }); while (h.length && now - h[0].t > 220) h.shift(); }
+    if (G.t - pd.anim < 0.45) return; // keep the stroke you chose until the swing is over
+    var id = G.state === "rally" && G.hitter !== k ? ideal(k) : null, bx = id ? id.x : G.ball ? G.ball.x : 0;
+    var rel = (k ? -bx : bx) * hs - (k ? -pd.x : pd.x) * hs * 0.3; // >0: ball on your playing-hand side
+    var want = rel < -0.1 ? true : rel > 0.04 ? false : pd.bh;
+    if (ph && ph.quat) { var q = ph.quat, ux = 2 * (q.x * q.y - q.w * q.z); // where the top of the phone points: x = your right
+      if (ux * hs < -0.5) want = true; else if (ux * hs > 0.55) want = false; }
+    pd.bh = want;
+  }
+  function strokeOf(k) {
+    var h = turnHist[k], now = performance.now(), tz = 0, ax = 0, n = 0;
+    h.forEach(function (e) { if (now - e.t < 180) { tz += e.tz; ax += e.ax; n++; } });
+    if (n) { var sc = ((tz / n) / 240 - (ax / n) / 12) * handOf(k); if (sc > 0.35) return false; if (sc < -0.35) return true; }
+    return G.pad[k].bh;
+  }
+
   // ---- swings: a swing is matched to the moment the ball reaches the player ----
   function swing(k, o) {
     if (!G || G.paused || G.over || isCpu(k)) return;
     if (G.t - G.pad[k].sw < 0.28) return;
+    o.bh = G.state === "serve" ? false : strokeOf(k); G.pad[k].bh = o.bh;
     sfx.whoosh(); G.pad[k].anim = G.t;
     if (G.state === "serve") {
       if (G.server !== k || mode !== "match" || G.t < G.serveAt - 0.01) { G.pad[k].sw = G.t; return; }
@@ -306,10 +335,11 @@ window.THREE3 = THREE;
     if (G.state !== "rally" || G.hitter === k) return;
     var id = ideal(k); if (!id) return;
     var dt = G.t - id.t;
-    if (dt < -0.6) return;               // way early: just a practice swing
-    if (dt < -0.22) { whiff(k, "Too early!"); return; }
+    if (dt < -0.65) return;              // way early: just a practice swing
+    if (dt < -0.27) { whiff(k, "Too early!"); return; }
     if (dt <= 0.0) { G.swing[k] = { o: o, dt: dt }; return; }  // hit lands when the ball arrives
-    if (dt <= 0.2) { o.dt = dt; shoot(k, o); return; }
+    if (dt <= 0.25) { o.dt = dt; shoot(k, o); return; }
+    whiff(k, "Too late!");
   }
   function whiff(k, why) { if (!isCpu(k)) { say(why, 0.8, "#ffb36b", 0.7); G.whiffed = k; } }
   // When (and where) will the ball reach player k? Simulated ahead with the same physics.
@@ -372,6 +402,7 @@ window.THREE3 = THREE;
       var steps = Math.ceil(dt / (1 / 240)), h = dt / steps;
       for (var i = 0; i < steps && b.live && G.state !== "dead"; i++) step(b, h);
     }
+    stanceTick(0); stanceTick(1);
     // queued early swings fire when the ball arrives
     for (var k = 0; k < 2; k++) {
       var q = G.swing[k];
@@ -480,6 +511,7 @@ window.THREE3 = THREE;
     var o = { power: clamp(rnd(0.4, 0.75) * slow + (high && level >= 1 ? 0.35 : 0), 0.2, 1), up: Math.random() < 0.3 * level / 3 ? rnd(0.4, 0.9) : Math.random() < 0.2 ? rnd(-0.9, -0.4) : rnd(-0.2, 0.3),
       twist: level >= 2 && Math.random() < 0.3 ? rnd(-500, 500) : 0, aim: rnd(-0.9, 0.9), dt: dtE, risk: level === 0 ? 0.05 : 0 };
     if (level >= 2 && Math.random() < 0.08) { o.power = 0.22; o.up = Math.random() < 0.5 ? 0.6 : 0; } // drop shot / lob now and then
+    o.bh = id.x > 0.08; G.pad[1].bh = o.bh;
     G.cpu = { at: id.t + dtE, hit: Math.random() > missP, o: o };
   }
 
@@ -582,6 +614,10 @@ window.THREE3 = THREE;
     var r = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.045, 28), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9, depthWrite: false }));
     r.rotation.x = -Math.PI / 2; r.position.copy(V(x, 0.002, z)); r.userData = { life: 0.6, size: 0.6, flat: true }; scene.add(r); rings.push(r);
   }
+  function aimMark(x, z, color, T) { // where your shot will land, shown the moment you hit it
+    var r = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.075, 32), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.75, depthWrite: false }));
+    r.rotation.x = -Math.PI / 2; r.position.copy(V(x, 0.003, z)); r.userData = { life: Math.max(0.5, T + 0.15), size: 0.25, flat: true }; scene.add(r); rings.push(r);
+  }
   function burst3(x, y, z, color, size) {
     var r = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.035, 24), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
     r.position.copy(V(x, y, z)); r.userData = { life: 0.35, size: size || 1 }; scene.add(r); rings.push(r);
@@ -606,22 +642,50 @@ window.THREE3 = THREE;
   function limb(r, m) { var x = mesh(new THREE.CylinderGeometry(r, r, 1, 10), m, true); scene.add(x); return x; }
   function setLimb(x, a, b) { var d = new THREE.Vector3().subVectors(b, a), l = d.length(); x.position.copy(a).addScaledVector(d, 0.5); x.scale.set(1, Math.max(0.01, l), 1); x.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
   function makeRig(k) {
-    var shirt = mat(SHIRTS[k], { roughness: 0.7, transparent: true }), skin = mat(0xe8b894, { roughness: 0.6, transparent: true }), pants = mat(0x1d2130, { transparent: true }), hair = mat(k ? 0x2b1d12 : 0x4a2c16, { transparent: true });
-    var rig = { k: k, mats: [shirt, skin, pants, hair] };
-    rig.torso = mesh(new THREE.CapsuleGeometry(0.17, 0.32, 6, 14), shirt, true); scene.add(rig.torso);
-    rig.head = mesh(new THREE.SphereGeometry(0.12, 20, 16), skin, true); scene.add(rig.head);
-    rig.hair = mesh(new THREE.SphereGeometry(0.125, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2), hair, true); scene.add(rig.hair);
-    rig.legL = limb(0.06, pants); rig.legR = limb(0.06, pants);
-    rig.upper = limb(0.045, shirt); rig.fore = limb(0.038, skin); rig.armL = limb(0.045, shirt);
-    rig.paddle = makePaddle(k);
+    var T_ = { transparent: true };
+    var shirt = mat(SHIRTS[k], Object.assign({ roughness: 0.75 }, T_)), trim = mat(0xffffff, Object.assign({ roughness: 0.6 }, T_)),
+      skin = mat(k ? 0xc68c66 : 0xebbd98, Object.assign({ roughness: 0.55 }, T_)), pants = mat(0x1b1f2c, Object.assign({ roughness: 0.8 }, T_)),
+      hair = mat(k ? 0x231811 : 0x5a3518, Object.assign({ roughness: 0.9 }, T_)), shoe = mat(0xf1f2f4, Object.assign({ roughness: 0.45 }, T_)),
+      sole = mat(0x2a2d36, Object.assign({ roughness: 0.7 }, T_)), eye = mat(0x111318, Object.assign({ roughness: 0.3 }, T_));
+    var rig = { k: k, mats: [shirt, trim, skin, pants, hair, shoe, sole, eye], parts: [] };
+    function add(m) { scene.add(m); rig.parts.push(m); return m; }
+    function ball(r, m) { return add(mesh(new THREE.SphereGeometry(r, 16, 12), m, true)); }
+    function seg(r1, r2, m) { return add(mesh(new THREE.CylinderGeometry(r2, r1, 1, 12), m, true)); } // r1 at start, r2 at end
+    // torso: hips at the group origin, local +z = facing direction
+    rig.torso = add(new THREE.Group()); rig.torso.rotation.order = "YXZ";
+    var chest = mesh(new THREE.CapsuleGeometry(0.15, 0.22, 8, 18), shirt, true); chest.scale.set(1.08, 1, 0.72); chest.position.y = 0.27;
+    var shorts = mesh(new THREE.CylinderGeometry(0.15, 0.165, 0.2, 18), pants, true); shorts.position.y = 0.02; shorts.scale.z = 0.8;
+    var belt = mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.025, 18), trim, false); belt.position.y = 0.12; belt.scale.z = 0.8;
+    var collar = mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 20), trim, false); collar.rotation.x = Math.PI / 2; collar.position.y = 0.46;
+    var stripe = mesh(new THREE.CylinderGeometry(0.166, 0.166, 0.03, 24, 1, true), trim, false); stripe.scale.set(1.08, 1, 0.73); stripe.position.y = 0.33;
+    rig.torso.add(chest, shorts, belt, collar, stripe);
+    rig.neck = seg(0.045, 0.042, skin);
+    rig.head = add(new THREE.Group()); rig.head.rotation.order = "YXZ";
+    var skull = mesh(new THREE.SphereGeometry(0.105, 24, 18), skin, true); skull.scale.set(0.95, 1.08, 1); skull.position.y = 0.1;
+    var cap = mesh(new THREE.SphereGeometry(0.11, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, true); cap.position.set(0, 0.115, -0.008); cap.rotation.x = -0.25; cap.scale.set(0.97, 1.05, 1.03);
+    var band = mesh(new THREE.TorusGeometry(0.104, 0.013, 8, 28), mat(SHIRTS[k], T_), false); band.rotation.x = Math.PI / 2 - 0.2; band.position.y = 0.15; rig.mats.push(band.material);
+    var e1 = mesh(new THREE.SphereGeometry(0.013, 10, 8), eye), e2 = e1.clone(); e1.position.set(0.037, 0.115, 0.097); e2.position.set(-0.037, 0.115, 0.097);
+    var nose = mesh(new THREE.SphereGeometry(0.014, 10, 8), skin); nose.position.set(0, 0.085, 0.108);
+    var earL = mesh(new THREE.SphereGeometry(0.022, 10, 8), skin), earR = earL.clone(); earL.position.set(0.1, 0.1, 0); earR.position.set(-0.1, 0.1, 0);
+    rig.head.add(skull, cap, band, e1, e2, nose, earL, earR); rig.face = [e1, e2, nose];
+    // arms: [0] paddle arm, [1] free arm
+    rig.arms = [0, 1].map(function () {
+      return { sh: ball(0.058, shirt), sleeve: seg(0.058, 0.05, shirt), up: seg(0.042, 0.036, skin), el: ball(0.037, skin), fo: seg(0.036, 0.03, skin), wb: seg(0.034, 0.034, trim), hand: ball(0.036, skin) };
+    });
+    rig.legs = [0, 1].map(function () {
+      return { th: seg(0.065, 0.05, skin), kn: ball(0.05, skin), sh: seg(0.047, 0.035, skin), sock: seg(0.036, 0.036, trim), shoe: add(mesh(new THREE.BoxGeometry(0.09, 0.055, 0.2), shoe, true)), sole: add(mesh(new THREE.BoxGeometry(0.094, 0.018, 0.205), sole, false)) };
+    });
+    rig.paddle = makePaddle(k); rig.parts.push(rig.paddle);
     rig.elbow = { x: k ? -0.2 : 0.2, y: 0.02, z: k ? TL + 0.55 : -0.55 };
     rig.off = new THREE.Vector3(); rig.vel = new THREE.Vector3(); rig.q = new THREE.Quaternion();
+    rig.body = null; rig.bb = 0; rig.yaw = k ? Math.PI : 0;
     return rig;
   }
   var rigs = [makeRig(0), makeRig(1)];
   var A = [new THREE.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1), new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1)];
   var tq = new THREE.Quaternion(), tm4 = new THREE.Matrix4(), e3 = new THREE.Euler(), up3 = new THREE.Vector3(0, 1, 0);
-  // Paddle rotation for side k. Phones: the phone's own rotation, 1:1. Computer / mouse: an animated stroke.
+  function handOf(k) { return k === 0 || G && G.p2human ? HAND : 1; }
+  // Paddle rotation for side k. Phones: the phone's own rotation, 1:1. Computer / mouse: an animated forehand or backhand.
   function paddleQuat(k, rig, t) {
     var ph = G ? phone(k) : null;
     if (ph && ph.quat) {
@@ -629,17 +693,34 @@ window.THREE3 = THREE;
       tq.setFromRotationMatrix(tm4); return rig.q.slerp(tq, 0.7);
     }
     var u = G ? (G.t - G.pad[k].anim) / 0.42 : 9, sw = u >= 0 && u <= 1 ? -1.25 + 2.3 * (1 - Math.pow(1 - u, 2)) : -0.35 + Math.sin(t / 700) * 0.05;
-    var face = u >= 0 && u <= 1 ? 0.75 - (G.pad[k].up || 0) * 0.35 : 0.85;
-    e3.set(face, sw + (k ? Math.PI : 0), 0, "YXZ"); tq.setFromEuler(e3);
+    var face = u >= 0 && u <= 1 ? 0.75 - (G.pad[k].up || 0) * 0.35 : 0.85, bh = G && G.pad[k].bh, hs = handOf(k);
+    if (bh) e3.set(0.3 - (G.pad[k].up || 0) * 0.3, -sw * 0.8 * hs + (k ? Math.PI : 0), -1.25 * hs, "YXZ"); // tip across the body
+    else e3.set(face, sw * hs + (k ? Math.PI : 0), 0, "YXZ");
+    tq.setFromEuler(e3);
     return rig.q.slerp(tq, 0.5);
   }
-  var hv = new THREE.Vector3();
+  var hv = new THREE.Vector3(), w1 = new THREE.Vector3(), w2 = new THREE.Vector3(), w3 = new THREE.Vector3(), w4 = new THREE.Vector3(), feet = new THREE.Object3D();
+  // two-bone reach: joint (elbow / knee) for a limb from S to E with lengths a, b, bending toward pole
+  function ik(S, E, a, b, pole) {
+    var d = new THREE.Vector3().subVectors(E, S), L = Math.max(0.01, d.length()), m = (a + b) * 0.995;
+    if (L > m) { var s = L / m; a *= s; b *= s; }
+    d.divideScalar(L);
+    var x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x));
+    var p = pole.clone().addScaledVector(d, -pole.dot(d)); if (p.lengthSq() < 1e-6) p.set(0, -1, 0); p.normalize();
+    return S.clone().addScaledVector(d, x).addScaledVector(p, h);
+  }
+  function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+  function drawArm(arm, S, E, pole, up) {
+    var el = ik(S, E, 0.28, 0.26, pole);
+    arm.sh.position.copy(S); setLimb(arm.sleeve, S, w1.copy(S).lerp(el, 0.42)); setLimb(arm.up, S, el); arm.el.position.copy(el);
+    setLimb(arm.fo, el, E); setLimb(arm.wb, w1.copy(el).lerp(E, 0.78), w2.copy(el).lerp(E, 0.93)); arm.hand.position.copy(E);
+  }
   function rigTick(k, dt, t) {
     var rig = rigs[k], show = G && (k === 0 || G.mode === "match"), ph = G ? phone(k) : null;
-    [rig.torso, rig.head, rig.hair, rig.legL, rig.legR, rig.upper, rig.fore, rig.armL, rig.paddle].forEach(function (m) { m.visible = !!show; });
+    rig.parts.forEach(function (m) { m.visible = !!show; });
     if (!show) return;
-    var q = paddleQuat(k, rig, t), dir = k ? -1 : 1;
-    // where the paddle head sits relative to the elbow (forearm + paddle), for auto-moving the player to the ball
+    var q = paddleQuat(k, rig, t), dir = k ? -1 : 1, hs = handOf(k), pd = G.pad[k];
+    // where the paddle head sits relative to the anchor (forearm + paddle), for auto-moving the player to the ball
     hv.set(0, 0.38, 0).applyQuaternion(q);
     var b = G.ball, want = b ? b.x : 0, wantY = 0.02;
     var id = G.state === "rally" && G.hitter !== k ? ideal(k) : null;
@@ -654,20 +735,48 @@ window.THREE3 = THREE;
       rig.off.multiplyScalar(Math.exp(-5 * dt)).addScaledVector(rig.vel, dt);
       if (rig.off.length() > 0.3) rig.off.setLength(0.3);
     } else { rig.off.multiplyScalar(0.9); }
-    var elbow = V(rig.elbow.x, rig.elbow.y, rig.elbow.z).add(rig.off);
-    var hand = elbow.clone().add(new THREE.Vector3(0, 0.26, 0).applyQuaternion(q));
+    var anchor = V(rig.elbow.x, rig.elbow.y, rig.elbow.z).add(rig.off);
+    var hand = anchor.clone().add(new THREE.Vector3(0, 0.26, 0).applyQuaternion(q));
     rig.paddle.position.copy(hand); rig.paddle.quaternion.copy(q);
-    G.pad[k].x = rig.elbow.x; // for the camera
-    // body stands behind and to the side of the elbow
-    var bx = rig.elbow.x - 0.3 * dir, bz = rig.elbow.z - 0.32 * dir, jump = 0;
-    if (G.celebrate && G.celebrate.k === k && G.t - G.celebrate.t < 1.2) jump = Math.abs(Math.sin((G.t - G.celebrate.t) * 8)) * 0.14;
-    var hip = V(bx, -0.12, bz), chest = V(bx, 0.32, bz), shoulder = V(bx + 0.2 * dir, 0.5, bz + 0.03 * dir), shoulderL = V(bx - 0.2 * dir, 0.5, bz);
-    rig.torso.position.copy(V(bx, 0.2 + jump, bz)); rig.torso.rotation.y = Math.atan2(-(hand.x - chest.x), hand.z - chest.z) * 0.25;
-    rig.head.position.copy(V(bx, 0.68 + jump, bz)); rig.hair.position.copy(rig.head.position).add(new THREE.Vector3(0, 0.01, 0));
-    setLimb(rig.legL, V(bx - 0.09, -0.2, bz), V(bx - 0.14, FLOOR, bz - 0.08 * dir)); setLimb(rig.legR, V(bx + 0.09, -0.2, bz), V(bx + 0.14, FLOOR, bz + 0.05 * dir));
-    setLimb(rig.upper, shoulder, elbow); setLimb(rig.fore, elbow, hand); setLimb(rig.armL, shoulderL, V(bx - 0.3 * dir, 0.18, bz + 0.15 * dir));
+    pd.x = rig.elbow.x; // for the camera
+    // body: forehand = ball on the playing-hand side of the body, backhand = across the front
+    rig.bb += ((pd.bh ? 1 : 0) - rig.bb) * Math.min(1, dt * 9);
+    var hx = -hand.x, hz = hand.z, side = dir * hs;
+    var tx = hx - side * (0.36 * (1 - rig.bb) - 0.06 * rig.bb), tz = hz - dir * (0.42 - 0.06 * rig.bb);
+    tz = k ? Math.max(tz, TL + 0.3) : Math.min(tz, -0.3);
+    if (!rig.body) rig.body = { x: tx, z: tz };
+    rig.body.x += (tx - rig.body.x) * Math.min(1, dt * 9); rig.body.z += (tz - rig.body.z) * Math.min(1, dt * 9);
+    var jump = 0; if (G.celebrate && G.celebrate.k === k && G.t - G.celebrate.t < 1.2) jump = Math.abs(Math.sin((G.t - G.celebrate.t) * 8)) * 0.14;
+    var crouch = 0.07 + clamp(0.2 - hand.y, 0, 0.35) * 0.45, hipY = 0.13 - crouch + jump;
+    var base = k ? Math.PI : 0, look = Math.atan2(hand.x - V(rig.body.x, 0, 0).x, hand.z - rig.body.z);
+    var twist = clamp(wrapA(look - base), -1.1, 1.1);
+    rig.yaw = base + twist * 0.45;
+    rig.torso.position.copy(V(rig.body.x, hipY, rig.body.z)); rig.torso.rotation.set(0.2 + crouch * 0.4, rig.yaw, 0); rig.torso.updateMatrixWorld();
+    // head looks at the ball
+    var neckB = rig.torso.localToWorld(w1.set(0, 0.45, 0)), neckT = rig.torso.localToWorld(w2.set(0, 0.52, 0.02));
+    setLimb(rig.neck, neckB, neckT); rig.head.position.copy(neckT);
+    var bp = b ? V(b.x, b.y, b.z) : hand, la = clamp(wrapA(Math.atan2(bp.x - neckT.x, bp.z - neckT.z) - base), -0.9, 0.9);
+    rig.head.rotation.set(clamp(-(bp.y - neckT.y) * 0.5, -0.2, 0.45), base + la, 0);
+    // arms
+    var shP = rig.torso.localToWorld(new THREE.Vector3(-0.2 * hs, 0.4, 0)), shF = rig.torso.localToWorld(new THREE.Vector3(0.2 * hs, 0.4, 0));
+    var sideV = new THREE.Vector3(-hs, 0, 0).applyAxisAngle(up3, rig.yaw), fwdV = new THREE.Vector3(0, 0, 1).applyAxisAngle(up3, rig.yaw);
+    drawArm(rig.arms[0], shP, hand, w3.copy(sideV).multiplyScalar(0.7 - rig.bb * 1.2).add(up3.clone().multiplyScalar(-1)).addScaledVector(fwdV, -0.4));
+    var swingU = clamp((G.t - pd.anim) / 0.42, 0, 1), sw2 = swingU > 0 && swingU < 1 ? Math.sin(swingU * Math.PI) : 0;
+    var freeH = rig.torso.localToWorld(new THREE.Vector3(0.15 * hs - sw2 * 0.1 * hs, 0.17 + sw2 * 0.05, 0.24 + sw2 * 0.06));
+    drawArm(rig.arms[1], shF, freeH, w4.copy(sideV).multiplyScalar(-0.8).add(new THREE.Vector3(0, -1, 0)).addScaledVector(fwdV, -0.6));
+    // legs: athletic stance, knees bent
+    feet.position.copy(V(rig.body.x, FLOOR, rig.body.z)); feet.rotation.set(0, base + twist * 0.2, 0); feet.updateMatrixWorld();
+    [1, -1].forEach(function (s, i) {
+      var L = rig.legs[i], hip = rig.torso.localToWorld(new THREE.Vector3(0.09 * s, 0, 0));
+      var ank = feet.localToWorld(new THREE.Vector3(0.2 * s, 0.075, (s * hs > 0 ? 0.06 : -0.06) * (1 - rig.bb * 2)));
+      var fw = new THREE.Vector3(0.25 * s, 0, 1).applyAxisAngle(up3, feet.rotation.y);
+      var kn = ik(hip, ank, 0.44, 0.44, fw);
+      setLimb(L.th, hip, kn); L.kn.position.copy(kn); setLimb(L.sh, kn, ank); setLimb(L.sock, w1.copy(kn).lerp(ank, 0.75), ank);
+      var toe = feet.localToWorld(new THREE.Vector3(0.2 * s, 0.03, (s * hs > 0 ? 0.06 : -0.06) * (1 - rig.bb * 2) + 0.05));
+      L.shoe.position.copy(toe); L.shoe.rotation.set(0, feet.rotation.y, 0); L.sole.position.copy(toe).add(w2.set(0, -0.03, 0)); L.sole.rotation.copy(L.shoe.rotation);
+    });
   }
-  function rigAlpha(k, a) { rigs[k].mats.forEach(function (m) { m.opacity = a; m.depthWrite = a > 0.9; }); }
+  function rigAlpha(k, a) { rigs[k].mats.forEach(function (m) { m.opacity = a; m.depthWrite = true; }); rigs[k].face.forEach(function (m) { m.visible = a > 0.9; }); }
 
   // cameras: behind each player, a little above, following them sideways
   var cams = [new THREE.PerspectiveCamera(41, 1, 0.05, 80), new THREE.PerspectiveCamera(41, 1, 0.05, 80)], camX = [0, 0];
@@ -744,12 +853,12 @@ window.THREE3 = THREE;
       }
       if (G.rally >= 4 && G.state !== "dead" && G.mode !== "challenge") { g.font = "700 13px system-ui"; g.fillStyle = "rgba(255,255,255,.8)"; g.textAlign = "center"; g.fillText("RALLY " + G.rally, W / 2, by + 92); }
       var lt = G.lastTiming; if (lt && G.t - lt.t < 1.6) {
-        var cx = split ? (lt.k ? W * 0.75 : W * 0.25) : W / 2, mw = 200, mx = cx - mw / 2, my = H - 46;
-        g.globalAlpha = clamp(1.6 - (G.t - lt.t), 0, 1); g.fillStyle = "rgba(10,12,18,.75)"; roundRect(mx - 10, my - 22, mw + 20, 40, 10); g.fill();
+        var cx = split ? (lt.k ? W * 0.75 : W * 0.25) : W / 2, mw = 240, mx = cx - mw / 2, my = H - 40;
+        g.globalAlpha = clamp(1.6 - (G.t - lt.t), 0, 1); g.fillStyle = "rgba(10,12,18,.75)"; roundRect(mx - 12, my - 26, mw + 24, 52, 10); g.fill();
         g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(mx, my, mw, 6); g.fillStyle = "#8ef0a8"; g.fillRect(mx + mw / 2 - 12, my, 24, 6);
-        var px = mx + mw / 2 + clamp(lt.dt / 0.22, -1, 1) * mw / 2; g.fillStyle = "#fff"; g.beginPath(); g.arc(px, my + 3, 6, 0, 7); g.fill();
-        g.font = "600 11px system-ui"; g.fillStyle = "#cfd3dc"; g.textAlign = "left"; g.fillText("early", mx, my - 7); g.textAlign = "right"; g.fillText("late", mx + mw, my - 7);
-        g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText(lt.kind + " · " + Math.round(lt.power * 100) + "%", cx, my - 7); g.globalAlpha = 1;
+        var px = mx + mw / 2 + clamp(lt.dt / 0.25, -1, 1) * mw / 2; g.fillStyle = "#fff"; g.beginPath(); g.arc(px, my + 3, 6, 0, 7); g.fill();
+        g.font = "600 11px system-ui"; g.fillStyle = "#cfd3dc"; g.font = "600 10px system-ui"; g.textAlign = "left"; g.fillText("early", mx, my + 19); g.textAlign = "right"; g.fillText("late", mx + mw, my + 19); g.font = "700 12px system-ui";
+        g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText((lt.bh ? "Backhand " : "Forehand ") + lt.kind + " · " + lt.dir + " · " + Math.round(lt.power * 100) + "%", cx, my - 9); g.globalAlpha = 1;
       }
     }
     if (msg) {
@@ -781,6 +890,7 @@ window.THREE3 = THREE;
   }
   function activate() { var b = visibleButtons()[focusIdx]; if (b) b.click(); }
   [].forEach.call(document.querySelectorAll("[data-mode]"), function (b) { b.onclick = function () { if (b.classList.contains("sel") && mode === b.dataset.mode && b.dataset.armed) { newGame(mode); return; } b.dataset.armed = 1; mode = b.dataset.mode; [].forEach.call(document.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("sel", x === b); }); audio(); }; b.ondblclick = function () { newGame(b.dataset.mode); }; });
+  [].forEach.call(document.querySelectorAll("#hand button"), function (b) { b.onclick = function () { HAND = +b.dataset.h; [].forEach.call(document.querySelectorAll("#hand button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
   [].forEach.call(document.querySelectorAll("#lvl button"), function (b) { b.onclick = function () { level = +b.dataset.l; [].forEach.call(document.querySelectorAll("#lvl button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
   [].forEach.call(document.querySelectorAll("#len button"), function (b) { b.onclick = function () { matchTo = +b.dataset.n; [].forEach.call(document.querySelectorAll("#len button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
   $("go").onclick = function () { audio(); newGame(mode); };
