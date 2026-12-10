@@ -120,7 +120,6 @@
   ["pointerup", "pointercancel"].forEach(function (t) { pad.addEventListener(t, function (e) { release(e.pointerId); }); });
   pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false }); // no pull-to-refresh or scrolling mid-game
-  $("center").onclick = recenter;
 
   // ---------- motion: gyro + orientation fusion ----------
   // q = the phone's rotation as a quaternion (world <- phone; world X east, Y north, Z up; W3C Z-X'-Y''
@@ -203,7 +202,7 @@
         var k = calibrated ? 0.3 : 1;
         for (var i = 0; i < 3; i++) bias[i] += (still.s[i] / still.n - bias[i]) * k;
         still = null;
-        if (!calibrated) { calibrated = true; $("cal").textContent = "Sensors ready"; $("cal").className = "pad-cal ok"; }
+        if (!calibrated) { calibrated = true; $("cal").textContent = "Sensors ready"; $("cal").className = "pad-cal ok"; setTimeout(function () { $("cal").classList.add("gone"); }, 1800); }
       }
     } else still = null;
   }
@@ -230,7 +229,7 @@
     send({ g: "center" });
     pad.classList.remove("flash"); void pad.offsetWidth; pad.classList.add("flash");
     if (navigator.vibrate) navigator.vibrate(20);
-    $("hint").textContent = "Centered. Tap ⌂ any time the pointer drifts.";
+    $("hint").textContent = "Centered. Tap Center again if it drifts."; clearTimeout(recenter.h); recenter.h = setTimeout(function () { $("hint").classList.add("gone"); }, 2500);
   }
 
   // ---------- start ----------

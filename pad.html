@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="/assets/pad.css?v=3">
+<link rel="stylesheet" href="/assets/pad.css?v=4">
 </head>
 <body>
 <main id="join" class="pad-join">
@@ -33,24 +33,28 @@
 </main>
 
 <main id="pad" class="pad" hidden>
-  <div class="pad-top">
+  <header class="pad-top">
     <span id="me" class="pad-me">P?</span>
     <span id="status" class="pad-status">Connecting...</span>
     <span id="lat" class="pad-lat"></span>
-    <button id="center" type="button" class="pad-center">Center</button>
+  </header>
+  <div class="pad-main">
+    <p id="cal" class="pad-cal">Hold the phone still for a second</p>
+    <button data-b="a" class="pad-a">A</button>
+    <p id="hint" class="pad-hint">Point at the screen, then tap Center</p>
   </div>
-  <div class="pad-dpad" aria-label="Direction pad">
-    <button data-b="up" aria-label="Up">▲</button><button data-b="left" aria-label="Left">◀</button><button data-b="right" aria-label="Right">▶</button><button data-b="down" aria-label="Down">▼</button>
+  <div class="pad-mid">
+    <div class="pad-dpad" aria-label="Direction pad">
+      <button data-b="up" aria-label="Up">▲</button><button data-b="left" aria-label="Left">◀</button><button data-b="right" aria-label="Right">▶</button><button data-b="down" aria-label="Down">▼</button>
+    </div>
+    <button data-b="b" class="pad-b">B</button>
   </div>
-  <button data-b="a" class="pad-a">A</button>
-  <div class="pad-row"><button data-b="minus" aria-label="Minus">−</button><button data-b="home" aria-label="Home, recenter" class="pad-home">⌂</button><button data-b="plus" aria-label="Plus">+</button></div>
-  <button data-b="b" class="pad-b">B</button>
-  <div class="pad-row pad-12"><button data-b="one">1</button><button data-b="two">2</button></div>
-  <p id="cal" class="pad-cal">Rest the phone still for a second to calibrate</p>
-  <p id="hint" class="pad-hint">Point at the middle of the screen and tap ⌂ to center.</p>
+  <div class="pad-sys">
+    <button data-b="one">1</button><button data-b="minus" aria-label="Minus">−</button><button data-b="home" id="center" class="pad-home" aria-label="Center">Center</button><button data-b="plus" aria-label="Plus">+</button><button data-b="two">2</button>
+  </div>
 </main>
 <div id="veil" class="pad-veil" hidden><p id="veil-t"></p><button id="veil-b" type="button">Start</button></div>
 <script src="/host/mp.js"></script>
-<script src="/assets/pad.js?v=4"></script>
+<script src="/assets/pad.js?v=5"></script>
 </body>
 </html>

@@ -149,7 +149,7 @@
       p.yaw = s[0]; p.pitch = s[1]; p.roll = s[2];
       p.accel = { x: s[3], y: s[4], z: s[5] }; p.gyro = { alpha: s[6], beta: s[7], gamma: s[8] };
       if (s.length >= 21) { // full 3D rotation (room axes: x right, y toward the screen, z up) + motion in room axes
-        p.quat = { x: s[11], y: s[12], z: s[13], w: s[14] }; p.move = { x: s[15], y: s[16], z: s[17] }; p.turn = { x: s[18], y: s[19], z: s[20] };
+        p.quat = { x: s[11], y: s[12], z: s[13], w: s[14] }; p.qt = performance.now(); p.move = { x: s[15], y: s[16], z: s[17] }; p.turn = { x: s[18], y: s[19], z: s[20] };
       }
       // Pointer = where the phone's direction meets the screen (like a laser pointer), lightly smoothed.
       var th = Math.tan(this.range * D), tv = th * h / w;

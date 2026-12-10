@@ -523,7 +523,7 @@ window.THREE3 = THREE;
   if (!R3) { $("menu").querySelector(".tag").textContent = "This browser can't show 3D graphics (WebGL is off)."; }
   var scene = new THREE.Scene(), V = function (x, y, z) { return new THREE.Vector3(-x, y, z); };
   if (R3) {
-    R3.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap;
+    R3.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFShadowMap; R3.shadowMap.autoUpdate = false;
     R3.outputColorSpace = THREE.SRGBColorSpace; R3.toneMapping = THREE.ACESFilmicToneMapping; R3.toneMappingExposure = 1.05; R3.setScissorTest(true);
   }
   function resize3() { if (R3) R3.setSize(innerWidth, innerHeight, false); }
@@ -536,7 +536,7 @@ window.THREE3 = THREE;
   // lights
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x40242a, 0.9));
   var sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(-1.5, 7, 0.6); sun.target.position.copy(V(0, 0, NZ));
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); var sc = sun.shadow.camera; sc.left = -4; sc.right = 4; sc.top = 4; sc.bottom = -4; sc.near = 1; sc.far = 14; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); var sc = sun.shadow.camera; sc.left = -4; sc.right = 4; sc.top = 4; sc.bottom = -4; sc.near = 1; sc.far = 14; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
   scene.add(sun, sun.target);
   [[-4, 4, -2], [4, 4, -2], [-4, 4, TL + 2], [4, 4, TL + 2]].forEach(function (p) { var l = new THREE.PointLight(0xfff0dc, 6, 14, 1.6); l.position.copy(V(p[0], p[1], p[2])); scene.add(l); });
 
@@ -683,14 +683,18 @@ window.THREE3 = THREE;
   }
   var rigs = [makeRig(0), makeRig(1)];
   var A = [new THREE.Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1), new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1)];
-  var tq = new THREE.Quaternion(), tm4 = new THREE.Matrix4(), e3 = new THREE.Euler(), up3 = new THREE.Vector3(0, 1, 0);
+  var eq = new THREE.Quaternion(), ev = new THREE.Vector3(), tq = new THREE.Quaternion(), tm4 = new THREE.Matrix4(), e3 = new THREE.Euler(), up3 = new THREE.Vector3(0, 1, 0);
   function handOf(k) { return k === 0 || G && G.p2human ? HAND : 1; }
   // Paddle rotation for side k. Phones: the phone's own rotation, 1:1. Computer / mouse: an animated forehand or backhand.
   function paddleQuat(k, rig, t) {
     var ph = G ? phone(k) : null;
     if (ph && ph.quat) {
-      tq.set(ph.quat.x, ph.quat.y, ph.quat.z, ph.quat.w); tm4.makeRotationFromQuaternion(tq).premultiply(A[k]);
-      tq.setFromRotationMatrix(tm4); return rig.q.slerp(tq, 0.7);
+      tq.set(ph.quat.x, ph.quat.y, ph.quat.z, ph.quat.w);
+      // bridge the gap since the last packet: turn the paddle on at the phone's own turn rate (max 45 ms ahead)
+      if (ph.turn && ph.qt) { var age = clamp((performance.now() - ph.qt) / 1000 + 0.012, 0, 0.045), w = ph.turn, wl = Math.hypot(w.x, w.y, w.z);
+        if (wl > 3) { eq.setFromAxisAngle(ev.set(w.x / wl, w.y / wl, w.z / wl), wl * age * Math.PI / 180); tq.premultiply(eq); } }
+      tm4.makeRotationFromQuaternion(tq).premultiply(A[k]);
+      tq.setFromRotationMatrix(tm4); return rig.q.slerp(tq, 1 - Math.exp(-rig.dt * 55));
     }
     var u = G ? (G.t - G.pad[k].anim) / 0.42 : 9, sw = u >= 0 && u <= 1 ? -1.25 + 2.3 * (1 - Math.pow(1 - u, 2)) : -0.35 + Math.sin(t / 700) * 0.05;
     var face = u >= 0 && u <= 1 ? 0.75 - (G.pad[k].up || 0) * 0.35 : 0.85, bh = G && G.pad[k].bh, hs = handOf(k);
@@ -719,7 +723,7 @@ window.THREE3 = THREE;
     var rig = rigs[k], show = G && (k === 0 || G.mode === "match"), ph = G ? phone(k) : null;
     rig.parts.forEach(function (m) { m.visible = !!show; });
     if (!show) return;
-    var q = paddleQuat(k, rig, t), dir = k ? -1 : 1, hs = handOf(k), pd = G.pad[k];
+    rig.dt = dt; var q = paddleQuat(k, rig, t), dir = k ? -1 : 1, hs = handOf(k), pd = G.pad[k];
     // where the paddle head sits relative to the anchor (forearm + paddle), for auto-moving the player to the ball
     hv.set(0, 0.38, 0).applyQuaternion(q);
     var b = G.ball, want = b ? b.x : 0, wantY = 0.02;
@@ -789,9 +793,20 @@ window.THREE3 = THREE;
   }
 
   var lastDraw = 0;
+  // Keep the frame rate smooth: lower the render resolution when frames run slow, raise it again when there's room.
+  var perf = { ema: 1 / 60, pr: Math.min(1.5, devicePixelRatio || 1), slow: 0, fast: 0 };
+  function perfTick(dt) {
+    if (!dt) return; perf.ema += (dt - perf.ema) * 0.08;
+    var max = Math.min(1.5, devicePixelRatio || 1), was = perf.pr;
+    if (perf.ema > 0.021) { perf.slow += dt; perf.fast = 0; } else if (perf.ema < 0.0135) { perf.fast += dt; perf.slow = 0; } else { perf.slow = perf.fast = 0; }
+    if (perf.slow > 0.8 && perf.pr > 0.6) { perf.pr = Math.max(0.6, perf.pr - 0.2); perf.slow = 0; }
+    if (perf.fast > 4 && perf.pr < max) { perf.pr = Math.min(max, perf.pr + 0.1); perf.fast = 0; }
+    if (perf.pr !== was) { R3.setPixelRatio(perf.pr); resize3(); }
+  }
   function draw(time) {
     var dt = Math.min(0.05, (time - (lastDraw || time)) / 1000); lastDraw = time;
     if (!R3) return;
+    perfTick(dt); R3.shadowMap.needsUpdate = true; // shadows drawn once per frame, even with two views
     crowdTick(time);
     var b = G && G.ball;
     ball3.visible = !!b; if (b) { ball3.position.copy(V(b.x, b.y, b.z)); if (b.live) { ball3.rotation.x += (b.vz >= 0 ? 1 : -1) * (b.top * 60 + 8) * dt; ball3.rotation.y += b.side * 40 * dt; } }
