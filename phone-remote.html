@@ -77,6 +77,8 @@ frame();
         <tr><td><code>roll</code></td><td>Sideways tilt in degrees, -90..90. Good for steering.</td></tr>
         <tr><td><code>accel</code></td><td><code>{x, y, z}</code> movement in m/s² without gravity, in the phone's own axes.</td></tr>
         <tr><td><code>gyro</code></td><td><code>{alpha, beta, gamma}</code> rotation speed in degrees per second.</td></tr>
+        <tr><td><code>quat</code></td><td>The phone's full 3D rotation as a quaternion <code>{x, y, z, w}</code>, in room axes (x right, y toward the screen, z up), relative to Center. Gyro-fused, about 100 updates a second. Use <code>remote.quat3(p)</code> to get it in three.js axes and put it straight on a paddle, sword or wheel model.</td></tr>
+        <tr><td><code>move</code>, <code>turn</code></td><td>How the phone is moving through the room: <code>move</code> = acceleration in m/s², <code>turn</code> = rotation speed in degrees per second, both in room axes.</td></tr>
         <tr><td><code>buttons</code></td><td>Which buttons are held now, like <code>p.buttons.a</code>.</td></tr>
         <tr><td><code>connected</code></td><td><code>false</code> while the phone is asleep or out of range. It keeps its player number and comes back by itself.</td></tr>
         <tr><td><code>motion</code></td><td><code>false</code> if the phone has no motion sensor or the player said no to motion access. Buttons still work.</td></tr>
@@ -113,6 +115,8 @@ remote.rumble(p, 60);         // vibrate a phone (Android; iPhones can't vibrate
 remote.say(p, "Score: 12");   // show a line of text on a phone
 remote.showPairing(true);     // open the QR box again (false hides it)
 remote.qr(200);               // a canvas with the QR code, for your own pairing screen
+remote.quat3(p);              // [x, y, z, w]: the phone's rotation for three.js (model axes = phone axes:
+                              //   x = right edge, y = top of the phone, z = out of the screen)
 remote.setRange(15);          // change pointer sensitivity
 remote.player(2);             // player number 2, or null
 remote.connected();           // the phones connected right now
@@ -136,6 +140,16 @@ function tick() {
   requestAnimationFrame(tick);
 }
 tick();</code></pre>
+
+      <h2>Example: a 3D paddle that moves exactly like the phone</h2>
+<pre><code>// three.js: a paddle model built with its handle along +y and its face along +z
+function frame() {
+  const p = remote.player(1);
+  if (p &amp;&amp; p.quat) paddle.quaternion.fromArray(remote.quat3(p));
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}</code></pre>
+      <p><a href="/host/ping-pong">Ping Pong</a> works this way: the paddle copies the phone's rotation, the phone's movement pushes it through space, and the angle of the face at contact aims the ball.</p>
 
       <h2>Example: timed swing</h2>
 <pre><code>remote.on("swing", (p, s) =&gt; {

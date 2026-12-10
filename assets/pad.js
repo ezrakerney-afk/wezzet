@@ -122,26 +122,24 @@
   $("center").onclick = recenter;
 
   // ---------- motion: gyro + orientation fusion ----------
-  // R = the phone's rotation (W3C Z-X'-Y'' Euler angles). v = the direction the top of the phone points, in
-  // world space. Between orientation readings, v is moved by the gyroscope (fast and smooth); every
-  // orientation reading then pulls it gently back, so it never drifts.
-  var D = Math.PI / 180, R = null, v = null, ref = null, gotMotion = false, gyroAt = 0, rot = [0, 0, 0], acc = [0, 0, 0], grav = null, roll = 0;
-  function mat(a, b, g) {
-    a *= D; b *= D; g *= D;
-    var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
-    return [ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg, sa * cg + ca * sb * sg, ca * cb, sa * sg - ca * sb * cg, -cb * sg, sb, cb * cg];
-  }
-  function mul(M, x) { return [M[0] * x[0] + M[1] * x[1] + M[2] * x[2], M[3] * x[0] + M[4] * x[1] + M[5] * x[2], M[6] * x[0] + M[7] * x[1] + M[8] * x[2]]; }
-  function norm(x) { var l = Math.hypot(x[0], x[1], x[2]) || 1; return [x[0] / l, x[1] / l, x[2] / l]; }
-  function angles(x) { return { yaw: Math.atan2(-x[0], x[1]) / D, pitch: Math.asin(Math.max(-1, Math.min(1, x[2]))) / D }; }
+  // q = the phone's rotation as a quaternion (world <- phone; world X east, Y north, Z up; W3C Z-X'-Y''
+  // angles). The gyroscope turns q between orientation readings (fast, smooth); each orientation reading
+  // pulls it gently back so it never drifts. Everything is sent relative to "center" (the direction the
+  // phone pointed when centered), so world Y = toward the screen, X = right, Z = up.
+  var D = Math.PI / 180, q = null, ref = null, refQ = [0, 0, 0, 1], gotMotion = false, gyroAt = 0, rot = [0, 0, 0], acc = [0, 0, 0], grav = null, roll = 0;
+  function qmul(a, b) { return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]; }
+  function qnorm(a) { var l = Math.hypot(a[0], a[1], a[2], a[3]) || 1; return [a[0] / l, a[1] / l, a[2] / l, a[3] / l]; }
+  function qaxis(x, y, z, ang) { var s2 = Math.sin(ang / 2); return [x * s2, y * s2, z * s2, Math.cos(ang / 2)]; }
+  function qrot(a, v) { var t = qmul(qmul(a, [v[0], v[1], v[2], 0]), [-a[0], -a[1], -a[2], a[3]]); return [t[0], t[1], t[2]]; }
+  function qeuler(al, be, ga) { return qmul(qmul(qaxis(0, 0, 1, al * D), qaxis(1, 0, 0, be * D)), qaxis(0, 1, 0, ga * D)); }
+  function angles(v) { return { yaw: Math.atan2(-v[0], v[1]) / D, pitch: Math.asin(Math.max(-1, Math.min(1, v[2]))) / D }; }
   var wrap = function (a) { return ((a + 540) % 360) - 180; };
   addEventListener("deviceorientation", function (e) {
     if (e.alpha == null && e.beta == null) return;
     if (!gotMotion) { gotMotion = true; send({ hello: { cid: cid, motion: true } }); }
-    R = mat(e.alpha || 0, e.beta || 0, e.gamma || 0); roll = e.gamma || 0;
-    var vo = [R[1], R[4], R[7]];
-    // Fresh gyro data: trust it for quick moves and only correct slowly. No gyro: use the reading as is.
-    v = !v || performance.now() - gyroAt > 100 ? vo : norm([v[0] + (vo[0] - v[0]) * 0.12, v[1] + (vo[1] - v[1]) * 0.12, v[2] + (vo[2] - v[2]) * 0.12]);
+    var m = qeuler(e.alpha || 0, e.beta || 0, e.gamma || 0); roll = e.gamma || 0;
+    if (!q || performance.now() - gyroAt > 100) q = m;
+    else { if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] + q[3] * m[3] < 0) m = [-m[0], -m[1], -m[2], -m[3]]; q = qnorm([q[0] + (m[0] - q[0]) * 0.1, q[1] + (m[1] - q[1]) * 0.1, q[2] + (m[2] - q[2]) * 0.1, q[3] + (m[3] - q[3]) * 0.1]); }
     if (!ref) recenter(true);
     emit();
   });
@@ -157,41 +155,48 @@
     if (r && r.alpha != null) {
       rot = [r.alpha || 0, r.beta || 0, r.gamma || 0];
       var dt = Math.min(0.05, (e.interval > 1 ? e.interval / 1000 : e.interval) || 0.016);
-      if (R && v) {
-        // Body rates (deg/s): alpha about z, beta about x, gamma about y. Into world space, then rotate v.
-        var w = mul(R, [rot[1] * D, rot[2] * D, rot[0] * D]);
-        v = norm([v[0] + (w[1] * v[2] - w[2] * v[1]) * dt, v[1] + (w[2] * v[0] - w[0] * v[2]) * dt, v[2] + (w[0] * v[1] - w[1] * v[0]) * dt]);
+      if (q) {
+        // Body rates (deg/s): beta about x, gamma about y, alpha about z.
+        var w = [rot[1] * D, rot[2] * D, rot[0] * D], ang = Math.hypot(w[0], w[1], w[2]) * dt;
+        if (ang > 1e-6) q = qnorm(qmul(q, qaxis(w[0] / (ang / dt), w[1] / (ang / dt), w[2] / (ang / dt), ang)));
         gyroAt = now;
         emit();
       }
     }
-    var m = Math.hypot(acc[0], acc[1], acc[2]);
-    // Swing: a hard, quick move. Sent the moment it starts so games can react with no delay.
-    if (m > 12 && now - swingAt > 300) {
+    var m = Math.hypot(acc[0], acc[1], acc[2]), spin = Math.hypot(rot[0], rot[1], rot[2]);
+    // Swing: a hard, quick move or a fast turn of the wrist. Sent the moment it starts so games react at once.
+    if ((m > 11 || spin > 520) && now - swingAt > 300) {
       swingAt = now;
-      var spin = Math.hypot(rot[0], rot[1], rot[2]), d = [acc[0] / m, acc[1] / m, acc[2] / m];
-      var out = { g: "swing", v: Math.round(Math.min(1, (m - 8) / 28 + spin / 2500) * 100) / 100, d: d.map(r2) };
-      if (R && v) { // also in screen terms: up/down, left/right, toward the screen, and twist
-        var aw = norm(mul(R, d)), h = norm([v[0], v[1], 0]), right = [h[1], -h[0], 0], ww = mul(R, [rot[1], rot[2], rot[0]]);
-        out.up = r2(aw[2]); out.side = r2(aw[0] * right[0] + aw[1] * right[1]); out.fwd = r2(aw[0] * h[0] + aw[1] * h[1]);
+      var d = m > 0.5 ? [acc[0] / m, acc[1] / m, acc[2] / m] : [0, 0, 0];
+      var out = { g: "swing", v: Math.round(Math.min(1, Math.max((m - 8) / 26, 0) + spin / 1600) * 100) / 100, d: d.map(r2) };
+      if (q) { // in room terms: up/down, left/right, toward the screen, and twist
+        var qr = qmul(refQ, q), aw = qrot(qr, d), v = qrot(qr, [0, 1, 0]), ww = qrot(qr, [rot[1], rot[2], rot[0]]);
+        var h = Math.hypot(v[0], v[1]) > 0.2 ? [v[0], v[1]] : [0, 1], hl = Math.hypot(h[0], h[1]); h = [h[0] / hl, h[1] / hl];
+        out.up = r2(aw[2]); out.side = r2(aw[0] * h[1] - aw[1] * h[0]); out.fwd = r2(aw[0] * h[0] + aw[1] * h[1]);
         out.twist = Math.round(ww[0] * v[0] + ww[1] * v[1] + ww[2] * v[2]);
       }
       send(out);
     }
-    var s = acc[0] > 8 ? 1 : acc[0] < -8 ? -1 : 0;
-    if (s && s !== lastSign) { lastSign = s; flips.push(now); flips = flips.filter(function (t) { return now - t < 800; }); if (flips.length >= 4) { flips = []; send({ g: "shake" }); } }
+    var sg = acc[0] > 8 ? 1 : acc[0] < -8 ? -1 : 0;
+    if (sg && sg !== lastSign) { lastSign = sg; flips.push(now); flips = flips.filter(function (t) { return now - t < 800; }); if (flips.length >= 4) { flips = []; send({ g: "shake" }); } }
   });
   function r2(x) { return Math.round(x * 100) / 100; }
+  function r4(x) { return Math.round(x * 10000) / 10000; }
   function emit() {
     var now = performance.now();
-    if (!room || !v || now - lastSend < 10) return; // ~100 updates a second
+    if (!room || !q || now - lastSend < 10) return; // ~100 updates a second
     lastSend = now;
-    var p = angles(v);
-    send({ s: [Math.round(wrap(ref.yaw - p.yaw) * 1000) / 1000, Math.round((p.pitch - ref.pitch) * 1000) / 1000, Math.round(roll * 10) / 10, r2(acc[0]), r2(acc[1]), r2(acc[2]), Math.round(rot[0]), Math.round(rot[1]), Math.round(rot[2]), mask, seq++] }, true);
+    var qr = qmul(refQ, q), p = angles(qrot(q, [0, 1, 0])), aw = qrot(qr, acc), ww = qrot(qr, [rot[1], rot[2], rot[0]]);
+    send({ s: [Math.round(wrap(ref.yaw - p.yaw) * 1000) / 1000, Math.round((p.pitch - ref.pitch) * 1000) / 1000, Math.round(roll * 10) / 10, r2(acc[0]), r2(acc[1]), r2(acc[2]), Math.round(rot[0]), Math.round(rot[1]), Math.round(rot[2]), mask, seq++,
+      r4(qr[0]), r4(qr[1]), r4(qr[2]), r4(qr[3]), r2(aw[0]), r2(aw[1]), r2(aw[2]), Math.round(ww[0]), Math.round(ww[1]), Math.round(ww[2])] }, true);
   }
   function recenter(quiet) {
-    if (!v) return;
+    if (!q) return;
+    var v = qrot(q, [0, 1, 0]);
+    // Use where the top of the phone points; if it points straight up or down, use the back of the phone.
+    if (Math.abs(v[2]) > 0.85) { var b = qrot(q, [0, 0, -1]); v = [b[0], b[1], 0]; }
     ref = angles(v);
+    refQ = qaxis(0, 0, 1, -ref.yaw * D);
     if (quiet === true) return;
     send({ g: "center" });
     pad.classList.remove("flash"); void pad.offsetWidth; pad.classList.add("flash");

@@ -148,6 +148,9 @@
       var t = p.at, w = this.opt.width || innerWidth, h = this.opt.height || innerHeight, D = Math.PI / 180;
       p.yaw = s[0]; p.pitch = s[1]; p.roll = s[2];
       p.accel = { x: s[3], y: s[4], z: s[5] }; p.gyro = { alpha: s[6], beta: s[7], gamma: s[8] };
+      if (s.length >= 21) { // full 3D rotation (room axes: x right, y toward the screen, z up) + motion in room axes
+        p.quat = { x: s[11], y: s[12], z: s[13], w: s[14] }; p.move = { x: s[15], y: s[16], z: s[17] }; p.turn = { x: s[18], y: s[19], z: s[20] };
+      }
       // Pointer = where the phone's direction meets the screen (like a laser pointer), lightly smoothed.
       var th = Math.tan(this.range * D), tv = th * h / w;
       var rx = 0.5 + Math.tan(Math.max(-80, Math.min(80, p.yaw)) * D) / (2 * th);
@@ -166,6 +169,15 @@
   Remote.prototype.rumble = function (p, ms) { if (p && p.peer && this.room) this.room.send({ rumble: ms || 60 }, p.peer); };
   // Show a short line of text on a phone, e.g. its score.
   Remote.prototype.say = function (p, text) { if (p && p.peer && this.room) this.room.send({ text: String(text).slice(0, 80) }, p.peer); };
+  // The phone's rotation as a three.js quaternion [x, y, z, w] (x right, y up, z toward the viewer), for a
+  // player facing the screen. Apply it to a model whose local axes match the phone: x = right edge,
+  // y = top of the phone, z = out of the screen.
+  Remote.prototype.quat3 = function (p) {
+    var q = p && p.quat; if (!q) return [0, 0, 0, 1];
+    var c = Math.SQRT1_2, a = [-c, 0, 0, c]; // room axes -> three.js axes
+    function m(u, v) { return [u[3] * v[0] + u[0] * v[3] + u[1] * v[2] - u[2] * v[1], u[3] * v[1] - u[0] * v[2] + u[1] * v[3] + u[2] * v[0], u[3] * v[2] + u[0] * v[1] - u[1] * v[0] + u[2] * v[3], u[3] * v[3] - u[0] * v[0] - u[1] * v[1] - u[2] * v[2]]; }
+    return m(a, [q.x, q.y, q.z, q.w]);
+  };
   Remote.prototype.setRange = function (deg) { this.range = Math.max(5, Math.min(60, +deg || 22)); };
   Remote.prototype.qr = function (px) {
     if (!window.qrcode || !this.link) return null;
