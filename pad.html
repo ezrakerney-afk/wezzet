@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Phone Remote: use your phone as a game controller | Wezzet</title>
+<meta name="description" content="Turn your phone into a motion remote for games on a nearby computer. Point, tilt, swing and press buttons. Type the code from the screen, no app needed.">
+<link rel="canonical" href="https://wezzet.com/pad">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="/assets/pad.css?v=1">
+</head>
+<body>
+<main id="join" class="pad-join">
+  <a class="pad-brand" href="/"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span>.</span></a>
+  <h1>Phone remote</h1>
+  <p>Type the code shown on the computer, or scan its QR code with your camera.</p>
+  <form id="f" autocomplete="off">
+    <label for="code">Code</label>
+    <input id="code" type="text" inputmode="text" autocapitalize="characters" maxlength="8" spellcheck="false" placeholder="ABCDE" required>
+    <label for="name">Your name <span>(optional)</span></label>
+    <input id="name" type="text" maxlength="16" placeholder="Player">
+    <button id="go" type="submit">Connect</button>
+    <p id="err" role="alert"></p>
+  </form>
+  <p class="pad-small">Hold the phone like a TV remote, top end pointing at the screen. Your phone's motion sensors send where it points, its tilt and swings straight to the computer. Find games at <a href="/host#remote">Phone remote games</a>.</p>
+</main>
+
+<main id="pad" class="pad" hidden>
+  <div class="pad-top">
+    <span id="me" class="pad-me">P?</span>
+    <span id="status" class="pad-status">Connecting...</span>
+    <button id="center" type="button" class="pad-center">Recenter</button>
+  </div>
+  <div class="pad-dpad" aria-label="Direction pad">
+    <button data-b="up" aria-label="Up">▲</button><button data-b="left" aria-label="Left">◀</button><button data-b="right" aria-label="Right">▶</button><button data-b="down" aria-label="Down">▼</button>
+  </div>
+  <button data-b="a" class="pad-a">A</button>
+  <div class="pad-row"><button data-b="minus" aria-label="Minus">−</button><button data-b="home" aria-label="Home, recenter" class="pad-home">⌂</button><button data-b="plus" aria-label="Plus">+</button></div>
+  <button data-b="b" class="pad-b">B</button>
+  <div class="pad-row pad-12"><button data-b="one">1</button><button data-b="two">2</button></div>
+  <p id="hint" class="pad-hint">Point at the middle of the screen and tap Recenter.</p>
+</main>
+<script src="/host/mp.js"></script>
+<script src="/assets/pad.js?v=1"></script>
+</body>
+</html>

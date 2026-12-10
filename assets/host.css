@@ -103,3 +103,13 @@
 @media(max-width:760px) { .h-tops { grid-template-columns:1fr; } .h-stat-tiles select { margin-left:0; } }
 .host-page #m-list .h-top li { padding:5px 0; margin:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; min-height:0; }
 .host-page #m-list .h-stat-tiles select { width:auto; flex:0 0 auto; }
+
+/* Phone remote games */
+#remote .r-lead{color:var(--muted,#6b6b73);max-width:90ch;margin:0 0 16px}
+#remote .r-h{margin:28px 0 6px;font-size:18px}
+#remote .r-guide{margin-top:28px;font-size:14px}
+#remote .r-test{margin-bottom:18px}
+#remote #r-out{display:grid;gap:10px;margin-top:10px}
+#remote .r-code{font:700 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+#remote .r-p{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line,rgba(127,127,127,.25));font-variant-numeric:tabular-nums}
+#remote .r-pair{display:flex;gap:18px;align-items:center;flex-wrap:wrap}#remote .r-pair canvas{width:160px;height:160px;border-radius:10px;image-rendering:pixelated}

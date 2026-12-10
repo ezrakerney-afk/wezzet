@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Rally Point: table tennis with your phone</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:#f1f1f3;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,10,14,.72)}
+  #menu[hidden]{display:none}
+  .box{max-width:520px;padding:26px 28px;text-align:center}
+  h1{font-size:44px;margin:0 0 4px;letter-spacing:-.02em}h1 b{color:#f65e68}
+  .box p{color:#c9ccd3;margin:8px 0}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+  button{font:inherit;font-weight:700;padding:11px 18px;border-radius:12px;border:2px solid #3a3f4b;background:#1b1f27;color:#fff;cursor:pointer}
+  button.sel{border-color:#f65e68;color:#f65e68}
+  #play{background:#f65e68;border-color:#f65e68;color:#111;font-size:18px;padding:13px 30px}
+  #slots{display:flex;gap:10px;justify-content:center;margin-top:6px}
+  #slots span{padding:6px 12px;border-radius:99px;background:#252a34;font-weight:600;font-size:13px}
+  .small{font-size:13px;color:#9aa0ab!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="menu">
+  <div class="box">
+    <h1>Rally <b>Point</b></h1>
+    <p>Table tennis with your phone. Hold it like a paddle and swing when the ball reaches you. Swing early to hit left, late to hit right, point your phone to aim and twist it for spin.</p>
+    <div id="slots"><span id="s1">P1: mouse or phone</span><span id="s2">P2: computer</span></div>
+    <div class="row" id="lvl"><button data-l="0">Easy</button><button data-l="1" class="sel">Normal</button><button data-l="2">Hard</button></div>
+    <div class="row"><button id="play">Play</button></div>
+    <p class="small">No phone? Click or press Space to swing, move the mouse to aim. A second phone plays the far side. First to 11, win by 2.</p>
+  </div>
+</div>
+<script src="/host/remote.js"></script>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("c"), g = cv.getContext("2d"), W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener("resize", size); size();
+
+  // ---- sound ----
+  var ac = null;
+  function tone(f, d, v, type) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), a = ac.createGain(); o.type = type || "sine"; o.frequency.value = f; a.gain.setValueAtTime(v || 0.2, ac.currentTime); a.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(a); a.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+  }
+  var pok = function (hard) { tone(hard ? 1250 : 950, 0.07, 0.3, "triangle"); }, tik = function () { tone(700, 0.05, 0.18, "triangle"); };
+
+  // ---- remote ----
+  var remote = WezzetRemote.start({ max: 2, cursors: false, name: "Rally Point", position: "bottom-left" });
+  var side = { 0: null, 1: null }; // phone players: 0 = near (P1), 1 = far (P2)
+  function seat() {
+    side[0] = remote.player(1); side[1] = remote.player(2);
+    document.getElementById("s1").textContent = "P1: " + (side[0] ? side[0].name + " (phone)" : "mouse or phone");
+    document.getElementById("s2").textContent = "P2: " + (side[1] ? side[1].name + " (phone)" : "computer");
+  }
+  remote.on("connect", function (p) { seat(); remote.say(p, p.n === 1 ? "You're the near side. Swing to play!" : "You're the far side. Swing to play!"); tik(); });
+  remote.on("disconnect", seat);
+  remote.on("swing", function (p, s) { var k = p.n === 1 ? 0 : p.n === 2 ? 1 : -1; if (k >= 0) swing(k, 0.35 + s.strength * 0.65, p.roll); });
+  remote.on("press", function (p, b) { if (b === "a" || b === "plus") { if (!state) start(); else if (state.mode === "over") start(); } if (b === "minus" && state) showMenu(); });
+
+  // ---- 3D table (metres): x across (-0.76..0.76), y up, z from the near end (0) to the far end (2.74) ----
+  var TW = 0.76, TL = 2.74, NET = 0.15;
+  function cam() { return { y: 0.74, z: -1.15, f: Math.min(H * 0.8, W * 0.62), cx: W / 2, cy: H * 0.27 }; }
+  function P(x, y, z) { var c = cam(), d = Math.max(0.2, z - c.z); return { x: c.cx + x * c.f / d, y: c.cy + (c.y - y) * c.f / d, s: c.f / d }; }
+
+  var level = 1, state = null, mouse = { x: 0.5 }, keys = {};
+  [].forEach.call(document.querySelectorAll("#lvl button"), function (b) { b.onclick = function () { level = +b.dataset.l; [].forEach.call(document.querySelectorAll("#lvl button"), function (x) { x.classList.toggle("sel", x === b); }); }; });
+  document.getElementById("play").onclick = start;
+  addEventListener("mousemove", function (e) { mouse.x = e.clientX / W; });
+  addEventListener("mousedown", function (e) { if (state && state.mode !== "over" && document.getElementById("menu").hidden) swing(0, 0.6, 0); });
+  addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); if (state && document.getElementById("menu").hidden) swing(0, 0.6, 0); } if (e.code === "Escape") showMenu(); });
+  function showMenu() { document.getElementById("menu").hidden = false; state = null; }
+
+  function start() {
+    document.getElementById("menu").hidden = true; seat(); remote.showPairing(false);
+    state = { score: [0, 0], server: 0, serves: 0, mode: "serve", t: 0, msg: "", msgT: 0, ball: null, swingAt: [-9, -9], paddleX: [0, 0], flash: 0, rally: 0, cpuPlan: null };
+    newServe();
+  }
+  function say(t, d) { state.msg = t; state.msgT = d || 1.4; }
+  function isCpu(k) { return k === 1 && !side[1]; }
+  function newServe() {
+    state.mode = "serve"; state.rally = 0; state.cpuPlan = null;
+    var k = state.server;
+    state.ball = { x: k ? -0.2 : 0.2, y: 0.25, z: k ? TL + 0.25 : -0.25, seg: null, toward: k ? 0 : 1, owner: k, bounced: false, hitAt: 0 };
+    say(isCpu(k) ? "Computer serves" : (k ? "P2" : "P1") + ": swing to serve", 1.6);
+    if (isCpu(k)) state.cpuServeAt = state.t + 1.1 + Math.random() * 0.5;
+  }
+
+  // A shot from the hitter's end to a bounce point on the other side, then on past the far end.
+  function shoot(k, power, aimX, spin) {
+    var b = state.ball, dir = k === 0 ? 1 : -1;
+    var bounceZ = k === 0 ? TL * (0.62 + power * 0.28) : TL * (0.38 - power * 0.28);
+    var flight = 0.95 - power * 0.5 - level * 0.04;
+    var tx = Math.max(-1.25, Math.min(1.25, aimX)) * TW;
+    b.seg = { x0: b.x, y0: Math.max(0.12, b.y), z0: b.z, x1: tx, z1: bounceZ, T: flight, t: 0, top: 0.22 + (1 - power) * 0.22, spin: spin };
+    b.toward = k === 0 ? 1 : 0; b.owner = k; b.bounced = false; b.hitAt = state.t; b.dir = dir; b.power = power;
+    state.mode = "rally"; state.rally++;
+    pok(power > 0.8);
+    var ph = k === 0 ? side[0] : side[1]; if (ph) remote.rumble(ph, power > 0.8 ? 70 : 35);
+    if (power > 0.85) state.flash = 0.25;
+  }
+  // When will the ball cross this player's end line? Swing timing is measured against that moment.
+  function idealTime(k) {
+    var b = state.ball; if (!b.seg || b.toward !== k || !b.bounced) return null;
+    var endZ = k === 0 ? 0 : TL, s = b.seg, v = (s.z1 - s.z0) / s.T;
+    return state.t + (endZ - b.z) / v;
+  }
+  function swing(k, power, roll) {
+    if (!state || isCpu(k)) return;
+    if (state.t - state.swingAt[k] < 0.3) return;
+    state.swingAt[k] = state.t;
+    var aim = k === 0 ? aimOf(0) : aimOf(1);
+    if (state.mode === "serve" && state.server === k) { shoot(k, Math.min(0.7, power), aim, (roll || 0) / 60); return; }
+    if (state.mode !== "rally") return;
+    var ideal = idealTime(k); if (ideal === null) return;
+    var dt = state.t - ideal; // < 0 early, > 0 late
+    if (dt < -0.32) return; // far too early: nothing happens, swing again
+    if (dt > 0.24) return;
+    var timing = (k === 0 ? -1 : 1) * dt / 0.24; // early pulls left for P1
+    shoot(k, power, aim * 0.55 + timing * 0.85 * (k === 0 ? 1 : -1) * -1, (roll || 0) / 60);
+    if (Math.abs(dt) < 0.05) say("Perfect!", 0.6);
+  }
+  function aimOf(k) {
+    var ph = side[k];
+    if (ph && ph.motion) return Math.max(-1, Math.min(1, (ph.x - 0.5) * 2)) * (k === 0 ? 1 : -1);
+    return k === 0 ? (mouse.x - 0.5) * 2 : 0;
+  }
+  function point(winner, why) {
+    state.score[winner]++; state.mode = "point"; state.pauseUntil = state.t + 1.3;
+    say(why, 1.3); tone(winner === 0 ? 660 : 330, 0.25, 0.15);
+    [0, 1].forEach(function (k) { if (side[k]) remote.say(side[k], "P1 " + state.score[0] + " : " + state.score[1] + " P2"); });
+    var a = state.score[0], b2 = state.score[1];
+    if ((a >= 11 || b2 >= 11) && Math.abs(a - b2) >= 2) { state.mode = "over"; say((a > b2 ? "P1" : isCpu(1) ? "Computer" : "P2") + " wins " + Math.max(a, b2) + " to " + Math.min(a, b2) + "!  Press A or Play to go again", 999); setTimeout(function () { if (state && state.mode === "over") { document.getElementById("menu").hidden = false; } }, 2500); return; }
+    state.serves++; if (state.serves % 2 === 0 || (a >= 10 && b2 >= 10)) state.server = 1 - state.server;
+  }
+
+  function update(dt) {
+    if (!state) return;
+    state.t += dt; if (state.msgT > 0) state.msgT -= dt; if (state.flash > 0) state.flash -= dt;
+    var b = state.ball;
+    if (state.mode === "point" && state.t > state.pauseUntil) newServe();
+    if (state.mode === "serve") {
+      b.y = 0.25 + Math.abs(Math.sin(state.t * 3.2)) * 0.25;
+      if (isCpu(state.server) && state.t > state.cpuServeAt) shoot(1, 0.45 + Math.random() * 0.2, (Math.random() - 0.5) * 1.2, 0);
+    }
+    if (state.mode === "rally" && b.seg) {
+      var s = b.seg; s.t += dt; var u = s.t / s.T;
+      b.x = s.x0 + (s.x1 - s.x0) * u + Math.sin(Math.PI * Math.min(1, u)) * s.spin * 0.25;
+      b.z = s.z0 + (s.z1 - s.z0) * u;
+      if (!b.bounced) {
+        b.y = s.y0 * (1 - u) + s.top * 4 * u * (1 - u) + 0.02;
+        // Net: low balls crossing the middle hit it.
+        var nz = TL / 2; if ((s.z0 - nz) * (b.z - nz) <= 0 && !s.netChecked) { s.netChecked = true; if (b.y < NET * 0.9) { point(1 - b.owner, "Into the net!"); return; } }
+        if (u >= 1) {
+          if (Math.abs(b.x) > TW) { point(1 - b.owner, "Out!"); return; }
+          b.bounced = true; tik();
+          var cont = s.z1 - s.z0; // keep going at the same speed, a lower arc, past the end line
+          b.seg = { x0: b.x, y0: 0.02, z0: b.z, x1: b.x + (s.x1 - s.x0) * 0.6, z1: b.z + cont * 0.85, T: s.T * 0.85, t: 0, top: 0.2 + s.top * 0.4, spin: s.spin * 0.5, after: true };
+        }
+      } else {
+        b.y = s.top * 4 * u * (1 - u) + 0.02 + (u > 1 ? -(u - 1) * 0.6 : 0);
+        var k = b.toward, endZ = k === 0 ? 0 : TL, past = k === 0 ? endZ - b.z : b.z - endZ;
+        // Computer player.
+        if (isCpu(k) && !state.cpuPlan) {
+          var miss = [0.18, 0.08, 0.03][level] + (b.power || 0.5) * [0.25, 0.12, 0.06][level];
+          state.cpuPlan = { at: idealTime(k) + (Math.random() - 0.5) * [0.3, 0.18, 0.1][level], hits: Math.random() > miss };
+        }
+        if (isCpu(k) && state.cpuPlan && state.t >= state.cpuPlan.at) {
+          var plan = state.cpuPlan; state.cpuPlan = null;
+          if (plan.hits) shoot(1, [0.35, 0.5, 0.62][level] + Math.random() * 0.3, (Math.random() - 0.5) * [1.1, 1.5, 1.8][level], (Math.random() - 0.5) * level);
+          return;
+        }
+        if (past > 0.55 || b.y < -0.3) { state.cpuPlan = null; point(1 - k, k === 0 ? (isCpu(1) ? "Computer scores" : "P2 scores") : "P1 scores"); }
+      }
+    }
+    // Paddles follow the ball across the table.
+    for (var k2 = 0; k2 < 2; k2++) state.paddleX[k2] += ((b ? b.x : 0) - state.paddleX[k2]) * Math.min(1, dt * 9);
+  }
+
+  // ---- drawing ----
+  function poly(pts, fill, stroke, lw) { g.beginPath(); pts.forEach(function (p, i) { i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); } }
+  function draw() {
+    var sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#1a2033"); sky.addColorStop(0.45, "#2a2238"); sky.addColorStop(1, "#4a2a2c");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    // floor boards
+    var fy = P(0, -0.76, TL + 3).y; g.fillStyle = "#3b2626"; g.fillRect(0, fy, W, H - fy);
+    g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1;
+    for (var i = -8; i <= 8; i++) { var a = P(i * 0.6, -0.76, -1.2), c = P(i * 0.6, -0.76, TL + 3); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(c.x, c.y); g.stroke(); }
+    // table legs + body
+    [[-TW + 0.1, 0.3], [TW - 0.1, 0.3], [-TW + 0.1, TL - 0.3], [TW - 0.1, TL - 0.3]].forEach(function (l) { var t = P(l[0], 0, l[1]), f = P(l[0], -0.76, l[1]); g.strokeStyle = "#16181d"; g.lineWidth = Math.max(2, t.s * 0.05); g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(f.x, f.y); g.stroke(); });
+    var n0 = P(-TW, 0, 0), n1 = P(TW, 0, 0), f0 = P(-TW, 0, TL), f1 = P(TW, 0, TL);
+    poly([n0, n1, P(TW, -0.04, 0), P(-TW, -0.04, 0)], "#14365a");
+    poly([n0, n1, f1, f0], "#1f5d93", "#f4f4f6", 3);
+    var m0 = P(0, 0, 0), m1 = P(0, 0, TL); g.strokeStyle = "rgba(244,244,246,.8)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(m0.x, m0.y); g.lineTo(m1.x, m1.y); g.stroke();
+    var b = state && state.ball;
+    // far paddle + ball if behind the net, so the net covers them
+    var order = b && b.z > TL / 2;
+    if (state) paddle(1);
+    if (order) ball(b);
+    // net
+    var a0 = P(-TW - 0.15, 0, TL / 2), a1 = P(TW + 0.15, 0, TL / 2), t0 = P(-TW - 0.15, NET, TL / 2), t1 = P(TW + 0.15, NET, TL / 2);
+    poly([a0, a1, t1, t0], "rgba(235,235,240,.28)", "rgba(250,250,255,.9)", 2);
+    if (b && !order) ball(b);
+    if (state) paddle(0);
+    // aim marker for P1
+    if (state && state.mode !== "over") { var am = P(aimOf(0) * TW, 0, TL * 0.8); g.strokeStyle = "rgba(246,94,104,.75)"; g.lineWidth = 2; g.beginPath(); g.ellipse(am.x, am.y, 12, 5, 0, 0, 7); g.stroke(); }
+    // HUD
+    if (state) {
+      g.font = "800 30px system-ui,sans-serif"; g.textAlign = "left"; g.fillStyle = "#f65e68"; g.fillText("P1  " + state.score[0], 22, 44);
+      g.textAlign = "right"; g.fillStyle = "#7fb4ff"; g.fillText(state.score[1] + (isCpu(1) ? "  CPU" : "  P2"), W - 22, 44);
+      g.textAlign = "center"; g.font = "600 14px system-ui,sans-serif"; g.fillStyle = "rgba(255,255,255,.7)";
+      g.fillText((state.server ? "P2" : "P1") + " serving" + (state.rally > 2 ? "  ·  rally " + state.rally : ""), W / 2, 30);
+      if (state.msgT > 0) { g.font = "800 " + Math.round(Math.min(46, W / 16)) + "px system-ui,sans-serif"; g.fillStyle = "rgba(0,0,0,.45)"; g.fillText(state.msg, W / 2 + 2, H * 0.17 + 2); g.fillStyle = "#fff"; g.fillText(state.msg, W / 2, H * 0.17); }
+      if (state.flash > 0) { g.fillStyle = "rgba(255,255,255," + (state.flash * 0.8) + ")"; g.fillRect(0, 0, W, H); }
+    }
+  }
+  function ball(b) {
+    var sh = P(b.x, 0, b.z), p = P(b.x, b.y, b.z), r = Math.max(3, 0.026 * p.s);
+    if (b.z > -0.1 && b.z < TL + 0.1 && Math.abs(b.x) < TW) { g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(sh.x, sh.y, r, r * 0.4, 0, 0, 7); g.fill(); }
+    g.fillStyle = "#fff6e8"; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill();
+  }
+  function paddle(k) {
+    var ph = side[k], roll = ph && ph.motion ? ph.roll : 0, z = k === 0 ? -0.28 : TL + 0.28, x = state.paddleX[k] + (k === 0 ? 0.18 : -0.18);
+    var swingAge = state.t - state.swingAt[k], lift = swingAge < 0.2 ? 0.12 * (1 - swingAge / 0.2) : 0;
+    var p = P(x, 0.16 + lift, z), r = 0.085 * p.s;
+    g.save(); g.translate(p.x, p.y); g.rotate((k === 0 ? 1 : -1) * (roll * Math.PI / 180) * 0.6 + (k === 0 ? 0.35 : -0.35));
+    g.fillStyle = "#2b2b2f"; g.fillRect(-r * 0.16, r * 0.8, r * 0.32, r * 0.95);
+    g.fillStyle = k === 0 ? "rgba(229,72,77,.92)" : "rgba(62,142,247,.92)"; g.beginPath(); g.ellipse(0, 0, r * 0.9, r, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  var lastT = performance.now();
+  (function loop(t) { var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; update(dt); draw(); requestAnimationFrame(loop); })(lastT);
+})();
+</script>
+</body>
+</html>

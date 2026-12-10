@@ -52,8 +52,8 @@ export default {
     if (url.pathname.startsWith("/host-games/")) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
     if (url.pathname.startsWith("/api/mp/")) return mpApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500, MP_CORS));
     // Multiplayer client for hosted games (they load it from the sandboxed frame, so CORS is open).
-    if (url.pathname === "/host/mp.js") {
-      const a = await env.ASSETS.fetch(new Request(url.origin + "/assets/mp.js"));
+    if (url.pathname === "/host/mp.js" || url.pathname === "/host/remote.js") {
+      const a = await env.ASSETS.fetch(new Request(url.origin + (url.pathname === "/host/mp.js" ? "/assets/mp.js" : "/assets/wzremote.js")));
       return new Response(a.body, { status: a.status, headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=300", "access-control-allow-origin": "*", "cross-origin-resource-policy": "cross-origin", "x-content-type-options": "nosniff" } });
     }
     if (url.pathname.startsWith("/host/") && env.DB) return hostServe(request, env, url, ctx).catch(() => hostGone("Something went wrong. Try again in a moment.", 500));
@@ -6188,6 +6188,10 @@ async function hostInit(env) {
   if (!(await env.DB.prepare("SELECT 1 FROM pragma_table_info('host_sites') WHERE name = 'listed'").first())) {
     for (const q of ["ALTER TABLE host_sites ADD COLUMN views INTEGER DEFAULT 0", "ALTER TABLE host_sites ADD COLUMN listed INTEGER DEFAULT 1", "ALTER TABLE host_sites ADD COLUMN about TEXT"]) { try { await env.DB.prepare(q).run(); } catch {} }
   }
+  if (!(await env.DB.prepare("SELECT 1 FROM pragma_table_info('host_sites') WHERE name = 'remote'").first())) {
+    try { await env.DB.prepare("ALTER TABLE host_sites ADD COLUMN remote INTEGER DEFAULT 0").run(); } catch {}
+  }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS host_sites_xremote ON host_sites (remote, listed, hidden, views)").run();
   // The Explore list reads through these, so each sort only touches the rows it shows.
   await env.DB.batch(["views", "created", "updated", "name"].map((c) => env.DB.prepare(`CREATE INDEX IF NOT EXISTS host_sites_x${c} ON host_sites (listed, hidden, ${c})`)));
   hostReady = true;
@@ -6339,10 +6343,11 @@ async function hostApi(request, env, url, ctx, asUid) {
   if (path === "explore" && method === "GET") {
     const sort = { top: "views DESC", new: "created DESC", updated: "updated DESC", az: "name ASC" }[url.searchParams.get("sort")] || "views DESC";
     const page = Math.min(50, Math.max(0, parseInt(url.searchParams.get("page") || "0", 10) || 0));
-    const key = new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(sort)}&p=${page}`);
+    const remote = url.searchParams.get("remote") === "1"; // Phone remote games only
+    const key = new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(sort)}&p=${page}&r=${remote ? 1 : 0}`);
     const hit = await caches.default.match(key);
     if (hit) return hit;
-    const rows = (await env.DB.prepare(`SELECT s.name, s.title, s.about, s.views, s.created, s.updated, ${CH_NAME} AS by FROM host_sites s LEFT JOIN ch_users u ON u.id = s.uid WHERE s.listed = 1 AND s.hidden = 0 ORDER BY s.${sort} LIMIT 31 OFFSET ?`).bind(page * 30).all()).results || [];
+    const rows = (await env.DB.prepare(`SELECT s.name, s.title, s.about, s.views, s.created, s.updated, ${CH_NAME} AS by FROM host_sites s LEFT JOIN ch_users u ON u.id = s.uid WHERE ${remote ? "s.remote = 1 AND " : ""}s.listed = 1 AND s.hidden = 0 ORDER BY s.${sort} LIMIT 31 OFFSET ?`).bind(page * 30).all()).results || [];
     const st = (await env.DB.prepare("SELECT k, v FROM host_stats").all()).results || [];
     const stats = Object.fromEntries(st.map((r) => [r.k, r.v]));
     const res = json({ sites: rows.slice(0, 30).map((r) => ({ ...r, views: r.views || 0 })), more: rows.length > 30, page, stats: { pages: stats.sites || 0, views: stats.views || 0 } }, 200, { "cache-control": "public, max-age=0, s-maxage=60" });
@@ -6475,7 +6480,7 @@ async function hostApi(request, env, url, ctx, asUid) {
       else return json({ error: html.length ? "Name the start page index.html." : "Add at least one HTML file." }, 400);
     }
     // Check the HTML, JS and SVG text: no password fields (to stop fake sign-in pages), no Windows or Linux programs.
-    let scan = "";
+    let scan = "", usesRemote = false;
     for (const f of files) {
       if (!/^(text|application\/(json|xml)|image\/svg)/.test(f.type)) continue;
       // Decoded in ~2 MB pieces (with a little overlap) so big Pro pages stay within Worker memory.
@@ -6485,6 +6490,7 @@ async function hostApi(request, env, url, ctx, asUid) {
         let t; try { t = tail + dec.decode(acUnB64(f.data.slice(at, at + STEP)), { stream: at + STEP < f.data.length }); } catch { return json({ error: "A file couldn't be read: " + f.path }, 400); }
         if (/type\s*=\s*["']?password\b|\.type\s*=\s*["']password["']|setAttribute\(\s*["']type["']\s*,\s*["']password/i.test(t)) return json({ error: "Hosted pages can't have password fields: " + f.path + ". This keeps people safe from fake sign-in pages." }, 400);
         if (/<meta[^>]+http-equiv\s*=\s*["']?refresh[^>]+url\s*=\s*https?:/i.test(t)) return json({ error: "Hosted pages can't redirect to other sites: " + f.path }, 400);
+        if (!usesRemote && /\/host\/remote\.js|WezzetRemote\.start/.test(t)) usesRemote = true;
         if (at === 0 && scan.length < 6000) scan += "\n" + t.slice(0, 20000).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 3000);
         tail = t.slice(-400);
         if (!f.data.length) break;
@@ -6522,6 +6528,8 @@ async function hostApi(request, env, url, ctx, asUid) {
       env.DB.prepare("INSERT INTO host_stats (k, v) VALUES ('bytes', ?) ON CONFLICT(k) DO UPDATE SET v = MAX(0, v + ?)").bind(total, total - (old ? old.size : 0)),
       ...(old ? [] : [env.DB.prepare("INSERT INTO host_stats (k, v) VALUES ('sites', 1) ON CONFLICT(k) DO UPDATE SET v = v + 1")]),
       hostLog(env, "u" + me.id, "upload"),
+      // Pages that load the phone remote script show up under Phone remote games.
+      ...(usesRemote || !merge ? [env.DB.prepare("UPDATE host_sites SET remote = ? WHERE name = ?").bind(usesRemote ? 1 : 0, name)] : []),
     ];
     for (const f of files) {
       const parts = [];

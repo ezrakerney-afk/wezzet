@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone remote for HTML games: use phones as motion controllers | Wezzet</title>
+<meta name="description" content="Let players use their phones like motion remotes for your HTML game: point at the screen, tilt, swing and press buttons. One script, QR code pairing, no app. Free.">
+<link rel="canonical" href="https://wezzet.com/phone-remote">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Phone remote for HTML games">
+<meta property="og:url" content="https://wezzet.com/phone-remote">
+<meta property="og:image" content="https://wezzet.com/assets/og/convert.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/convert.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=7">
+<style>.mp-doc pre{overflow:auto;padding:14px 16px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.1));font-size:14px;line-height:1.5}.mp-doc table{border-collapse:collapse;width:100%;max-width:90ch}.mp-doc td,.mp-doc th{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid rgba(127,127,127,.25)}.mp-doc td code{white-space:nowrap}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head"><h1>Phone remote for HTML games</h1>  <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No app</li><li>One script</li></ul>
+    </div>
+    <section class="section mp-doc">
+      <p>Let players use their phones as motion controllers for a game on a nearby computer or TV. They point at the screen, tilt, swing and press buttons, and your game gets it all live. Try it in <a href="/host/rally-point">Rally Point</a>, or browse <a href="/host#remote">Phone remote games</a>.</p>
+      <h2>Quick start</h2>
+      <p>Put this in your game's <code>index.html</code>. A box with a QR code and a 5-letter code appears in the corner. Players scan it, or open <a href="/pad">wezzet.com/pad</a> and type the code.</p>
+<pre><code>&lt;script src="https://wezzet.com/host/remote.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const remote = WezzetRemote.start({ max: 4 });   // up to 8 phones
+
+remote.on("connect", p =&gt; console.log(p.name + " joined as player " + p.n));
+remote.on("press", (p, button) =&gt; {               // "a", "b", "up", "down", "left", "right",
+  if (button === "a") shootAt(p.x, p.y);          // "minus", "plus", "home", "one", "two"
+});
+remote.on("swing", (p, s) =&gt; hit(p, s.strength)); // s.strength 0..1
+
+function frame() {
+  for (const p of remote.players) drawCrosshair(p.x * innerWidth, p.y * innerHeight, p.color);
+  requestAnimationFrame(frame);
+}
+frame();
+&lt;/script&gt;</code></pre>
+      <p>Each phone also shows a pointer ring on your page by default. Turn that off with <code>cursors: false</code> and draw your own.</p>
+
+      <h2>Holding the phone</h2>
+      <p>Hold it like a TV remote, screen up, top end pointing at the screen. Point at the middle of the screen and tap <b>Recenter</b> (or the ⌂ button) whenever the pointer drifts. For swing games, hold it like a paddle or a bat.</p>
+
+      <h2>Player data</h2>
+      <p><code>remote.players</code> is a list of connected phones, sorted by player number. Each one updates about 60 times a second:</p>
+      <table>
+        <tr><th>Field</th><th>What it is</th></tr>
+        <tr><td><code>n</code>, <code>name</code>, <code>color</code>, <code>id</code></td><td>Player number (1, 2, ...), the name they typed, a color for them, and a unique id.</td></tr>
+        <tr><td><code>x</code>, <code>y</code></td><td>Where the phone points on the screen: 0..1 from left to right and top to bottom. Can go past 0 or 1 when they point off screen.</td></tr>
+        <tr><td><code>inside</code></td><td><code>true</code> while the phone points at the screen.</td></tr>
+        <tr><td><code>yaw</code>, <code>pitch</code></td><td>Degrees right and up from the centered direction (smoothed).</td></tr>
+        <tr><td><code>roll</code></td><td>Sideways tilt in degrees, -90..90. Good for steering.</td></tr>
+        <tr><td><code>accel</code></td><td><code>{x, y, z}</code> movement in m/s² without gravity, in the phone's own axes.</td></tr>
+        <tr><td><code>gyro</code></td><td><code>{alpha, beta, gamma}</code> rotation speed in degrees per second.</td></tr>
+        <tr><td><code>buttons</code></td><td>Which buttons are held now, like <code>p.buttons.a</code>.</td></tr>
+        <tr><td><code>motion</code></td><td><code>false</code> if the phone has no motion sensor or the player said no to motion access. Buttons still work.</td></tr>
+      </table>
+
+      <h2>Events</h2>
+      <table>
+        <tr><th>Event</th><th>Arguments</th><th>When</th></tr>
+        <tr><td><code>ready</code></td><td>remote</td><td>The code is ready: <code>remote.code</code>, <code>remote.link</code>.</td></tr>
+        <tr><td><code>connect</code> / <code>disconnect</code></td><td>p</td><td>A phone joins or leaves.</td></tr>
+        <tr><td><code>move</code></td><td>p</td><td>New motion data from a phone.</td></tr>
+        <tr><td><code>button</code></td><td>p, name, down</td><td>Any button goes down or up.</td></tr>
+        <tr><td><code>press</code> / <code>release</code></td><td>p, name</td><td>A button goes down / up.</td></tr>
+        <tr><td><code>swing</code></td><td>p, { strength, x, y, z }</td><td>A quick, hard swing. Sent the moment it starts. x, y, z is its direction in the phone's axes.</td></tr>
+        <tr><td><code>shake</code></td><td>p</td><td>A fast back-and-forth shake.</td></tr>
+        <tr><td><code>recenter</code></td><td>p</td><td>The player tapped Recenter.</td></tr>
+        <tr><td><code>close</code> / <code>error</code></td><td>reason / Error</td><td>The connection closed, or couldn't start.</td></tr>
+      </table>
+
+      <h2>Options and methods</h2>
+<pre><code>WezzetRemote.start({
+  max: 4,                 // phones allowed (1 to 8)
+  range: 22,              // degrees of turn from the middle to the screen edge (lower = less arm movement)
+  overlay: true,          // the built-in QR code box (false: make your own with remote.code / remote.qr())
+  position: "top-right",  // where that box goes: top-left, top-right, bottom-left, bottom-right
+  cursors: true,          // pointer rings on the page
+  width: 0, height: 0     // size of your play area if it isn't the whole window
+});
+
+remote.rumble(p, 60);         // vibrate a phone (Android; iPhones can't vibrate from the web)
+remote.say(p, "Score: 12");   // show a line of text on a phone
+remote.showPairing(true);     // open the QR box again (false hides it)
+remote.qr(200);               // a canvas with the QR code, for your own pairing screen
+remote.setRange(15);          // change pointer sensitivity
+remote.player(2);             // player number 2, or null
+remote.stop();                // close the connection</code></pre>
+
+      <h2>Example: aim and shoot</h2>
+<pre><code>const remote = WezzetRemote.start({ max: 2 });
+const targets = [{ x: 0.3, y: 0.4, r: 0.05 }, { x: 0.7, y: 0.6, r: 0.05 }];
+remote.on("press", (p, b) =&gt; {
+  if (b !== "a" &amp;&amp; b !== "b") return;
+  const hit = targets.find(t =&gt; Math.hypot(t.x - p.x, t.y - p.y) &lt; t.r);
+  if (hit) { remote.rumble(p, 80); remote.say(p, "Hit!"); }
+});</code></pre>
+
+      <h2>Example: steer by tilting</h2>
+<pre><code>// Hold the phone sideways like a wheel.
+const car = { x: 0.5 };
+function tick() {
+  const p = remote.player(1);
+  if (p) car.x += (p.roll / 45) * 0.01;
+  requestAnimationFrame(tick);
+}
+tick();</code></pre>
+
+      <h2>Example: timed swing</h2>
+<pre><code>remote.on("swing", (p, s) =&gt; {
+  const early = ballArrivesAt - performance.now();   // ms; positive = early
+  hitBall({ power: s.strength, angle: early / 200, aim: p.x - 0.5, spin: p.roll / 60 });
+});</code></pre>
+
+      <h2>How it works</h2>
+      <p>The computer's page makes a room through <a href="/multiplayer">Wezzet Multiplayer</a>. Each phone connects straight to that page over WebRTC, so motion data goes phone to computer with no server in between, usually in a few milliseconds on the same Wi-Fi. If a network blocks direct connections, it goes through a relay.</p>
+      <p>The phone works out where it points from its gyroscope and motion sensors, the same way a game controller does. Phones can't measure their exact position in a room (GPS is off by meters indoors), so the remote gives precise direction, tilt and movement instead, which is what pointing and swinging games need.</p>
+      <h2>Limits</h2>
+      <p>Up to 8 phones per game. The game page must stay open: when it closes, phones disconnect. iPhones ask for motion access the first time; if the player says no, only buttons work until they reload the pad page. Vibration works on Android only.</p>
+      <h2>Not on Wezzet Host?</h2>
+      <p>The script works on any website. Games on <a href="/host">Wezzet Host</a> that load it and are listed in Explore also appear in <a href="/host#remote">Phone remote games</a>.</p>
+    </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/phone-remote">FAQ</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>
