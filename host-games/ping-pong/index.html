@@ -158,13 +158,14 @@ window.THREE3 = THREE;
   };
 
   // ================= phones =================
-  var remote = WezzetRemote.start({ max: 2, cursors: false, name: "Ping Pong", position: "bottom-left" });
+  var remote = WezzetRemote.start({ max: 2, cursors: false, name: "Ping Pong", position: "top-left", camera: true });
   function phone(k) { var p = remote.player(k + 1); return p && p.connected ? p : null; }
   function slots() {
     [0, 1].forEach(function (k) {
       var p = remote.player(k + 1), el = $("s" + (k + 1)), col = p ? p.color : k ? "#55607a" : "#8a8f9c";
       var nm = p ? p.name : k ? "Computer" : "Player 1";
       var st = p ? (p.connected ? "Phone ready" + (p.latency ? " · " + p.latency + " ms" : "") : "Phone asleep, waiting...") : k ? "Or scan with a 2nd phone" : "Mouse, or scan with your phone";
+      if (p && p.connected && p.camOk) st += " · webcam tracking";
       el.className = "slot" + (p && p.connected ? " on" : "");
       el.innerHTML = '<span class="dot" style="background:' + col + '"></span><span><span class="nm">P' + (k + 1) + ' · ' + nm.replace(/[<&]/g, "") + '</span><br><span class="st">' + st + '</span></span>';
     });
@@ -735,7 +736,15 @@ window.THREE3 = THREE;
     rig.elbow.x += (clamp(want, -1.7, 1.7) - rig.elbow.x) * Math.min(1, dt * 6);
     rig.elbow.y += (wantY - rig.elbow.y) * Math.min(1, dt * 5);
     // the phone's own movement through space (short pushes and swings), from its motion sensor
-    if (ph && ph.move) {
+    if (ph && ph.camOk && ph.hand) {
+      // webcam + phone sensors: the paddle follows your real hand (and you) through space, 1:1 around where you usually stand
+      var hd = ph.hand; if (!rig.n0) rig.n0 = { x: hd.x, y: hd.y, z: hd.z };
+      var na = Math.min(1, dt * 0.35); rig.n0.x += (hd.x - rig.n0.x) * na; rig.n0.y += (hd.y - rig.n0.y) * na; rig.n0.z += (hd.z - rig.n0.z) * na;
+      var dx = hd.x - rig.n0.x, dy = hd.y - rig.n0.y, dz = hd.z - rig.n0.z, tgt = k ? new THREE.Vector3(dx, dz, -dy) : new THREE.Vector3(-dx, dz, dy);
+      if (tgt.length() > 0.5) tgt.setLength(0.5);
+      rig.off.lerp(tgt, Math.min(1, dt * 25)); rig.vel.set(0, 0, 0);
+    } else if (ph && ph.move) {
+      rig.n0 = null;
       var m = ph.move, a = k ? new THREE.Vector3(m.x, m.z, -m.y) : new THREE.Vector3(-m.x, m.z, m.y);
       rig.vel.multiplyScalar(Math.exp(-7 * dt)).addScaledVector(a, dt);
       rig.off.multiplyScalar(Math.exp(-5 * dt)).addScaledVector(rig.vel, dt);

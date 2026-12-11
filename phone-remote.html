@@ -163,6 +163,23 @@ function frame() {
   hitBall({ power: s.strength, angle: early / 200, aim: p.x - 0.5, spin: p.roll / 60 });
 });</code></pre>
 
+      <h2>Webcam tracking</h2>
+      <p>Phones know how they're turned, not where they are. Turn on webcam tracking and the computer's camera watches the player's body and hands, and the remote blends that with the phone's motion sensors, so the game also gets where the phone-holding hand is in the room, in meters. It's optional: the player switches it on with the "Webcam tracking" button at the bottom left of the game. Video stays on the computer; it is never uploaded or sent to phones.</p>
+<pre><code>const remote = WezzetRemote.start({ max: 2, camera: true });  // shows the switch
+// camera: { button: false } = no switch; call remote.camera.start() yourself
+
+remote.on("move", p =&gt; {
+  if (p.camOk) paddle.position.set(p.hand.x, p.hand.y, p.hand.z);  // meters
+  else paddle.position.set(0, 0, 0);   // sensors only: fall back to rotation
+});</code></pre>
+      <ul>
+        <li><code>p.hand</code> {x, y, z}: hand position in meters (x right, y toward the screen, z up, camera at 0). <code>p.handVel</code> is its speed in m/s.</li>
+        <li><code>p.body</code> {x, y, z, lean, distance}: where the player stands and how far from the screen.</li>
+        <li><code>p.camOk</code> is true while the camera is giving good data for this player; <code>p.tracking</code> is "camera" or "sensors".</li>
+        <li>Events: <code>camera</code> (state), <code>track</code> (a phone was matched to a hand), <code>tracking</code> (p, ok) when a player gains or loses camera tracking.</li>
+        <li><code>remote.camera.start()</code>, <code>stop()</code>, <code>toggle()</code>, <code>showButton(true|false)</code>.</li>
+      </ul>
+      <p>How it blends: the phone's accelerometer moves the hand estimate 100 times a second (smooth and instant), and each camera frame pulls it back to the true spot (no drift). Camera frames are delay-corrected. Each phone is matched to the hand that moves the same way it does, so it works with two players and with either hand. Failsafes: a camera point that jumps too far is ignored (glitches), a hand that leaves the picture or gets hidden falls back to sensors after half a second, and tracking locks back on by itself when the player returns.</p>
       <h2>Phones that sleep</h2>
       <p>The pad keeps the phone's screen on while it's open. If a phone still locks, loses Wi-Fi or the player switches apps, the game gets <code>disconnect</code>, and the phone reconnects on its own as the same player when it wakes up. No new code to type.</p>
       <h2>How it works</h2>

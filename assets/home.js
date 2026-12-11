@@ -199,7 +199,7 @@
     ["remote desktop", "/remote", "wezzet remote desktop control computer pc access windows from browser screen share remote access remote control remote login multiple devices ai agent computer use screenshot click type teamviewer anydesk alternative"],
     ["multiplayer for html games: lobbies, join links", "/multiplayer", "multiplayer game lobby room code invite link join friends online multiplayer html game javascript webrtc peer to peer networking game server free host multiplayer browser game"],
     ["phone remote games: use your phone as a controller", "/host#remote", "phone remote games phone as controller use phone as wii remote motion controller gyro point tilt swing party games tv computer play with phone"],
-    ["phone remote for html games (code guide)", "/phone-remote", "phone remote api javascript gyroscope deviceorientation devicemotion phone controller for browser game wii remote web qr code pairing"],
+    ["phone remote for html games (code guide)", "/phone-remote", "phone remote api javascript gyroscope deviceorientation devicemotion phone controller for browser game wii remote web qr code pairing webcam body tracking hand tracking camera position"],
     ["phone controller pad", "/pad", "pad phone controller enter code connect phone to game gamepad on phone"],
     ["shooting game (phone remote)", "/host/shooting", "shooting gallery target game aim your phone like a light gun free browser game"],
     ["host games", "/host#games", "free browser games to play hosted games"],

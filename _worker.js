@@ -52,6 +52,12 @@ export default {
     if (url.pathname.startsWith("/host-games/")) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
     if (url.pathname.startsWith("/api/mp/")) return mpApi(request, env, url, ctx).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500, MP_CORS));
     // Multiplayer client for hosted games (they load it from the sandboxed frame, so CORS is open).
+    // Webcam body tracking for phone remote games: the tracker and its vendored MediaPipe files (Apache-2.0), usable from any site.
+    if (url.pathname === "/host/cam.js" || /^\/host\/vision\/[a-z_.]+$/.test(url.pathname)) {
+      const cam = url.pathname === "/host/cam.js", a = await env.ASSETS.fetch(new Request(url.origin + (cam ? "/assets/wzcam.js" : url.pathname.replace("/host/vision/", "/assets/vision/"))));
+      const ext = url.pathname.split(".").pop(), type = { js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", wasm: "application/wasm", txt: "text/plain; charset=utf-8" }[ext] || "application/octet-stream";
+      return new Response(a.body, { status: a.status, headers: { "content-type": type, "cache-control": cam ? "public, max-age=300" : "public, max-age=86400", "access-control-allow-origin": "*", "cross-origin-resource-policy": "cross-origin", "x-content-type-options": "nosniff" } });
+    }
     if (url.pathname === "/host/mp.js" || url.pathname === "/host/remote.js") {
       const a = await env.ASSETS.fetch(new Request(url.origin + (url.pathname === "/host/mp.js" ? "/assets/mp.js" : "/assets/wzremote.js")));
       return new Response(a.body, { status: a.status, headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=300", "access-control-allow-origin": "*", "cross-origin-resource-policy": "cross-origin", "x-content-type-options": "nosniff" } });
@@ -6291,6 +6297,18 @@ function hostBust(url, ctx) {
   try { ctx.waitUntil(Promise.all(["views DESC", "created DESC", "updated DESC", "name ASC"].flatMap((s) => ["r=0&k=", "r=1&k=", "r=0&k=game", "r=0&k=site"].map((x) => caches.default.delete(new Request(`${url.origin}/api/chat/host/explore?s=${encodeURIComponent(s)}&p=0&${x}`))))).catch(() => {})); } catch {}
 }
 
+// Webcam body tracking for phone remote games. The outer wezzet.com page owns the camera (the game's sandboxed
+// frame can't ask for one); it only starts after the game offers it and the player turns it on, and only body
+// points go to the game, never video.
+const HOST_CAM_UI = '<div id="wzc" hidden><button id="wzcb" type="button">Webcam tracking: off</button><div id="wzcp"></div></div><script>(function(){var f=document.querySelector("iframe"),box=document.getElementById("wzc"),b=document.getElementById("wzcb"),cam=null,busy=false,show=true;' +
+  'function tell(d){try{f.contentWindow.postMessage(d,"*")}catch(e){}}' +
+  'function state(err){b.textContent=cam?"Webcam tracking: on":busy?"Starting webcam...":"Webcam tracking: off";b.className=cam?"on":"";box.hidden=!show;tell({wzcam:"state",on:!!cam,busy:busy,err:err||null})}' +
+  'function start(){if(cam||busy)return;busy=true;state();import("/host/cam.js").then(function(m){return m.start({preview:document.getElementById("wzcp"),onPoses:function(p){p.wzcam="poses";tell(p)}})}).then(function(c){cam=c;busy=false;state()},function(e){busy=false;state(e&&e.message||"Webcam not available")})}' +
+  'function stop(){if(cam){cam.stop();cam=null}state()}' +
+  'b.onclick=function(){cam?stop():start()};' +
+  'addEventListener("message",function(e){if(e.source!==f.contentWindow)return;var d=e.data;if(!d||typeof d.wzcam!=="string")return;if(d.wzcam==="offer"){show=d.button!==false;state()}else if(d.wzcam==="start")start();else if(d.wzcam==="stop")stop();else if(d.wzcam==="ui"){show=!!d.show;state()}})' +
+  '})();</script>';
+
 // API under /api/chat/host/* so the browser sends the site login cookie (it is scoped to /api/chat).
 async function hostApi(request, env, url, ctx, asUid) {
   await hostInit(env);
@@ -6612,9 +6630,9 @@ async function hostServe(request, env, url, ctx) {
     }
     const join = (url.searchParams.get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     const t = hostEsc(s.title || name), src = `/host/${name}/${hostVer(s)}/` + (join ? "?join=" + join : "");
-    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>`;
+    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}#wzc{position:fixed;left:12px;bottom:12px;z-index:5;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}#wzc[hidden]{display:none}#wzc button{font:600 13px system-ui,sans-serif;padding:8px 13px;border-radius:99px;border:0;background:rgba(20,20,24,.85);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}#wzc button.on{background:#bd1f29}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe>${HOST_CAM_UI}</body></html>`;
     return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-robots-tag": "noindex",
-      "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'",
+      "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'",
       // A day-number cookie so a visitor is counted once per day for this page. It holds no ID.
       ...(fresh ? { "set-cookie": `wzhv=${setDay}; Path=/host/${name}; Max-Age=172800; Secure; HttpOnly; SameSite=Lax` } : {}) } });
   }

@@ -124,7 +124,7 @@
 
   // ================= players =================
   var COLORS = ["#ff5964", "#3e8ef7", "#3ccf7a", "#ffb02e"];
-  var remote = WezzetRemote.start({ max: 4, overlay: false, cursors: false, name: "Shooting" });
+  var remote = WezzetRemote.start({ max: 4, overlay: false, cursors: false, name: "Shooting", camera: true });
   var MAG = 8;
   var players = {}; // id -> shooter
   function shooterOf(p) {
@@ -226,7 +226,11 @@
   function basisAB(bs, d) { var f = dot(d, bs.f); if (f < 0.1) return null; return [dot(d, bs.r) / f, dot(d, bs.u) / f]; }
   function mapRay(cal, d) {
     if (!d) return null;
-    if (cal.mode === "screen") { var ab = screenAB(cal.place, d); if (!ab) return null; return [cal.px + cal.kx * ab[0], cal.py + cal.ky * ab[1]]; }
+    if (cal.mode === "screen") { var ab = screenAB(cal.place, d); if (!ab) return null; var u0 = cal.px + cal.kx * ab[0], v0 = cal.py + cal.ky * ab[1];
+      // webcam on: if the phone has moved since the setup, the line starts from somewhere else; shift the aim by exactly that much
+      var hp = cal.who && cal.who.camOk && cal.who.hand, rf = cal.ref;
+      if (hp && rf) { u0 += (hp.x - rf.x) * cal.kx / rf.D; v0 -= (hp.z - rf.z) * cal.ky / rf.D; }
+      return [u0, v0]; }
     var ab2 = basisAB(cal.bs, d); return ab2 ? homo(cal.H, ab2) : null;
   }
   function fit1(xs, ys) { // y = c + k x, least squares
@@ -272,6 +276,7 @@
       if (Hm) { var c2 = { mode: "homo", bs: bs, H: Hm, Hi: inv8(Hm) }, e2 = 0; for (i = 0; i < 5; i++) { var m2 = mapRay(c2, R[i]) || [9, 9]; e2 = Math.max(e2, Math.hypot((m2[0] - CAL[i][0]) * W, (m2[1] - CAL[i][1]) * H)); } if (!cal || e2 < err * 0.5) { cal = c2; err = e2; } }
     }
     if (!cal) { startCal(s); remote.say(s.p, "That didn't work. Let's try again"); toast("P" + s.n + ": aim setup didn't fit, try again"); return; }
+    if (cal.mode === "screen" && s.p.camOk && s.p.hand && s.p.body) { cal.who = s.p; cal.ref = { x: s.p.hand.x, z: s.p.hand.z, D: Math.max(0.5, s.p.body.distance || 2) }; }
     cal.err = err; s.cal = cal; s.calStep = -1; s.fx.reset(); s.fy.reset();
     remote.say(s.p, "Aim set. Tap to fire!"); toast("P" + s.n + " aim set" + (cal.mode === "screen" ? " (screen + 5 shots)" : "")); sfx.star(); slots();
   }
@@ -309,7 +314,7 @@
   function slots() {
     var ps = list().filter(function (s) { return !s.mouse; });
     $("slots").innerHTML = ps.length ? ps.map(function (s) {
-      var st = !s.p.connected ? "Phone asleep, reconnects by itself" : s.calStep === -2 ? "Aim setup: phone on the screen" : s.calStep >= 0 ? "Aim setup: target " + (s.calStep + 1) + " of 5" : s.cal ? "Ready" : "Connected";
+      var st = (!s.p.connected ? "Phone asleep, reconnects by itself" : s.calStep === -2 ? "Aim setup: phone on the screen" : s.calStep >= 0 ? "Aim setup: target " + (s.calStep + 1) + " of 5" : s.cal ? "Ready" : "Connected") + (s.p.camOk ? " · webcam tracking" : "");
       return '<div class="slot"><i style="background:' + s.color + '"></i><span><b>P' + s.n + " · " + (s.p.name || "Player").replace(/[<&]/g, "") + "</b><span>" + st + "</span></span></div>";
     }).join("") : '<div class="slot"><i style="background:#555"></i><span><b>No phones yet</b><span>Up to 4 players. You can also click with a mouse.</span></span></div>';
   }
