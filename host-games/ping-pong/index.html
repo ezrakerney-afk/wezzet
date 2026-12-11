@@ -783,14 +783,22 @@ window.THREE3 = THREE;
       if (ph.turn && ph.qt) { var age = clamp((performance.now() - ph.qt) / 1000 + 0.012, 0, 0.045), w = ph.turn, wl = Math.hypot(w.x, w.y, w.z);
         if (wl > 3) { eq.setFromAxisAngle(ev.set(w.x / wl, w.y / wl, w.z / wl), wl * age * Math.PI / 180); tq.premultiply(eq); } }
       tm4.makeRotationFromQuaternion(tq).premultiply(A[k]);
-      tq.setFromRotationMatrix(tm4); return rig.q.slerp(tq, 1 - Math.exp(-rig.dt * 55));
+      tq.setFromRotationMatrix(tm4); rig.q.slerp(tq, 1 - Math.exp(-rig.dt * 55));
+      e3.setFromQuaternion(rig.q, "YXZ"); rig.coil += (clamp(wrapA(e3.y - (k ? Math.PI : 0)), -1.4, 1.4) * 0.3 - rig.coil) * Math.min(1, rig.dt * 14);
+      return rig.q;
     }
-    var u = G ? (G.t - G.pad[k].anim) / 0.42 : 9, sw = u >= 0 && u <= 1 ? -1.25 + 2.3 * (1 - Math.pow(1 - u, 2)) : -0.35 + Math.sin(t / 700) * 0.05;
-    var face = u >= 0 && u <= 1 ? 0.75 - (G.pad[k].up || 0) * 0.35 : 0.85, bh = G && G.pad[k].bh, hs = handOf(k);
+    // stroke: ready -> backswing as the ball comes -> fast forward swing (fastest at contact) -> follow-through -> back to ready
+    var pdk = G ? G.pad[k] : null, s = pdk ? G.t - pdk.anim : 9, idk = G && G.state === "rally" && G.hitter !== k ? ideal(k) : null;
+    var tau = idk ? idk.t - G.t : 9, prep = s > 0.75 ? smooth(0.75, 0.22, tau) : 0, idle = -0.35 + Math.sin(t / 700) * 0.05, back = -1.3, sw, inSwing = s >= 0 && s < 0.75;
+    if (s >= 0 && s < 0.3) sw = back + 2.5 * smooth(0, 0.3, s);
+    else if (inSwing) sw = 1.2 + (idle - 1.2) * smooth(0.3, 0.75, s);
+    else sw = idle + (back - idle) * prep;
+    var face = inSwing ? 0.75 - (pdk.up || 0) * 0.35 * (1 - smooth(0.3, 0.75, s)) : 0.85 - prep * 0.1, bh = G && G.pad[k].bh, hs = handOf(k);
+    rig.coil = (bh ? -sw * 0.8 : sw) * 0.32;
     if (bh) e3.set(0.3 - (G.pad[k].up || 0) * 0.3, -sw * 0.8 * hs + (k ? Math.PI : 0), -1.25 * hs, "YXZ"); // tip across the body
     else e3.set(face, sw * hs + (k ? Math.PI : 0), 0, "YXZ");
     tq.setFromEuler(e3);
-    return rig.q.slerp(tq, 0.5);
+    return rig.q.slerp(tq, 1 - Math.exp(-rig.dt * 32));
   }
   var hv = new THREE.Vector3(), w1 = new THREE.Vector3(), w2 = new THREE.Vector3(), w3 = new THREE.Vector3(), w4 = new THREE.Vector3(), feet = new THREE.Object3D();
   // two-bone reach: joint (elbow / knee) for a limb from S to E with lengths a, b, bending toward pole
@@ -802,6 +810,10 @@ window.THREE3 = THREE;
     var p = pole.clone().addScaledVector(d, -pole.dot(d)); if (p.lengthSq() < 1e-6) p.set(0, -1, 0); p.normalize();
     return S.clone().addScaledVector(d, x).addScaledVector(p, h);
   }
+  function smooth(a, b, x) { var u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }
+  // critically damped spring toward target (smooth starts and stops, no overshoot)
+  function sd(o, key, target, st, dt) { var v = o[key + "v"] || 0, w = 2 / st, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), c = o[key] - target, tmp = (v + w * c) * dt;
+    o[key + "v"] = (v - w * tmp) * e; o[key] = target + (c + tmp) * e; }
   function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
   function drawArm(arm, S, E, pole, up) {
     var el = ik(S, E, 0.28, 0.26, pole);
@@ -819,8 +831,7 @@ window.THREE3 = THREE;
     var id = G.state === "rally" && G.hitter !== k ? ideal(k) : null;
     if (id) { want = id.x + hv.x; wantY = clamp(id.y - hv.y, -0.12, 0.5); }
     else if (G.state === "serve" && G.server === k) want = (k ? -0.25 : 0.25) + hv.x;
-    rig.elbow.x += (clamp(want, -1.7, 1.7) - rig.elbow.x) * Math.min(1, dt * 6);
-    rig.elbow.y += (wantY - rig.elbow.y) * Math.min(1, dt * 5);
+    var reach = id ? clamp((id.t - G.t) * 0.22, 0.035, 0.16) : 0.16; sd(rig.elbow, "x", clamp(want, -1.7, 1.7), reach, dt); sd(rig.elbow, "y", wantY, reach * 1.3, dt);
     // the phone's own movement through space (short pushes and swings), from its motion sensor
     if (ph && ph.camOk && ph.hand) {
       // webcam + phone sensors: the paddle follows your real hand (and you) through space, 1:1 around where you usually stand
@@ -846,12 +857,12 @@ window.THREE3 = THREE;
     var tx = hx - side * (0.36 * (1 - rig.bb) - 0.06 * rig.bb), tz = hz - dir * (0.42 - 0.06 * rig.bb);
     tz = k ? Math.max(tz, TL + 0.3) : Math.min(tz, -0.3);
     if (!rig.body) rig.body = { x: tx, z: tz };
-    rig.body.x += (tx - rig.body.x) * Math.min(1, dt * 9); rig.body.z += (tz - rig.body.z) * Math.min(1, dt * 9);
+    sd(rig.body, "x", tx, 0.11, dt); sd(rig.body, "z", tz, 0.13, dt);
     var jump = 0; if (G.celebrate && G.celebrate.k === k && G.t - G.celebrate.t < 1.2) jump = Math.abs(Math.sin((G.t - G.celebrate.t) * 8)) * 0.14;
     var crouch = 0.07 + clamp(0.2 - hand.y, 0, 0.35) * 0.45, hipY = 0.13 - crouch + jump;
     var base = k ? Math.PI : 0, look = Math.atan2(hand.x - V(rig.body.x, 0, 0).x, hand.z - rig.body.z);
     var twist = clamp(wrapA(look - base), -1.1, 1.1);
-    rig.yaw = base + twist * 0.45;
+    rig.yaw = base + twist * 0.3 + clamp(rig.coil || 0, -0.55, 0.55);
     rig.torso.position.copy(V(rig.body.x, hipY, rig.body.z)); rig.torso.rotation.set(0.2 + crouch * 0.4, rig.yaw, 0); rig.torso.updateMatrixWorld();
     // head looks at the ball
     var neckB = rig.torso.localToWorld(w1.set(0, 0.45, 0)), neckT = rig.torso.localToWorld(w2.set(0, 0.52, 0.02));
@@ -869,24 +880,33 @@ window.THREE3 = THREE;
     feet.position.copy(V(rig.body.x, FLOOR, rig.body.z)); feet.rotation.set(0, base + twist * 0.2, 0); feet.updateMatrixWorld();
     [1, -1].forEach(function (s, i) {
       var L = rig.legs[i], hip = rig.torso.localToWorld(new THREE.Vector3(0.09 * s, 0, 0));
-      var ank = feet.localToWorld(new THREE.Vector3(0.2 * s, 0.075, (s * hs > 0 ? 0.06 : -0.06) * (1 - rig.bb * 2)));
+      // footwork: each foot stays planted until the body has moved away from it, then steps (one foot at a time)
+      var goal = feet.localToWorld(new THREE.Vector3(0.2 * s, 0.075, (s * hs > 0 ? 0.06 : -0.06) * (1 - rig.bb * 2)));
+      if (!L.plant) L.plant = goal.clone();
+      var other = rig.legs[1 - i];
+      if (!L.step && !(other.step) && L.plant.distanceTo(goal) > 0.11) L.step = { from: L.plant.clone(), u: 0 };
+      var ank;
+      if (L.step) { L.step.u += dt / 0.13; var su = smooth(0, 1, L.step.u); ank = L.step.from.clone().lerp(goal, su); ank.y += Math.sin(Math.min(1, L.step.u) * Math.PI) * 0.06;
+        if (L.step.u >= 1) { L.plant.copy(goal); L.step = null; } }
+      else { if (L.plant.distanceTo(goal) > 0.4) L.plant.copy(goal); ank = L.plant.clone(); }
       var fw = new THREE.Vector3(0.25 * s, 0, 1).applyAxisAngle(up3, feet.rotation.y);
       var kn = ik(hip, ank, 0.44, 0.44, fw);
       setLimb(L.th, hip, kn); L.kn.position.copy(kn); setLimb(L.sh, kn, ank); setLimb(L.sock, w1.copy(kn).lerp(ank, 0.75), ank);
-      var toe = feet.localToWorld(new THREE.Vector3(0.2 * s, 0.03, (s * hs > 0 ? 0.06 : -0.06) * (1 - rig.bb * 2) + 0.05));
+      var toe = ank.clone().add(w2.set(0, -0.045, 0.05).applyAxisAngle(up3, feet.rotation.y));
       L.shoe.position.copy(toe); L.shoe.rotation.set(0, feet.rotation.y, 0); L.sole.position.copy(toe).add(w2.set(0, -0.03, 0)); L.sole.rotation.copy(L.shoe.rotation);
     });
   }
   function rigAlpha(k, a) { rigs[k].mats.forEach(function (m) { m.opacity = a; m.depthWrite = true; }); rigs[k].face.forEach(function (m) { m.visible = a > 0.9; }); }
 
   // cameras: behind each player, a little above, following them sideways
-  var cams = [new THREE.PerspectiveCamera(41, 1, 0.05, 80), new THREE.PerspectiveCamera(41, 1, 0.05, 80)], camX = [0, 0];
+  var cams = [new THREE.PerspectiveCamera(41, 1, 0.05, 80), new THREE.PerspectiveCamera(41, 1, 0.05, 80)], camX = [0, 0], camLook = [null, null];
   function camTick(k, dt) {
     var dir = k ? -1 : 1, pd = G ? G.pad[k].x : 0;
     camX[k] += (pd * 0.45 - camX[k]) * Math.min(1, dt * 2.5);
     var sh = shake > 0 ? (Math.random() - 0.5) * shake * 0.06 : 0;
     cams[k].position.copy(V(camX[k] + 0.1 * dir + sh, 1.32 + sh, k ? TL + 2.7 : -2.7));
-    cams[k].lookAt(V(camX[k] * 0.3, -0.3, k ? TL - 1.25 : 1.25));
+    var bl = G && G.ball && G.ball.live ? clamp(G.ball.x, -1, 1) * 0.18 : 0; if (!camLook[k]) camLook[k] = { x: 0 }; sd(camLook[k], "x", bl, 0.35, dt);
+    cams[k].lookAt(V(camX[k] * 0.3 + camLook[k].x, -0.3, k ? TL - 1.25 : 1.25));
   }
 
   var lastDraw = 0;
