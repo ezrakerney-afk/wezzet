@@ -68,5 +68,23 @@ const al = await call("/oauth/login", { code: lj.login });
 assert.match(al.token, /^wzo_/);
 r = await rpc("/mcp/site", "tools/call", { name: "open_site", arguments: { page: "//evil.com" } });
 assert.ok(r.result.isError);
+
+// Plugin sign-in chooser
+const reg = await call("/oauth/register", { client_name: "Claude Code", redirect_uris: ["http://localhost:4567/callback"] });
+const oq = "client_id=" + reg.client_id + "&redirect_uri=" + encodeURIComponent("http://localhost:4567/callback") + "&response_type=code&code_challenge=abc&code_challenge_method=S256&state=st";
+let pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/site")), env, ctx);
+assert.equal(pg.status, 200); assert.match(await pg.text(), /Pick which of your agents/);
+pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/app")), env, ctx);
+assert.equal(pg.status, 302, "mcp/app stays zero-click");
+assert.equal((await call("/api/chat/oauth/agents")).s, 401);
+const ag = await (await worker.fetch(new Request("https://wezzet.com/api/chat/oauth/agents", { headers: { cookie } }), env, ctx)).json();
+assert.deepEqual(ag.agents, ["hubert"]);
+const pk = async (b) => worker.fetch(new Request("https://wezzet.com/api/chat/oauth/pick", { method: "POST", headers: { cookie, origin: "https://wezzet.com", "content-type": "application/json" }, body: JSON.stringify({ client_id: reg.client_id, redirect_uri: "http://localhost:4567/callback", response_type: "code", code_challenge: "abc", code_challenge_method: "S256", state: "st", ...b }) }), env, ctx);
+assert.equal((await pk({ agent: "someoneelse" })).status, 403);
+const pj = await (await pk({ agent: "hubert" })).json();
+assert.match(pj.redirect, /^http:\/\/localhost:4567\/callback\?code=wzk_[0-9a-f]+&state=st$/);
+const nj = await (await pk({ new: 1 })).json();
+assert.ok(nj.agent && nj.agent !== "hubert");
+assert.equal(sql.prepare("SELECT uid FROM wz_links WHERE agent=?").get(nj.agent).uid, uid);
 await Promise.all(jobs);
 console.log("mcp-site: all passed");

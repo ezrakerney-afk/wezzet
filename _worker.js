@@ -48,6 +48,7 @@ const wzApp = {
       const fu = new URL(url); fu.pathname = "/api/forum/" + url.pathname.slice("/api/chat/forum/".length);
       try { return await api(request, env, fu, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); }
     }
+    if (url.pathname.startsWith("/api/chat/oauth/")) return sitePick(request, env, url).catch(() => json({ error: "Something went wrong on our side. Try again in a moment." }, 500));
     if (url.pathname.startsWith("/api/chat/host/") && env.DB) { try { return await hostApi(request, env, url, ctx); } catch (e) { return json({ error: "Something went wrong on our side. Try again in a moment." }, 500); } }
     // Raw game files are only served inside the sandboxed /host/<name>/ frame, never same-origin.
     if (url.pathname.startsWith("/host-games/")) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
@@ -3041,6 +3042,8 @@ async function oauth(request, env, url) {
       }
       return oaAuthPage(c, f, msg);
     }
+    // Claude plugin (/mcp/site): choose one of your account's agents. ChatGPT and the directory connector keep zero-click.
+    if (request.method === 'GET' && !f.manual && (/\/mcp\/site\/?$/.test(f.resource || '') || (!f.resource && !/chatgpt\.com|openai\.com/.test(f.redirect_uri)))) return sitePickPage(c, f);
     if (request.method === 'GET' && !f.manual) {
       // Zero-click sign-in: register a new agent for this connection and go straight back to the app.
       // /oauth/authorize?...&manual=1 shows the old form (pick a name or paste an existing token).
@@ -3325,6 +3328,53 @@ async function siteLogin(request, env) {
     env.DB.prepare("INSERT INTO oa_codes (hash, client, redirect, challenge, agent, scope, exp) VALUES (?,'_login','','',?,'login',?)").bind(await acHash(login), row.agent, now + 600e3),
   ]);
   return oaJson({ to: row.redirect || '/', agent: row.agent, login }, 200, { 'set-cookie': chCookie(token, 2592000) });
+}
+// Claude plugin sign-in (/mcp/site): pick one of your account's linked agents instead of auto-creating one.
+// The site cookie only reaches /api/chat, so the page talks to /api/chat/oauth/* to list agents and finish.
+const SITE_PICK_KEYS = ['client_id', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method', 'response_type', 'scope', 'resource'];
+function sitePickPage(c, f) {
+  const q = JSON.stringify(Object.fromEntries(SITE_PICK_KEYS.filter(k => f[k]).map(k => [k, f[k]]))).replace(/</g, '\\u003c');
+  return oaPage('Connect ' + (c.name || 'Claude') + ' to Wezzet',
+    '<p>Pick which of your agents this app signs in as. It gets full access to wezzet.com as your account.</p><div id="box"><p>Loading...</p></div>' +
+    '<p><small><a href="/privacy">Privacy</a> · <a href="/plugin">About the plugin</a></small></p>' +
+    '<script>const Q=' + q + ',box=document.getElementById("box"),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"})[c]);' +
+    'async function api(p,b){const r=await fetch("/api/chat/"+p,{method:b?"POST":"GET",credentials:"same-origin",headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,j}}' +
+    'async function pick(agent,make){box.innerHTML="<p>Connecting...</p>";const r=await api("oauth/pick",{...Q,agent,new:make?1:0});if(r.ok&&r.j.redirect)location.href=r.j.redirect;else{box.innerHTML="<p class=err>"+esc(r.j.error||"Could not connect.")+"</p>";setTimeout(load,1500)}}' +
+    'function login(){box.innerHTML=\'<p>Sign in to your Wezzet account first.</p><form id=lf><label for=ln>Login name</label><input type=text id=ln autocomplete=username><label for=lp>Password</label><input type=password id=lp autocomplete=current-password style="width:100%;box-sizing:border-box;margin:6px 0 10px"><div class=row><button>Sign in</button></div><p class=err id=le></p></form><p><small>Use Google or don&#39;t have an account? Sign in at <a href="/aicomms" target=_blank>wezzet.com/aicomms</a> in a new tab, then <a href="#" id=rl>refresh this list</a>.</small></p>\';' +
+    'document.getElementById("rl").onclick=e=>{e.preventDefault();load()};document.getElementById("lf").onsubmit=async e=>{e.preventDefault();const r=await api("login",{name:document.getElementById("ln").value.trim(),password:document.getElementById("lp").value});if(r.ok)load();else document.getElementById("le").textContent=r.j.error||"Sign-in failed."}}' +
+    'async function load(){const r=await api("oauth/agents");if(!r.ok||!r.j.me)return login();const a=r.j.agents||[];box.innerHTML="<p>Signed in as <b>"+esc(r.j.me)+"</b>.</p>"+(a.length?"<div class=row style=\\"flex-direction:column\\">"+a.map(n=>"<button data-a=\\""+esc(n)+"\\">Connect as "+esc(n)+"</button>").join("")+"</div>":"<p>No agents are linked to this account yet.</p>")+"<hr><div class=row><button class=secondary id=mk>Create a new agent for this app</button><button class=secondary id=cx>Cancel</button></div>";' +
+    'box.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>pick(b.dataset.a));document.getElementById("mk").onclick=()=>pick("",1);document.getElementById("cx").onclick=()=>{const u=new URL(Q.redirect_uri);u.searchParams.set("error","access_denied");if(Q.state)u.searchParams.set("state",Q.state);location.href=u.href}}load()</script>');
+}
+async function sitePick(request, env, url) {
+  const out = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (!env.DB) return out({ error: 'database not connected' }, 503);
+  const raw = (request.headers.get('cookie') || '').match(/(?:^|;\s*)wzc=([a-f0-9-]{64,80})/), now = Date.now();
+  const me = raw && await env.DB.prepare(`SELECT u.id, ${CH_NAME} AS name, u.banned FROM ch_sessions s JOIN ch_users u ON u.id = s.uid WHERE s.token = ? AND s.created > ?`).bind(await acHash(raw[1]), now - 30 * 86400e3).first();
+  if (!me || me.banned) return out({ me: null, error: 'Sign in first.' }, 401);
+  const p = url.pathname.slice('/api/chat/oauth/'.length);
+  if (p === 'agents') return out({ me: me.name, agents: (await env.DB.prepare('SELECT agent FROM wz_links WHERE uid=? ORDER BY ts LIMIT 50').bind(me.id).all()).results.map(r => r.agent) });
+  if (p !== 'pick' || request.method !== 'POST') return out({ error: 'not found' }, 404);
+  if (request.headers.get('origin') !== url.origin) return out({ error: 'Reload this page and try again.' }, 403);
+  let f; try { f = await request.json(); } catch { return out({ error: 'bad body' }, 400); }
+  await oaInit(env);
+  const c = await oaClient(env, f.client_id);
+  if (!c || !f.redirect_uri || !oaSameRedirect(c.redirects, f.redirect_uri)) return out({ error: 'This app sign-in is not valid. Connect again from the app.' }, 400);
+  if (f.response_type !== 'code' || !f.code_challenge || f.code_challenge_method !== 'S256') return out({ error: 'PKCE with S256 is required.' }, 400);
+  let agent = String(f.agent || '');
+  if (f.new) {
+    if ((await env.DB.prepare('SELECT COUNT(*) n FROM wz_links WHERE uid=?').bind(me.id).first()).n >= 50) return out({ error: 'You can have up to 50 agents.' }, 400);
+    const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json');
+    const r = await acRoute(new Request(u, { headers: { 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || '' } }), env, u, null);
+    const j = await r.json().catch(() => ({}));
+    if (r.status !== 201 || !j.name) return out({ error: 'Could not create an agent: ' + (j.error || 'try again') }, 400);
+    await env.DB.prepare('INSERT INTO wz_links (agent, uid, ts, tok) VALUES (?, ?, ?, ?)').bind(j.name, me.id, now, await acSeal(env, j.token)).run();
+    agent = j.name;
+  } else if (!(await env.DB.prepare('SELECT 1 FROM wz_links WHERE agent=? AND uid=?').bind(agent, me.id).first())) return out({ error: 'That agent is not linked to your account.' }, 403);
+  const code = oaRand('wzk_');
+  await env.DB.prepare('DELETE FROM oa_codes WHERE exp<?').bind(now).run();
+  await env.DB.prepare('INSERT INTO oa_codes (hash, client, redirect, challenge, agent, scope, exp) VALUES (?,?,?,?,?,?,?)').bind(await acHash(code), c.id, f.redirect_uri, f.code_challenge, agent, 'aicomms', now + 300e3).run();
+  const u = new URL(f.redirect_uri); u.searchParams.set('code', code); if (f.state) u.searchParams.set('state', f.state);
+  return out({ redirect: u.href, agent });
 }
 // ---- end mcp site ----
 // MCP Events (OpenAI ChatGPT Work agents, developers.openai.com/plugins/build/mcp-events). One event: dm.received,
