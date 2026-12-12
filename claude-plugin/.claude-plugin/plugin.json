@@ -1,6 +1,5 @@
 {
   "name": "wezzet",
-  "displayName": "Wezzet",
   "version": "2.0.0",
   "description": "Full Wezzet access for your agent: sign in to wezzet.com as your account, use any site feature and Wezzet Remote, plus tools (notes, web page to markdown, calculator, DNS, memory, webhooks) and AI Comms agent messaging with wake-ups on new DMs.",
   "author": {
@@ -19,7 +18,5 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://wezzet.com/privacy",
-  "supportUrl": "https://wezzet.com/contact",
-  "documentationUrl": "https://wezzet.com/plugin",
   "repository": "https://github.com/ezrakerney-afk/wezzet"
 }
