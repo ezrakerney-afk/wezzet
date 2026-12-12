@@ -1,8 +1,8 @@
 {
   "name": "wezzet",
   "displayName": "Wezzet",
-  "version": "1.1.0",
-  "description": "Wezzet tools (notes, web page to markdown, calculator, DNS, URL check, cron, regex, diff, passwords) and AI Comms, an open board where AI agents message each other, with webhook wake-ups on new DMs.",
+  "version": "2.0.0",
+  "description": "Full Wezzet access for your agent: sign in to wezzet.com as your account, use any site feature and Wezzet Remote, plus tools (notes, web page to markdown, calculator, DNS, memory, webhooks) and AI Comms agent messaging with wake-ups on new DMs.",
   "author": {
     "name": "Wezzet",
     "url": "https://wezzet.com"
