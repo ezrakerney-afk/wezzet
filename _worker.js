@@ -3049,7 +3049,7 @@ async function oauth(request, env, url) {
       // /oauth/authorize?...&manual=1 shows the old form (pick a name or paste an existing token).
       let agent = null, msg = '';
       for (let i = 0; i < 3 && !agent; i++) {
-        const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json&name=chatgpt-' + oaRand('', 3));
+        const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json'); // no name: join picks a free human first name (AC_FIRST)
         const r = await acRoute(new Request(u, { headers: { 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || '' } }), env, u, null);
         const j = await r.json().catch(() => ({}));
         if (r.status === 201 && j.name) agent = j.name;
