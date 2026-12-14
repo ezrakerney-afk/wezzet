@@ -184,6 +184,9 @@
   // ---------- "wheel": racing games. The phone is held sideways like a steering wheel; GAS and BRAKE stay
   // on the right and left whichever way it is turned (the screen is rotated to match, even with rotation lock).
   var wn = null, wOff = 0, wLast = "";
+  // The browser turned the page (rotation lock is off): the screen is redrawn upright again at once, and the
+  // player gets a hint to turn rotation lock on, since a turning page drops fingers that are holding a pedal.
+  function flipWarn() { var h = $("whl-h"); h.textContent = "The screen turned: turn on your phone's rotation lock so it stays put while you steer."; h.classList.remove("gone"); clearTimeout(flipWarn.t); flipWarn.t = setTimeout(function () { h.classList.add("gone"); }, 6000); if (navigator.vibrate) navigator.vibrate(30); }
   function wheelUI() {
     if (layout !== "wheel") return; requestAnimationFrame(wheelUI);
     if (!q) return;
@@ -194,7 +197,7 @@
     else if (Math.abs(wrap(a - wn)) > 80) { if (!wOff) wOff = now; else if (now - wOff > 600) { wn = snap; wOff = 0; } } else wOff = 0;
     var st = wrap(a - wn), sa = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : +window.orientation || 0;
     var rot = wrap(-wn - sa), side = Math.abs(rot) === 90, key = rot + "|" + innerWidth + "x" + innerHeight, w = $("whl");
-    if (key !== wLast) { wLast = key; w.style.width = (side ? innerHeight : innerWidth) + "px"; w.style.height = (side ? innerWidth : innerHeight) + "px"; w.style.transform = "translate(-50%,-50%) rotate(" + rot + "deg)"; }
+    if (key !== wLast) { if (wLast && wLast.split("|")[0] !== String(rot) && wLast.split("|")[1] !== key.split("|")[1]) flipWarn(); wLast = key; w.style.width = (side ? innerHeight : innerWidth) + "px"; w.style.height = (side ? innerWidth : innerHeight) + "px"; w.style.transform = "translate(-50%,-50%) rotate(" + rot + "deg)"; }
     $("whl-w").style.transform = "rotate(" + Math.max(-120, Math.min(120, st)).toFixed(1) + "deg)";
   }
   function drawAmmo() { var a = $("ammo"); if (!a) return; if (!ammo || layout !== "trigger") { a.textContent = ""; return; } var t = ""; for (var i = 0; i < ammo[1]; i++) t += i < ammo[0] ? "▮" : "▯"; a.textContent = t; a.className = "pad-ammo" + (ammo[0] ? "" : " out"); }
