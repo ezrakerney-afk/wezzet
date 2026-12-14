@@ -408,34 +408,31 @@ function tire(alpha, N, mu, peakScale) {
   const over = Math.min(1, (Math.abs(x) / peak - 1) * 0.4);
   return -Math.sign(alpha) * peak * (1 - 0.14 * over);
 }
+const LATMAX = 15; // cornering grip in m/s² (arcade: the car turns as hard as grip allows and never spins)
+function rmaxOf(v) { const sp = Math.abs(v); return Math.min((sp * Math.tan(0.6)) / WB, LATMAX / Math.max(sp, 1)); }
 function physStep(c, dt) {
   const v = c.vx, sp = Math.abs(v);
   if (c.air) { // flying off a jump: no grip, a little air steering
     c.vx += ((c.boostT > 0 ? 6 : 0) - 0.0006 * v * sp) * dt; c.r = lerp(c.r, -c.steer * 0.9, Math.min(1, dt * 2)); c.vy *= 1 - dt * 0.5;
     const s = Math.sin(c.h), co = Math.cos(c.h); c.x += (s * c.vx + co * c.vy) * dt; c.z += (co * c.vx - s * c.vy) * dt; c.h += c.r * dt; c.slipR = 0; return;
   }
-  const delta = -c.steer * (0.62 / (1 + sp / 28)); // steer + = right; delta + = left
-  c.delta = delta;
-  const mu = MU * (c.surf === 2 ? 0.6 : 1);
-  const down = 1 + (v * v) / 5200;
-  const Nf = ((MASS * GR * LB) / WB) * down, Nr = ((MASS * GR * LA) / WB) * down;
+  const grass = c.surf === 2;
   let Fx = 0;
-  if (c.gas > 0) Fx += v > -0.5 ? c.gas * Math.min(8400, 215000 / Math.max(sp, 1), 0.75 * mu * Nr) : c.gas * 15000; // traction control
+  if (c.gas > 0) Fx += v > -0.5 ? c.gas * Math.min(8400, 215000 / Math.max(sp, 1)) : c.gas * 15000;
   if (c.boostT > 0) Fx += 9500;
-  if (c.brake > 0) Fx -= c.drifting ? 1800 : v > 0.8 ? c.brake * 15500 : v > -9 ? c.brake * 4200 : 0;
-  Fx -= 0.85 * v * sp + 28 * v + (c.surf === 2 ? 1100 * v : c.surf === 1 ? 60 * v : 0);
-  const vxa = Math.max(sp, 4), dir = v >= 0 ? 1 : -1;
-  const af = Math.atan2(c.vy + LA * c.r, vxa) - delta * dir, ar = Math.atan2(c.vy - LB * c.r, vxa);
-  const rr = Fx > 0 ? Math.sqrt(Math.max(0.55, 1 - (Fx / (1.3 * mu * Nr)) ** 2)) : 1;
-  const Fyf = tire(af, Nf, mu, 1), Fyr = tire(ar, Nr, mu, rr * (c.drifting ? 0.62 : 1));
-  c.slipR = Math.abs(ar); c.slipF = Math.abs(af);
-  const cd = Math.cos(delta), Fy = Fyf * cd + Fyr;
-  const ax = Fx / MASS + c.vy * c.r, ay = Fy / MASS - c.vx * c.r;
-  c.ax = Fx / MASS; c.ay = Fy / MASS;
-  c.vx += ax * dt; c.vy += ay * dt; c.r += ((LA * Fyf * cd - LB * Fyr) / IZ) * dt;
-  const k = clamp((sp - 1.5) / 4, 0, 1);
-  if (k < 1) { const rk = (c.vx * Math.tan(delta)) / WB; c.r = c.r * k + rk * (1 - k); c.vy *= 1 - (1 - k) * Math.min(1, dt * 12); }
-  c.r *= 1 - 0.25 * dt;
+  if (c.brake > 0) Fx -= c.drifting ? 1500 : v > 0.8 ? c.brake * 15500 : v > -9 ? c.brake * 4200 : 0;
+  Fx -= 0.85 * v * sp + 28 * v + (grass ? 55 * v : c.surf === 1 ? 15 * v : 0);
+  c.ax = Fx / MASS; c.vx += c.ax * dt;
+  // steering sets the turn rate directly, capped by grip
+  const dir = v >= 0 ? 1 : -1;
+  let rt = -c.steer * rmaxOf(c.vx) * dir * (grass ? 0.85 : 1);
+  if (c.drifting) rt *= 1.35;
+  c.r += (rt - c.r) * Math.min(1, dt * (c.drifting ? 5 : 10));
+  c.delta = Math.atan((c.r * WB) / Math.max(Math.abs(c.vx), 3)) * dir;
+  // sideways slide: normally the tyres grip at once; in a drift the car swings out (capped, never a spin)
+  if (c.drifting && c.vx > 5) { c.vy -= c.vx * c.r * dt * 0.45; const cap = c.vx * 0.6; c.vy = clamp(c.vy, -cap, cap); c.vy *= 1 - Math.min(1, dt * 0.9); c.vx -= Math.abs(c.vy) * 0.25 * dt; }
+  else c.vy *= 1 - Math.min(1, dt * 9);
+  c.ay = c.vx * c.r; c.slipR = Math.atan2(Math.abs(c.vy), Math.max(Math.abs(c.vx), 4)); c.slipF = 0;
   if (c.gas === 0 && Math.abs(c.vx) < 0.25 && c.brake > 0) c.vx = 0;
   const s = Math.sin(c.h), co = Math.cos(c.h);
   c.x += (s * c.vx + co * c.vy) * dt; c.z += (co * c.vx - s * c.vy) * dt; c.h += c.r * dt;
@@ -503,7 +500,7 @@ function drive(c, dt) {
   const off = clamp(line[j] + c.avoid, -W / 2 + 1.4, W / 2 - 1.4), tx = px[j] + nx[j] * off, tz = pz[j] + nz[j] * off;
   const dx = tx - c.x, dz = tz - c.z, s = Math.sin(c.h), co = Math.cos(c.h), fwd = dx * s + dz * co, left = dx * co - dz * s;
   const alpha = Math.atan2(left, fwd), ld = Math.hypot(dx, dz), delta = Math.atan((2 * WB * Math.sin(alpha)) / ld);
-  c.steerT = clamp(-delta / (0.6 / (1 + Math.abs(v) / 24)), -1, 1);
+  c.steerT = clamp(-(Math.max(v, 2) * (2 * Math.sin(alpha)) / ld) / rmaxOf(Math.max(v, 2)), -1, 1);
   let vt = vmax[(c.idx + 3) % n] * c.skill * (c.band || 1);
   if (fwd < 0) vt = 6;
   const err = vt - v;
@@ -693,8 +690,8 @@ function inputs(dt) {
     if (c.done || state === "menu" || window.__tgAuto) { drive(c, dt); return; }
     let st = 0, gas = 0, brk = 0, kb = h.kb;
     if (h.p) {
-      const w = remote.wheel(h.p, RANGE[opt.sens]); let s = w.steer; if (Math.abs(w.angle) < 1.5) s = 0;
-      st = s * (0.55 + 0.45 * Math.abs(s)); gas = h.p.buttons.a ? 1 : 0; brk = h.p.buttons.b ? 1 : 0; h.tilt = w.angle;
+      const w = remote.wheel(h.p, RANGE[opt.sens]); let s = w.ok ? Math.sign(w.steer) * Math.max(0, Math.abs(w.steer) - 3 / RANGE[opt.sens]) / (1 - 3 / RANGE[opt.sens]) : h.sf || 0; h.sf = (h.sf || 0) + (s - (h.sf || 0)) * Math.min(1, dt * 14); s = h.sf;
+      st = s * (0.35 + 0.65 * Math.abs(s)); gas = h.p.buttons.a ? 1 : 0; brk = h.p.buttons.b ? 1 : 0; h.tilt = w.angle;
     }
     if (kb) {
       const L = keys.ArrowLeft || keys.KeyA, Rk = keys.ArrowRight || keys.KeyD;
@@ -721,11 +718,11 @@ function sim(dt) {
     if (state === "race" && !c.air) for (const pd of T.feats.pads) { const d = (c.idx - pd.i + T.n) % T.n; if ((d <= 2 || d >= T.n - 1) && Math.abs(c.lat - pd.lat) < 2.1) { if (c.boostT < 0.8) boostHit(c); c.boostT = Math.max(c.boostT, 1.3); } }
     // drift: tap BRAKE while turning at speed, hold the turn, then straighten out for a boost
     if (c.human && !c.air && state === "race") {
-      if (!c.drifting && raceT - (c.tapAt || -9) < 0.3 && Math.abs(c.steer) > 0.35 && c.vx > 14) { c.drifting = true; c.driftT = 0; c.driftDir = Math.sign(c.steer); c.tapAt = -9; }
+      if (!c.drifting && raceT - (c.tapAt || -9) < 0.3 && Math.abs(c.steer) > 0.45 && c.vx > 15) { c.drifting = true; c.driftT = 0; c.driftDir = Math.sign(c.steer); c.tapAt = -9; }
       if (c.drifting) { c.driftT += dt; if (Math.abs(c.steer) < 0.15 || Math.sign(c.steer) !== c.driftDir || c.vx < 9 || c.surf === 2) { c.drifting = false; if (c.driftT > 0.7 && c.surf !== 2) { c.boostT = Math.max(c.boostT, Math.min(1.5, 0.45 + c.driftT * 0.35)); boostHit(c, true); } } }
     } else if (c.air) c.drifting = false;
     // tyre smoke / dust / drift sparks / boost flames
-    const sp = Math.abs(c.vx), slide = !c.air && ((c.slipR > 0.12 && sp > 6) || (c.gas > 0.9 && sp < 7 && state === "race" && c.human));
+    const sp = Math.abs(c.vx), slide = !c.air && ((c.slipR > 0.1 && sp > 6) || (c.gas > 0.9 && sp < 7 && state === "race" && c.human));
     const s = Math.sin(c.h), co = Math.cos(c.h);
     c.smoke += dt * (c.air ? 0 : c.surf === 2 && sp > 5 ? 30 : slide || c.drifting ? 26 : 0);
     while (c.smoke > 1) { c.smoke--; const side = Math.random() < 0.5 ? 0.9 : -0.9; puff(c.x - s * 1.4 + co * side, c.z - co * 1.4 - s * side, s * c.vx, co * c.vx, c.surf === 2 ? 1 : 0); }
