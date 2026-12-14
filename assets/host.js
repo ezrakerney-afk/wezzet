@@ -53,7 +53,7 @@
     const q = $("x-q").value.trim().toLowerCase();
     const rows = xRows.filter((s) => !q || (s.name + " " + (s.title || "") + " " + (s.about || "") + " " + (s.by || "")).toLowerCase().includes(q));
     $("x-list").replaceChildren(...(rows.length ? rows.map((s) => el("li", {}, el("a", { href: "/host/" + s.name },
-      ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=1", alt: "", loading: "lazy", width: 480, height: 300 })] : []),
+      ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=" + (s.name === "tilt-gp" ? 2 : 1), alt: "", loading: "lazy", width: 480, height: 300 })] : []),
       el("b", { textContent: s.title || s.name }), el("div", { className: "h-url", textContent: "/host/" + s.name }),
       el("p", { textContent: s.about || "" }),
       el("small", { textContent: num(s.views) + (s.views === 1 ? " view" : " views") + (s.by ? " · by " + s.by : "") + " · " + ago($("x-sort").value === "new" ? s.created : s.updated) })))) : [el("li", { className: "h-empty", textContent: q ? "Nothing matches." : "No pages yet. Yours could be the first." })]));
@@ -76,7 +76,7 @@
     const r = await call("explore?remote=1&sort=top");
     const rows = (r.sites || []).sort((a, b) => (b.name === "ping-pong") - (a.name === "ping-pong"));
     $("r-list").replaceChildren(...(rows.length ? rows.map((s) => el("li", {}, el("a", { href: "/host/" + s.name },
-      ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=1", alt: "", loading: "lazy", width: 480, height: 300 })] : []),
+      ...(FEATURED.includes(s.name) ? [el("img", { src: "/assets/host-games/" + s.name + ".jpg?v=" + (s.name === "tilt-gp" ? 2 : 1), alt: "", loading: "lazy", width: 480, height: 300 })] : []),
       el("b", { textContent: s.title || s.name }), el("div", { className: "h-url", textContent: "/host/" + s.name }),
       el("p", { textContent: s.about || "" }),
       el("small", { textContent: num(s.views) + (s.views === 1 ? " view" : " views") + (s.by ? " · by " + s.by : "") })))) : [el("li", { className: "h-empty", textContent: r.error || "No games yet." })]));
