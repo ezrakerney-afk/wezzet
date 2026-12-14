@@ -698,4 +698,14 @@
   <url><loc>https://wezzet.com/faq/phone-remote</loc></url>
   <url><loc>https://wezzet.com/subtitle-sync</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://wezzet.com/faq/subtitle-sync</loc></url>
+  <url><loc>https://wezzet.com/agent-budget</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://wezzet.com/faq/agent-budget</loc></url>
+  <url><loc>https://wezzet.com/chat-jsonl</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://wezzet.com/faq/chat-jsonl</loc></url>
+  <url><loc>https://wezzet.com/rag-chunker</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://wezzet.com/faq/rag-chunker</loc></url>
+  <url><loc>https://wezzet.com/retrieval-bench</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://wezzet.com/faq/retrieval-bench</loc></url>
+  <url><loc>https://wezzet.com/sse-inspector</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://wezzet.com/faq/sse-inspector</loc></url>
 </urlset>

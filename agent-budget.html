@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Cost and Latency Simulator – Retries, Fan-Out and Caching | Wezzet</title>
+<meta name="description" content="Model a sequence of parallel agent calls with retries and cache hits. Compare expected monthly spend, failure rates and tail latency against a no-cache baseline.">
+<link rel="canonical" href="https://wezzet.com/agent-budget">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=7">
+<style>
+main>.wrap{width:94%;max-width:none;margin:auto;padding-block:2rem}
+#lab{overflow-wrap:anywhere}
+#lab .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}
+#lab .bar{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+#lab label{display:grid;gap:.3rem;min-width:0;font-size:.9rem}
+#lab :is(button,input,select,textarea){font:inherit;box-sizing:border-box;color:inherit;background:var(--surface);border:1px solid var(--line-strong);padding:.65rem;border-radius:7px;max-width:100%;min-width:0}
+#lab input[type=number]{width:9rem}
+#lab button,#lab summary{cursor:pointer}
+#lab button:hover{border-color:var(--accent)}
+#lab #run{background:var(--accent);color:var(--accent-ink);font-weight:650}
+#lab textarea{width:100%;height:42vh;min-height:16rem;font:14px/1.55 monospace;resize:vertical;white-space:pre-wrap}
+#lab #status{font-weight:600;color:var(--accent);margin-block:1rem}
+#lab details{padding-block:1rem;border-top:1px solid var(--line)}
+#lab h2{margin:2rem 0 1rem;font-size:1.3rem}
+@media(max-width:760px){#lab .pair{display:block}#lab textarea{height:30vh}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+<h1>Agent budget simulator</h1>
+      <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No sign-up</li><li>No card needed</li><li>Use it as much as you like</li></ul>
+    </div>
+<section id="lab">
+<p>Model a sequence of parallel agent calls with retries and cache hits. Compare expected monthly spend, failure rates and tail latency against a no-cache baseline.</p>
+<div class="bar"><label>Runs per month<input type="number" step="any" id="runs" value="10000"></label><label>Cache hit %<input type="number" step="any" id="hit" value="80"></label><label>First retry wait (ms)<input type="number" step="any" id="backoff" value="500"></label><label>Duration variation ± %<input type="number" step="any" id="jitter" value="25"></label><label>Random seed<input type="number" step="any" id="seed" value="42"></label></div>
+<div class="pair">
+<div><div class="bar"><label>Local UTF-8 file<input type="file" id="file"></label><button id="demo">Load example</button></div>
+<label>JSON array of sequential stages. Prices are USD per million tokens.<textarea spellcheck="false" id="src"></textarea></label>
+<div class="bar"><button id="run">Simulate 5,000 runs</button><button id="clear">Clear</button></div></div>
+<div><div class="bar"><label>Result<select id="view"></select></label><button id="copy">Copy</button><button id="save">Download</button></div>
+<label>Preview<textarea readonly id="out" spellcheck="false"></textarea></label>
+<div id="status" role="status"></div></div></div>
+</section></div>
+    <section class="section related" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/chat-jsonl">Chat fine-tuning JSONL validator</a></li><li><a href="/rag-chunker">RAG chunker playground</a></li><li><a href="/retrieval-bench">Retrieval benchmark (recall@k, MRR, nDCG)</a></li><li><a href="/sse-inspector">LLM SSE stream inspector</a></li><li><a href="/tokens">Token counter</a></li><li><a href="/evals">Evals</a></li></ul>
+    </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/agent-budget">FAQ</a></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script defer src="/assets/agent-budget.js?v=1"></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>
