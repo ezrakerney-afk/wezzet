@@ -276,6 +276,7 @@
     ["sort lines a to z", "/sort-lines", "sort lines a to z sort lines convert"],
     ["spin the wheel", "/wheel", "spin the wheel fun game test calculator"],
     ["split pdf and edit pages", "/split-pdf", "pdf split extract pages delete remove rotate separate cut"],
+    ["sync subtitles (fix srt / vtt timing)", "/subtitle-sync", "subtitle sync srt timing vtt delay subtitle drift resync subtitles subtitle shifter caption timing webvtt subtitles out of sync shift subtitles fix subtitle delay"],
     ["srt to vtt", "/srt-to-vtt", "srt to vtt srt to vtt convert"],
     ["stl to 3mf", "/stl-to-3mf", "stl to 3mf 3d printing convert"],
     ["stl to obj", "/stl-to-obj", "stl to obj 3d model convert"],
