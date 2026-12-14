@@ -21,3 +21,5 @@ Cover images for /host are in assets/host-games/<name>.jpg.
 | tower-game | Tower Building Game by iamkun | https://github.com/iamkun/tower_game | MIT |
 | trust | The Evolution of Trust by Nicky Case | https://github.com/ncase/trust | CC0 (public domain) |
 | we-become-what-we-behold | We Become What We Behold by Nicky Case | https://github.com/ncase/wbwwb | CC0 (public domain) |
+
+- **tilt-gp**: Tilt GP, original phone-steered racing game by Wezzet. Uses three.js r170 (MIT), vendored as three.module.min.js.

@@ -16,7 +16,7 @@
 
   // ---------- screens ----------
   function show(id) { ["join", "pad"].forEach(function (s) { $(s).hidden = s !== id; }); }
-  function status(t) { $("status").textContent = t; }
+  function status(t) { $("status").textContent = t; var w = $("whl-st"); if (w) { var i = document.createElement("i"); i.textContent = "P" + (me.n || "?"); w.replaceChildren(i, document.createTextNode(t)); } }
   function veil(t, btn) { $("veil").hidden = !t; $("veil-t").textContent = t || ""; $("veil-b").hidden = !btn; if (btn) $("veil-b").textContent = btn; }
   $("code").value = code;
   $("name").value = store.get("wz-pad-name") || "";
@@ -170,11 +170,33 @@
         if (!ammo || ammo[0] > 0) { play("shot"); if (navigator.vibrate) navigator.vibrate(28); if (ammo) { ammo[0]--; drawAmmo(); } } else { play("empty"); if (navigator.vibrate) navigator.vibrate(8); }
       } else if (on && navigator.vibrate) navigator.vibrate(6);
     }
-    if (b === "home" && on) recenter();
+    if (b === "home" && on) { recenter(); wn = null; }
   }
   // ---------- screens: "remote" buttons, or "trigger" (whole screen fires) for shooting games ----------
   var layout = "remote", ammo = null;
-  function setLayout(name) { layout = name === "trigger" ? "trigger" : "remote"; pad.classList.toggle("trig", layout === "trigger"); $("trig").hidden = layout !== "trigger"; drawAmmo(); }
+  function setLayout(name) {
+    var was = layout; layout = name === "trigger" || name === "wheel" ? name : "remote";
+    pad.classList.toggle("trig", layout === "trigger"); $("trig").hidden = layout !== "trigger";
+    pad.classList.toggle("whl", layout === "wheel"); $("whl").hidden = layout !== "wheel";
+    if (layout === "wheel" && was !== "wheel") { wn = null; wheelUI(); clearTimeout(setLayout.h); $("whl-h").classList.remove("gone"); setLayout.h = setTimeout(function () { $("whl-h").classList.add("gone"); }, 7000); }
+    drawAmmo();
+  }
+  // ---------- "wheel": racing games. The phone is held sideways like a steering wheel; GAS and BRAKE stay
+  // on the right and left whichever way it is turned (the screen is rotated to match, even with rotation lock).
+  var wn = null, wOff = 0, wLast = "";
+  function wheelUI() {
+    if (layout !== "wheel") return; requestAnimationFrame(wheelUI);
+    if (!q) return;
+    var d = qrot([-q[0], -q[1], -q[2], q[3]], [0, 0, -1]); // down, in the phone's own axes
+    if (Math.hypot(d[0], d[1]) < 0.35) return; // lying flat: keep the last layout
+    var a = Math.atan2(d[0], -d[1]) / D, snap = Math.round(a / 90) * 90, now = performance.now();
+    if (wn === null) wn = snap;
+    else if (Math.abs(wrap(a - wn)) > 80) { if (!wOff) wOff = now; else if (now - wOff > 600) { wn = snap; wOff = 0; } } else wOff = 0;
+    var st = wrap(a - wn), sa = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : +window.orientation || 0;
+    var rot = wrap(-wn - sa), side = Math.abs(rot) === 90, key = rot + "|" + innerWidth + "x" + innerHeight, w = $("whl");
+    if (key !== wLast) { wLast = key; w.style.width = (side ? innerHeight : innerWidth) + "px"; w.style.height = (side ? innerWidth : innerHeight) + "px"; w.style.transform = "translate(-50%,-50%) rotate(" + rot + "deg)"; }
+    $("whl-w").style.transform = "rotate(" + Math.max(-120, Math.min(120, st)).toFixed(1) + "deg)";
+  }
   function drawAmmo() { var a = $("ammo"); if (!a) return; if (!ammo || layout !== "trigger") { a.textContent = ""; return; } var t = ""; for (var i = 0; i < ammo[1]; i++) t += i < ammo[0] ? "▮" : "▯"; a.textContent = t; a.className = "pad-ammo" + (ammo[0] ? "" : " out"); }
   // Volume buttons: phone browsers don't pass them to web pages, but if one ever does, they fire too.
   addEventListener("keydown", function (e) { if (layout === "trigger" && /^(AudioVolume(Up|Down)|VolumeUp|VolumeDown)$/.test(e.key)) { e.preventDefault(); if (!e.repeat) { setBtn("b", true); setTimeout(function () { setBtn("b", false); }, 60); } } });

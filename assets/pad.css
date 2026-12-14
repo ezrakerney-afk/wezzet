@@ -53,3 +53,16 @@ a{color:#f9878f}
 .pad.trig .pad-sys [data-b=one],.pad.trig .pad-sys [data-b=two]{display:none}
 .pad.trig .pad-sys [data-b=minus],.pad.trig .pad-sys [data-b=plus]{width:auto;padding:0 16px;border-radius:99px;font-size:0}
 .pad.trig .pad-sys [data-b=minus]::after{content:"Re-aim";font-size:14px}.pad.trig .pad-sys [data-b=plus]::after{content:"Pause";font-size:14px}
+.pad.whl>:not(#whl){display:none!important}
+.pad-whl{position:fixed;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%);display:flex;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));transition:transform .25s}
+.pad .whl-pedal{flex:1;border-radius:26px;display:grid;place-items:center;font-size:clamp(22px,6vmin,40px);font-weight:900;letter-spacing:.1em;min-width:0}
+.pad .whl-brake{background:#26262b;color:#c8c8cc;flex:.8}
+.pad .whl-gas{background:radial-gradient(circle at 50% 40%,#3a1d20,#211416);color:#f65e68;box-shadow:inset 0 0 0 2px rgba(246,94,104,.35)}
+.pad .whl-pedal.on{background:#f65e68;color:#111;transform:scale(.97)}
+.whl-mid{width:min(34%,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.whl-st{font-size:13px;font-weight:700;color:#c8c8cc;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whl-st i{font-style:normal;display:inline-block;min-width:30px;padding:2px 8px;margin-right:6px;border-radius:99px;background:var(--me,#3a3a40);color:#111;font-weight:800}
+.whl-w{width:min(26vmin,110px);height:min(26vmin,110px);color:#ececef;transition:transform .05s linear}
+.whl-h{font-size:11px;line-height:1.3;color:#a1a1aa;transition:opacity .6s}.whl-h.gone{opacity:0}
+.whl-sys{display:flex;gap:8px}
+.pad .whl-sys button{padding:10px 14px;border-radius:99px;font-size:13px;font-weight:700;background:#2e2e34}

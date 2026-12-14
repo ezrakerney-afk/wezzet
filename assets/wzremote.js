@@ -167,7 +167,7 @@
     else if (d.g === "swing") this._emit("swing", p, { strength: +d.v || 0, x: d.d && d.d[0] || 0, y: d.d && d.d[1] || 0, z: d.d && d.d[2] || 0, up: +d.up || 0, side: +d.side || 0, forward: +d.fwd || 0, twist: +d.twist || 0 });
     else if (d.g === "shake") this._emit("shake", p);
     else if (d.ping != null) { this.room.send({ pong: d.ping }, p.peer); if (d.rtt) p.latency = Math.round(d.rtt / 2); }
-    else if (d.g === "center") { p._ex.x = null; p._ey.x = null; this._emit("recenter", p); }
+    else if (d.g === "center") { p._ex.x = null; p._ey.x = null; p._wn = null; this._emit("recenter", p); }
   };
   // Vibrate a phone (Android; iPhones ignore it). ms can be a pattern array.
   Remote.prototype.rumble = function (p, ms) { if (p && p.peer && this.room) this.room.send({ rumble: ms || 60 }, p.peer); };
@@ -187,6 +187,23 @@
     var c = Math.SQRT1_2, a = [-c, 0, 0, c]; // room axes -> three.js axes
     function m(u, v) { return [u[3] * v[0] + u[0] * v[3] + u[1] * v[2] - u[2] * v[1], u[3] * v[1] - u[0] * v[2] + u[1] * v[3] + u[2] * v[0], u[3] * v[2] + u[0] * v[1] - u[1] * v[0] + u[2] * v[3], u[3] * v[3] - u[0] * v[0] - u[1] * v[1] - u[2] * v[2]]; }
     return m(a, [q.x, q.y, q.z, q.w]);
+  };
+  // Steering wheel: the phone held like a wheel (usually sideways) and tilted left/right, like layout(p, "wheel").
+  // Returns { steer: -1..1 (right = +), angle: degrees from level, ok }. "Level" snaps to the nearest quarter
+  // turn (upright, or sideways either way) and follows a new grip after 0.6 s; Center on the phone re-levels.
+  Remote.prototype.wheel = function (p, range) {
+    var q = p && p.quat, out = { steer: 0, angle: 0, ok: false };
+    if (!q) return out;
+    var x = -q.x, y = -q.y, z = -q.z, w = q.w; // inverse rotation applied to "down" (0,0,-1)
+    var tx = -2 * y, ty = 2 * x; // t = 2 * cross(qv, v) with v = (0,0,-1); rotated v = v + w*t + cross(qv, t)
+    var dx = w * tx - z * ty, dy = w * ty + z * tx;
+    if (Math.hypot(dx, dy) < 0.35) { out.angle = p._wa || 0; out.steer = p._ws || 0; return out; }
+    var a = Math.atan2(dx, -dy) * 180 / Math.PI, snap = Math.round(a / 90) * 90, now = performance.now();
+    var wr = function (v) { return ((v + 540) % 360) - 180; };
+    if (p._wn == null) p._wn = snap;
+    else if (Math.abs(wr(a - p._wn)) > 80) { if (!p._wo) p._wo = now; else if (now - p._wo > 600) { p._wn = snap; p._wo = 0; } } else p._wo = 0;
+    out.angle = p._wa = wr(a - p._wn); out.steer = p._ws = Math.max(-1, Math.min(1, out.angle / (range || 40))); out.ok = true;
+    return out;
   };
   Remote.prototype.setRange = function (deg) { this.range = Math.max(5, Math.min(60, +deg || 22)); };
   Remote.prototype.qr = function (px) {

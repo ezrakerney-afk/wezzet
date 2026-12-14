@@ -42,7 +42,7 @@
     <div class="tool-head"><h1>Phone remote for HTML games</h1>  <ul class="free-line" aria-label="Free to use"><li>0% cost</li><li>No app</li><li>One script</li></ul>
     </div>
     <section class="section mp-doc">
-      <p>Let players use their phones as motion controllers for a game on a nearby computer or TV. They point at the screen, tilt, swing and press buttons, and your game gets it all live. Try it in <a href="/host/ping-pong">Ping Pong</a>, or browse <a href="/host#remote">Phone remote games</a>.</p>
+      <p>Let players use their phones as motion controllers for a game on a nearby computer or TV. They point at the screen, tilt, swing and press buttons, and your game gets it all live. Try it in <a href="/host/tilt-gp">Tilt GP</a> or <a href="/host/ping-pong">Ping Pong</a>, or browse <a href="/host#remote">Phone remote games</a>.</p>
       <h2>Quick start</h2>
       <p>Put this in your game's <code>index.html</code>. A box with a QR code and a 5-letter code appears in the corner. Players scan it, or open <a href="/pad">wezzet.com/pad</a> and type the code.</p>
 <pre><code>&lt;script src="https://wezzet.com/host/remote.js"&gt;&lt;/script&gt;
@@ -116,7 +116,10 @@ remote.say(p, "Score: 12");   // show a line of text on a phone
 remote.sound(p, "hit", 0.8);  // play a sound on the phone itself: "hit" (paddle on ball), "shot",
                               //   "empty", "reload", "ding" (a hit landed), "click"; 2nd value = volume 0..1
 remote.layout(p, "trigger");  // phone screen: "trigger" = the whole screen is the B trigger (shooting
-                              //   games), "remote" = the normal buttons
+                              //   games), "wheel" = held sideways like a steering wheel with GAS (A)
+                              //   and BRAKE (B) pedals (racing games), "remote" = the normal buttons
+remote.wheel(p, 40);          // steering: { steer: -1..1 (right = +), angle: degrees, ok }. 40 = degrees
+                              //   of tilt for full lock. Level snaps to how the phone is held; Center re-levels
 remote.ammo(p, 6, 8);         // show 6 of 8 shots on the phone; it plays "shot" or "empty" itself
                               //   the instant the trigger is pulled, so there's no delay
 remote.showPairing(true);     // open the QR box again (false hides it)

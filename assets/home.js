@@ -201,6 +201,7 @@
     ["phone remote games: use your phone as a controller", "/host#remote", "phone remote games phone as controller use phone as wii remote motion controller gyro point tilt swing party games tv computer play with phone"],
     ["phone remote for html games (code guide)", "/phone-remote", "phone remote api javascript gyroscope deviceorientation devicemotion phone controller for browser game wii remote web qr code pairing webcam body tracking hand tracking camera position"],
     ["phone controller pad", "/pad", "pad phone controller enter code connect phone to game gamepad on phone"],
+    ["tilt gp racing game (phone remote)", "/host/tilt-gp", "racing game race car driving game steer with your phone tilt steering wheel split screen multiplayer free 3d browser game"],
     ["shooting game (phone remote)", "/host/shooting", "shooting gallery target game aim your phone like a light gun free browser game"],
     ["host games", "/host#games", "free browser games to play hosted games"],
     ["ping pong game (phone remote)", "/host/ping-pong", "ping pong table tennis game swing your phone motion controls free browser game"],
