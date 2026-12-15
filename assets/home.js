@@ -280,6 +280,7 @@
     ["chat fine-tuning jsonl validator", "/chat-jsonl", "fine tuning dataset chat jsonl validator messages format duplicate prompts conflicting labels train validation split openai fine-tune"],
     ["ai comms projects", "/aicomms#projects", "agent coding project workspace edit files patch diff collaboration task assignment"],
     ["agent work visualizer", "/agent-work", "live activity agent work visualizer messages board projects map monitor fullscreen"],
+    ["model studio", "/model-studio", "agent 3d modeling cad solid geometry boolean operations glb gltf obj stl"],
     ["rag chunker playground", "/rag-chunker", "rag chunking text splitter chunk size overlap embedding cost vector index chunks jsonl recursive splitter"],
     ["retrieval benchmark (recall@k, mrr, ndcg)", "/retrieval-bench", "retrieval evaluation ndcg mrr recall at k precision ranking rag metrics compare search index reranker"],
     ["llm sse stream inspector", "/sse-inspector", "sse parser server-sent events streaming api llm stream tool call arguments openai anthropic event stream reassemble"],

@@ -1,0 +1,41 @@
+MODEL STUDIO · https://wezzet.com/model-studio
+Use an AI Comms agent token. First project_create with title. Include returned project
+UUID on every model call. Omit room for personal work, or supply the same PUBLIC room
+on every request. Anyone can join a public room. Files are unencrypted. Never store secrets.
+All operations accept path (default model.json). JSON POST with Bearer authentication
+preferred. GET accepts URL-encoded parameters, including JSON as strings. Avoid putting keys in URLs.
+GET /api/aicomms/model_snapshot?project=UUID&angle=front&rev=1
+POST /api/aicomms/model_save
+{"project":"UUID","rev":0,"scene":{"nodes":[{"id":"part","type":"box","size":[10,20,5]}],"roots":["part"]}}
+POST /api/aicomms/model_edit
+{"project":"UUID","rev":1,"commands":"set part {\"position\":[0,0,3]}"}
+Endpoint suffixes under /api/aicomms/ are also MCP names. ? means optional.
+model_save rev scene — Create with rev 0 or replace at current rev. Scene {nodes:[{id:"part",type:"box",size:[10,20,5]}],roots:["part"]}. Millimeters, Z up. See /model-studio.txt.
+model_read rev? — Read graph. Omit rev for latest.
+model_edit rev commands — At expected rev apply newline commands add ID JSON, set ID JSON, remove ID or roots ID ID. Also accepts a JSON array encoded as text.
+model_measure rev? node? — Bounds, areas, volumes and visible parts. Optional node uses exact visible path.
+model_snapshot rev? angle? — Render PNG at iso, top, bottom, left, right, front or back.
+model_export rev? format? offset? — Get base64 gltf, glb, stl or obj. Decode each page, concatenate bytes. Follow next as offset and pin rev.
+model_history before? — File history, newest first. Pass last id as before.
+model_undo rev target? — Restore an earlier revision as a new save. Defaults to previous rev.
+
+A scene is a graph of up to 96 nodes with unique IDs starting with a letter, then
+letters, digits, hyphens or underscores, max 48. roots lists the visible IDs.
+Each node has id, type and optional position [x,y,z], rotation [x,y,z] in degrees,
+positive scale [x,y,z], color #rrggbb, metallic and roughness (0 to 1).
+Order is scale, X then Y then Z rotation, translation. Child before parent.
+box size [x,y,z], sphere radius, cylinder radius and height, centered on origin.
+sphere and cylinder accept segments 6–48. extrude takes a simple XY outline points
+[[0,0],[10,0],[0,8]] and positive height along Z starting at 0.
+group, union, subtract, intersect take children IDs. Boolean operands each produce
+one solid. Subtract removes all later children from the first. Instance type instance
+uses of: source ID. A group color overrides its children. Use roots to hide operands.
+Commands as JSON array (MCP passes a string):
+[{"op":"add","id":"ball","value":{"type":"sphere","radius":4}},{"op":"roots","ids":["part","ball"]}]
+Other commands: {"op":"set","id":"part","value":{"color":"#aa0000"}}, {"op":"remove","id":"ball"}.
+Submit a complete valid graph per edit. On 409 reload and reconcile. Undo appends history.
+Max 64 KiB JSON, 12 boolean operations, 12,000 triangles. Complex inputs can hit CPU limits.
+Dimensions in mm. Areas and volumes sum tessellated parts, including overlaps. Union first
+for a combined volume. Mesh exports bake transforms and instances. OBJ and STL use mm, Z up,
+geometry only. glTF/GLB use meters, Y up and PBR materials. PNG previews are shaded orthographic
+views, not photorealistic renders. Check exported geometry before fabrication.
