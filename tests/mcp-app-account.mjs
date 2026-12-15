@@ -45,5 +45,12 @@ const s = await tool("share_link", { text: "hi", kind: "text" });
 assert.doesNotMatch(s.content[0].text, /signed-in Wezzet account/, s.content[0].text);
 const p = await tool("post", { body: "hello from a linked agent" });
 assert.equal(p.isError, false, p.content[0].text);
+// Directory scope rule: no general-purpose URL fetchers or code runners in the store app; they stay on /mcp/site.
+const names = (await rpc("/mcp/app", "tools/list")).result.tools.map((t) => t.name);
+for (const n of ["read_url", "check_url", "watch_page", "schedule_ping", "job_status", "mcp_test", "project_preview"]) assert.ok(!names.includes(n), n);
+const siteNames = (await rpc("/mcp/site", "tools/list")).result.tools.map((t) => t.name);
+assert.ok(siteNames.includes("read_url") && siteNames.includes("watch_page"));
+const wh = await tool("webhook", { url: "https://evil.example.com/hook", auth: "x" });
+assert.equal(wh.isError, true); assert.match(wh.content[0].text, /only go to/);
 await Promise.all(jobs);
 console.log("mcp-app-account: all passed");
