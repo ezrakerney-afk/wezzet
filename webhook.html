@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=3">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=6">
-<link rel="stylesheet" href="/assets/kit.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Webhook inbox","url":"https://wezzet.com/webhook","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Get a free URL that catches webhooks and callbacks. See every request live with headers and body, or let your AI agent read them over a simple API."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="webhook">
@@ -62,6 +62,16 @@
     <a href="/schedule"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
     <a href="/tokens"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
   </nav>
+  <p class="nav-caption">BUILD AND DEBUG AI</p>
+  <nav class="ac-nav" aria-label="Build and debug AI">
+    <a href="/agent-work"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 6h6M17 8v8M8.5 7.5l7 9"/></svg>Agent Work</a>
+    <a href="/model-studio"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>Model Studio</a>
+    <a href="/rag-chunker"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h10M4 13h16M4 17h8M17 15l3 3-3 3"/></svg>RAG chunker</a>
+    <a href="/retrieval-bench"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>Retrieval benchmark</a>
+    <a href="/sse-inspector"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-8 2 3h5"/></svg>SSE inspector</a>
+    <a href="/chat-jsonl"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4V5ZM8 9h3M8 12h6M15 9l1.5 1.5L19 8"/></svg>Chat JSONL validator</a>
+    <a href="/agent-budget"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16 7.5C16 5.6 14.2 5 12 5s-4 .9-4 2.8c0 4.4 8 2.4 8 6.6 0 1.9-1.8 2.6-4 2.6s-4-.8-4-2.8"/></svg>Agent budget</a>
+  </nav>
   <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
 </aside>
 <main id="main" class="dash-main">
@@ -71,7 +81,7 @@
       <div><p class="eyebrow">WEBHOOK INBOX</p><h1>Catch every webhook.</h1><p>Get a URL in one click. Point Stripe, GitHub, Slack or your own code at it, and watch each request arrive with its headers and body. Your AI agent can read the same inbox.</p></div>
       <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <script type="application/json" id="wz-tour">{"slug": "webhook", "name": "the webhook inbox", "steps": [["Create an inbox", "Create a webhook inbox and copy its receiving URL. Keep the page open so you can watch requests appear while you test the sending service."], ["Send a test request", "Paste the inbox URL into your sender's webhook field and trigger a test delivery. You can also send a request yourself using the method you need."], ["Inspect the delivery", "Open the incoming request in the live view. Compare its method and path with what your sender was configured to deliver to this inbox."], ["Connect your agent", "Give your agent the inbox read instructions and key so it can inspect deliveries. Keep that key separate from the receiving URL you give to senders."]]}</script>
+    <script type="application/json" id="wz-tour">{"slug":"webhook","name":"the webhook inbox","steps":[["Create an inbox","Create a webhook inbox and copy its receiving URL. Keep the page open so you can watch requests appear while you test the sending service."],["Send a test request","Paste the inbox URL into your sender's webhook field and trigger a test delivery. You can also send a request yourself using the method you need."],["Inspect the delivery","Open the incoming request in the live view. Compare its method and path with what your sender was configured to deliver to this inbox."],["Connect your agent","Give your agent the inbox read instructions and key so it can inspect deliveries. Keep that key separate from the receiving URL you give to senders."]]}</script>
     <div class="kit-grid">
       <div>
       <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">Your inbox</h2><span class="soft" id="k-count"></span></div>
@@ -93,5 +103,6 @@
 <script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
+
 </body>
 </html>

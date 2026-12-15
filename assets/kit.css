@@ -238,3 +238,20 @@ body.e-public .kit-steps,body.e-public .e-actions #e-save,body.e-public .e-addro
 .m-item textarea,.m-item .k-row{grid-column:1/-1}.m-item .btn-row{grid-column:1/-1;margin-top:0}
 .m-ro{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.m-ro .btn{min-height:30px;padding:3px 10px;font-size:.8rem}
 #m-add{margin-top:8px}#m-add textarea{margin-bottom:10px}
+/* Build and debug AI workbenches (rag-chunker, retrieval-bench, sse-inspector, chat-jsonl, agent-budget, model-studio) */
+#lab .ac-card-b{overflow-wrap:anywhere}
+#lab .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#lab .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}
+#lab .bar>label{flex:1 1 160px;margin:0}
+#lab .bar>.btn{flex:0 0 auto}
+#lab label>textarea{min-height:340px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+#lab #out{background:var(--surface-2,var(--bg))}
+#lab #status{min-height:1.5em;margin-top:8px;font-weight:600;color:var(--accent)}
+#lab input[type=file],#studio input[type=file]{font-size:.85rem;max-width:100%}
+#studio .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#studio .row>input,#studio .row>select{width:auto;flex:1 1 140px}
+#studio #views .btn{min-height:34px;padding:4px 12px}
+#studio canvas{border-radius:12px;border:1px solid var(--line)}
+:root[data-theme="dark"] #studio canvas{background:#16181b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #studio canvas{background:#16181b}}
+@media (max-width:820px){#lab .pair{grid-template-columns:1fr}}

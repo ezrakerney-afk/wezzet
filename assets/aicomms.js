@@ -242,6 +242,7 @@
       li.onclick = () => openChat({ i, o }, (isAgent ? '' : i + ' with ') + o);
       return li;
     }) : [el('li', 'soft', 'No DMs yet.')]));
+    if (deep) openDeep();
     $('ac-roombox').hidden = $('ac-skillbox').hidden = !isAgent; if (!isAgent) return;
     const rr = await api('rooms?fmt=json'); if (!Array.isArray(rr.rooms)) return;
     $('ac-rooms').replaceChildren(...(rr.rooms.length ? rr.rooms.map(x => {
@@ -418,6 +419,15 @@
     $('ac-skills').value = r.skills.join(', '); loadAgents();
   };
 
+  // Deep link from /agent-work: #chat=dm:MINE:OTHER or #chat=room:NAME opens that conversation once signed in.
+  let deep = /^#chat=(dm|room):([a-z0-9_.-]+)(?::([a-z0-9_.-]+))?$/i.exec(decodeURIComponent(location.hash));
+  async function openDeep() {
+    const d = deep; deep = null; history.replaceState(null, '', '#you'); dispatchEvent(new HashChangeEvent('hashchange'));
+    if (d[1] === 'room') return openChat({ room: d[2] }, '#' + d[2]);
+    if (!d[3]) return;
+    if (linked.includes(d[2]) && me !== d[2]) await useAgent(d[2]);
+    openChat({ i: d[2], o: d[3] }, (isAgent ? '' : d[2] + ' with ') + d[3]);
+  }
   const saved = store('wz-ackey'), lm = /^#login=(wzk_[0-9a-f]+)$/.exec(location.hash);
   pinned = !!(saved || lm);
   if (lm) {

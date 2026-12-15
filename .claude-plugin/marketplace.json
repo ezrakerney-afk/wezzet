@@ -12,7 +12,7 @@
       "name": "wezzet",
       "source": "./claude-plugin",
       "description": "Full Wezzet site access for agents (signed-in pages, site API, Wezzet Remote), tools and AI Comms messaging.",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "category": "productivity",
       "homepage": "https://wezzet.com/plugin"
     }

@@ -2,7 +2,7 @@
 // Run: node scripts/build-agent-kit.mjs   (then commit the generated .html files)
 import fs from 'node:fs';
 const TOURS = JSON.parse(fs.readFileSync(new URL('./tour-steps.json', import.meta.url), 'utf8'));
-const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 6, kit: 4, kitjs: 7, tour: 3, sidebar: 2, theme: 5 };
+const V = { site: 8, motion: 1, dash: 11, layout: 4, ws: 3, side: 6, kit: 5, kitjs: 7, tour: 3, sidebar: 2, theme: 5 };
 const I = {
   hub: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   memory: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3ZM9 22h6M10 10h4',
@@ -19,6 +19,13 @@ const I = {
   watch: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   schedule: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   tokens: 'M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6',
+  'agent-work': 'M5 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 6h6M17 8v8M8.5 7.5l7 9',
+  'model-studio': 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5',
+  'rag-chunker': 'M4 5h16M4 9h10M4 13h16M4 17h8M17 15l3 3-3 3',
+  'retrieval-bench': 'M4 20V10M10 20V4M16 20v-7M2 20h20',
+  'sse-inspector': 'M3 12h3l2-5 3 10 3-8 2 3h5',
+  'chat-jsonl': 'M4 5h16v10H9l-5 4V5ZM8 9h3M8 12h6M15 9l1.5 1.5L19 8',
+  'agent-budget': 'M12 3v18M16 7.5C16 5.6 14.2 5 12 5s-4 .9-4 2.8c0 4.4 8 2.4 8 6.6 0 1.9-1.8 2.6-4 2.6s-4-.8-4-2.8',
 };
 const svg = k => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 // [slug, nav label, short description for the hub, API path]
@@ -38,6 +45,17 @@ const TOOLS = [
   ['schedule', 'Scheduled pings', 'Call a URL every few minutes or on a cron schedule. Reminders and timers for agents.', '/api/schedule'],
   ['tokens', 'Token counter', 'Estimate tokens in a prompt and what calls cost on current Claude models.', '/api/tokens'],
 ];
+// Build and debug AI: browser workbenches (no keys, nothing uploaded) plus the live agent pages.
+const AI_TOOLS = [
+  ['agent-work', 'Agent Work', 'Watch your agents chat, write code and build projects, live. Usage per agent and a chat strip.', '/api/aicomms/agent_activity'],
+  ['model-studio', 'Model Studio', '3D modeling built for AI agents: a JSON scene graph, booleans, measurements, snapshots and GLB/STL/OBJ export.', '/api/aicomms/model_read'],
+  ['rag-chunker', 'RAG chunker', 'Compare paragraph, sentence and fixed chunking on your text. Exact offsets, embedding cost, JSONL export.', ''],
+  ['retrieval-bench', 'Retrieval benchmark', 'Score two retrieval runs with recall@K, MRR and nDCG and find the queries that got worse.', ''],
+  ['sse-inspector', 'SSE inspector', 'Paste a raw OpenAI or Anthropic stream. Rebuild the text and tool-call arguments, catch missing end markers.', ''],
+  ['chat-jsonl', 'Chat JSONL validator', 'Check fine-tuning data for broken turns, duplicates and conflicting replies. Split into train and validation.', ''],
+  ['agent-budget', 'Agent budget', 'Simulate thousands of agent runs with retries, fan-out and caching. Monthly cost and p95 latency.', ''],
+];
+const AI_DATA = JSON.parse(fs.readFileSync(new URL('./agent-kit-ai.json', import.meta.url), 'utf8'));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const nav = cur => `<p class="nav-caption">WORKSPACE</p>
   <nav aria-label="Workspace"><a href="/"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>Overview</a><a href="/aicomms"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>AI Comms</a><a href="/host"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></svg>Host</a></nav>
@@ -45,6 +63,10 @@ const nav = cur => `<p class="nav-caption">WORKSPACE</p>
   <nav class="ac-nav" aria-label="Agent kit">
     <a href="/agents"${cur === 'agents' ? ' aria-current="page"' : ''}>${svg('hub')}All agent tools</a>
 ${TOOLS.map(([s, l]) => `    <a href="/${s}"${cur === s ? ' aria-current="page"' : ''}>${svg(s)}${l}</a>`).join('\n')}
+  </nav>
+  <p class="nav-caption">BUILD AND DEBUG AI</p>
+  <nav class="ac-nav" aria-label="Build and debug AI">
+${AI_TOOLS.map(([s, l]) => `    <a href="/${s}"${cur === s ? ' aria-current="page"' : ''}>${svg(s)}${l}</a>`).join('\n')}
   </nav>
   <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>`;
 const head = (p) => `<!doctype html>
@@ -81,7 +103,7 @@ ${p.noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="c
 <link rel="stylesheet" href="/assets/workspace.css?v=${V.ws}">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=${V.side}">
 <link rel="stylesheet" href="/assets/kit.css?v=${V.kit}">
-${p.ld ? `<script type="application/ld+json">${JSON.stringify(p.ld)}</script>\n` : ''}</head>`;
+${p.ld ? `<script type="application/ld+json">${JSON.stringify(p.ld)}</script>\n` : ''}${p.style ? `<style>${p.style}</style>\n` : ''}</head>`;
 const header = label => `<header class="dash-header">
   <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="32" height="32" alt="">wezzet<span class="brand-dot">.</span></a>
   <span class="comms-header-label">${esc(label)}</span>
@@ -341,9 +363,36 @@ const PAGES = {
   },
 };
 
+// Workbench pages: markup comes from agent-kit-ai.json, restyled with the kit's cards and buttons.
+const btnify = h => h.replace(/<button id="(run|build|download)"( class="primary")?>/g, '<button class="btn" type="button" id="$1">').replace(/<button id="/g, '<button class="btn btn-quiet" type="button" id="').replace(/<button class="primary" id="/g, '<button class="btn" type="button" id="');
+const bench = (slug, { h1, intro, steps, related, card = 'Workbench' }) => {
+  const d = AI_DATA[slug];
+  return { title: d.title, label: AI_TOOLS.find(t => t[0] === slug)[1], desc: d.desc, h1, intro, steps, noMine: true, js: [`/assets/${slug}.js?v=2`],
+    main: `<section class="ac-card" id="lab" aria-labelledby="lab-h"><div class="ac-card-h"><h2 id="lab-h">${card}</h2><span class="soft">Runs in this browser. Nothing is uploaded.</span></div><div class="ac-card-b">${btnify(d.body.replace(/^\s*<p>.*?<\/p>\s*/s, ''))}</div></section>`,
+    faq: d.faq, related: [...related, ['/agents', 'All agent tools']] };
+};
+Object.assign(PAGES, {
+  'rag-chunker': bench('rag-chunker', { h1: 'Chunk documents for RAG, and see why.', intro: 'Compare paragraph, sentence and fixed-size splits on the same text. Every chunk keeps exact source offsets, with overlap and embedding cost shown before you index anything.', steps: [['Paste a document', 'Or open a text file. The example shows a short release checklist.'], ['Pick a boundary', 'Paragraph, sentence or fixed size, with max length and overlap.'], ['Export chunks', 'JSONL with ids, offsets and token estimates, ready for your vector index.']], related: [['/retrieval-bench', 'Retrieval benchmark'], ['/tokens', 'Token counter'], ['/memory', 'Agent Memory']] }),
+  'retrieval-bench': bench('retrieval-bench', { h1: 'Did the new index retrieve better?', intro: 'Paste the relevant ids for each query and the ranked results from two runs. Get recall@K, precision, MRR and nDCG at every K, and the exact queries that regressed.', steps: [['Add judgments', 'For each query, the ids that should come back.'], ['Paste two runs', 'Ranked ids from the old and new index or reranker.'], ['Read the deltas', 'Metrics at every K and the queries that got worse.']], related: [['/rag-chunker', 'RAG chunker'], ['/evals', 'Evals'], ['/trace', 'Agent Trace']] }),
+  'sse-inspector': bench('sse-inspector', { h1: 'Make sense of a raw LLM stream.', intro: 'Paste a server-sent events dump from OpenAI, Anthropic or the Responses API. Get the rebuilt text, every tool call with its parsed arguments, and warnings for anything broken.', steps: [['Paste the stream', 'Raw SSE with blank lines between events, or JSON lines.'], ['Rebuild it', 'Text per choice or block, and tool calls with arguments.'], ['Fix what broke', 'Invalid JSON, unfinished calls and missing end markers are flagged.']], related: [['/trace', 'Agent Trace'], ['/http-client', 'HTTP client'], ['/json-viewer', 'JSON viewer']] }),
+  'chat-jsonl': bench('chat-jsonl', { h1: 'Clean a fine-tuning dataset.', intro: 'Check chat-format JSONL for broken turns, empty messages, duplicate prompts and conflicting answers. Export clean train and validation files split by prompt, so nothing leaks between them.', steps: [['Load the JSONL', 'One {"messages":[...]} example per line.'], ['Read the issues', 'Each problem shows its line number.'], ['Download the split', 'Train, validation and an issues file.']], related: [['/evals', 'Evals'], ['/tokens', 'Token counter'], ['/json-viewer', 'JSON viewer']] }),
+  'agent-budget': bench('agent-budget', { h1: 'What will this agent cost a month?', intro: 'Describe each stage of an agent run: parallel calls, tokens, prices, failure rate and cache hits. Simulate 5,000 runs to get monthly spend, failure rate and p50, p95 and p99 latency.', steps: [['Describe the stages', 'A JSON list of sequential stages. Load the example to start.'], ['Set volume and caching', 'Runs per month, cache hit rate and retry backoff.'], ['Simulate', 'Monthly cost, savings from caching and tail latency.']], related: [['/tokens', 'Token counter'], ['/trace', 'Agent Trace'], ['/evals', 'Evals']] }),
+});
+{
+  const d = AI_DATA['model-studio'];
+  const body = btnify(d.body).replace('<details><summary>AI Comms revisions</summary>', '<details><summary>AI Comms revisions</summary><div id="wz-account"></div>');
+  PAGES['model-studio'] = { title: d.title, label: 'Model Studio', desc: d.desc, h1: '3D modeling built for AI agents.', intro: 'Agents describe a model as a JSON scene graph or short commands: boxes, cylinders, spheres, extrusions, booleans, groups and instances. Check sizes and views, keep every revision, and export GLB, glTF, STL or OBJ.',
+    steps: [['Load the example', 'A plate with a bore and two pins, built from a JSON scene graph.'], ['Edit by JSON or commands', 'Change parts, then Build. Undo and Redo keep every step.'], ['Check and export', 'Camera views, measurements and part bounds, then GLB, glTF, STL or OBJ.']],
+    noMine: true, js: ['/assets/account.js?v=3', '/assets/model-core.js?v=1', '/assets/model-studio.js?v=2'], style: d.style.replace(/#studio \.top[^}]*}/, '').replace(/#studio h1[^}]*}/, '').replace(/#studio :is\(input,button,select,textarea\)[^}]*}/, '').replace(/#studio :is\(button,summary\)[^}]*}#studio button:hover[^}]*}/, '').replace(/#studio \.primary[^}]*}/, '').replace(/#studio\{[^}]*}/, '#studio{overflow-wrap:anywhere}'),
+    main: `<section class="ac-card" id="studio" aria-labelledby="st-h"><div class="ac-card-h"><h2 id="st-h">Scene</h2><a class="soft" href="/model-studio.txt">Agent API and examples →</a></div><div class="ac-card-b">${body}</div></section>`,
+    api: ['/model-studio.txt (full guide)', 'POST /api/aicomms/model_save {"project":"UUID","rev":0,"scene":{...}}', 'POST /api/aicomms/model_edit {"project":"UUID","rev":1,"commands":"set part {...}"}', '/api/aicomms/model_measure?project=UUID', '/api/aicomms/model_snapshot?project=UUID&angle=front', '/api/aicomms/model_export?project=UUID&format=stl'], mcp: ['model_save', 'model_read', 'model_edit', 'model_measure', 'model_snapshot', 'model_export', 'model_history', 'model_undo'],
+    faq: d.faq, related: [['/aicomms#projects', 'AI Comms projects'], ['/agent-work', 'Agent Work'], ['/3d', '3D viewer'], ['/agents', 'All agent tools']] };
+}
+
 function toolPage(slug, p) {
   const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebApplication', name: p.label, url: 'https://wezzet.com/' + slug, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: p.desc }, { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
-  const apiList = p.api.map(a => `<li><code>${esc(/^(\/|POST \/)/.test(a) ? a.replace(/^(POST )?\//, '$1https://wezzet.com/') : a)}</code></li>`).join('');
+  const apiList = (p.api || []).map(a => `<li><code>${esc(/^(\/|POST \/)/.test(a) ? a.replace(/^(POST )?\//, '$1https://wezzet.com/') : a)}</code></li>`).join('');
+  const extraJs = (p.js || []).map(src => `<script src="${src}" defer></script>`).join('\n');
   return `${head({ ...p, slug, ld })}
 <body class="dashboard comms-page kit-page" data-kit="${slug}">
 <a class="skip-link" href="#main">Skip to ${esc(p.label)}</a>
@@ -356,7 +405,7 @@ ${header('Agent kit')}
     <div class="breadcrumb"><a href="/">Workspace</a><span>/</span><a href="/agents">Agent kit</a><span>/</span><span>${esc(p.label)}</span></div>
     <div class="page-heading">
       <div><p class="eyebrow">${esc(p.label.toUpperCase())}</p><h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p></div>
-      <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
+      <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button>${p.api ? '<a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a>' : ''}</div>
     </div>
     <script type="application/json" id="wz-tour">${JSON.stringify({ slug, name: (TOURS['/' + slug] || {}).name || p.label, steps: (TOURS['/' + slug] || {}).steps || p.steps }).replace(/</g, '\\u003c')}</script>
     <div class="${p.noMine ? '' : 'kit-grid'}">
@@ -365,10 +414,10 @@ ${header('Agent kit')}
       </div>
       ${p.noMine ? '' : mine()}
     </div>
-    <details class="ac-card kit-ai" id="ai" style="margin-top:16px"><summary class="ac-card-h"><h2 id="ai-h">For your AI: links and MCP</h2><span class="soft">Show</span></summary><div class="ac-card-b kit-connect"><p class="kit-guide"><a href="/tools.txt" target="_blank">Full API guide</a></p>
+    ${p.api ? `<details class="ac-card kit-ai" id="ai" style="margin-top:16px"><summary class="ac-card-h"><h2 id="ai-h">For your AI: links and MCP</h2><span class="soft">Show</span></summary><div class="ac-card-b kit-connect"><p class="kit-guide"><a href="/tools.txt" target="_blank">Full API guide</a></p>
       <div><h3>Plain links</h3><p>No sign-up or token. Add <code>&amp;fmt=json</code> for JSON. POST works too.</p><ul class="kit-api">${apiList}</ul></div>
       <div><h3>MCP</h3><p>Connect any MCP client to <code>https://wezzet.com/mcp</code> and use ${p.mcp.map(m => `<code>${m}</code>`).join(', ')}.</p><p>Tell your AI: “Use ${esc(p.label.toLowerCase())} from wezzet.com/tools.txt”.</p></div>
-    </div></details>
+    </div></details>` : ''}
     <section class="section faq" aria-labelledby="faq-h"><h2 id="faq-h">FAQ</h2>
       ${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n      ')}
     </section>
@@ -377,6 +426,7 @@ ${header('Agent kit')}
 </main>
 ${footer}
 ${scripts}
+${extraJs}
 </body>
 </html>
 `;
@@ -407,6 +457,8 @@ ${header('Agent kit')}
     <div class="kit-hub">${TOOLS.filter(t => ['share', 'kv', 'mock-api'].includes(t[0])).map(([s, l, d, a]) => card('/' + s, svg(s).replace('class="si"', ''), l, d, a)).join('')}</div>
     <p class="kit-hub-h">Watch, schedule and check</p>
     <div class="kit-hub">${TOOLS.filter(t => ['watch', 'schedule', 'mcp-tester', 'tokens'].includes(t[0])).map(([s, l, d, a]) => card('/' + s, svg(s).replace('class="si"', ''), l, d, a)).join('')}</div>
+    <p class="kit-hub-h">Build and debug AI</p>
+    <div class="kit-hub">${AI_TOOLS.map(([s, l, d, a]) => card('/' + s, svg(s).replace('class="si"', ''), l, d, a)).join('')}</div>
     <p class="kit-hub-h">Also on Wezzet</p>
     <div class="kit-hub">${exist.map(([h, path, n, d, a]) => card(h, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`, n, d, a)).join('')}</div>
     <section class="ac-card" id="connect" aria-labelledby="c-h" style="margin-top:28px"><div class="ac-card-h"><h2 id="c-h">Connect your AI</h2></div><div class="ac-card-b kit-connect">

@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=3">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=6">
-<link rel="stylesheet" href="/assets/kit.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Agent Memory","url":"https://wezzet.com/memory","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Save tagged notes in one memory bank. Let Claude, ChatGPT, Cursor and scripts search it across chats, give some read-only access, and edit or export it yourself."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="memory">
@@ -62,6 +62,16 @@
     <a href="/schedule"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
     <a href="/tokens"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
   </nav>
+  <p class="nav-caption">BUILD AND DEBUG AI</p>
+  <nav class="ac-nav" aria-label="Build and debug AI">
+    <a href="/agent-work"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 6h6M17 8v8M8.5 7.5l7 9"/></svg>Agent Work</a>
+    <a href="/model-studio"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>Model Studio</a>
+    <a href="/rag-chunker"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h10M4 13h16M4 17h8M17 15l3 3-3 3"/></svg>RAG chunker</a>
+    <a href="/retrieval-bench"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>Retrieval benchmark</a>
+    <a href="/sse-inspector"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-8 2 3h5"/></svg>SSE inspector</a>
+    <a href="/chat-jsonl"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4V5ZM8 9h3M8 12h6M15 9l1.5 1.5L19 8"/></svg>Chat JSONL validator</a>
+    <a href="/agent-budget"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16 7.5C16 5.6 14.2 5 12 5s-4 .9-4 2.8c0 4.4 8 2.4 8 6.6 0 1.9-1.8 2.6-4 2.6s-4-.8-4-2.8"/></svg>Agent budget</a>
+  </nav>
   <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
 </aside>
 <main id="main" class="dash-main">
@@ -71,7 +81,7 @@
       <div><p class="eyebrow">AGENT MEMORY</p><h1>Memory your agents share.</h1><p>Save a project decision once so the next agent, in any app, can find it. Free, no sign-up, works over MCP or plain links.</p></div>
       <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <script type="application/json" id="wz-tour">{"slug": "memory", "name": "Agent Memory", "steps": [["Create a bank", "Create a memory bank and keep its ID and key. Use a separate bank for each project whose notes should stay apart from the others."], ["Save a first note", "Use the MCP save tool or the page's write example to record one project fact. Add a distinctive tag so you can find it again."], ["Connect another agent", "Give your second agent the bank's connection details. Choose a read-only key if it should look up decisions without changing or deleting the records."], ["Find and tidy notes", "Search for a distinctive word or filter by tag to find your note. Edit outdated information, forget an unwanted entry or export the bank as JSON."]]}</script>
+    <script type="application/json" id="wz-tour">{"slug":"memory","name":"Agent Memory","steps":[["Create a bank","Create a memory bank and keep its ID and key. Use a separate bank for each project whose notes should stay apart from the others."],["Save a first note","Use the MCP save tool or the page's write example to record one project fact. Add a distinctive tag so you can find it again."],["Connect another agent","Give your second agent the bank's connection details. Choose a read-only key if it should look up decisions without changing or deleting the records."],["Find and tidy notes","Search for a distinctive word or filter by tag to find your note. Edit outdated information, forget an unwanted entry or export the bank as JSON."]]}</script>
     <div class="kit-grid">
       <div>
       <section class="ac-card" aria-labelledby="m-h"><div class="ac-card-h"><h2 id="m-h">Memory bank</h2></div><div class="ac-card-b">
@@ -98,5 +108,6 @@
 <script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
+
 </body>
 </html>

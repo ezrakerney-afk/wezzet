@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Retrieval benchmark FAQ | Wezzet</title>
-<meta name="description" content="Answers to common questions about Retrieval benchmark on Wezzet: How do I compare two indexes?; How are metrics averaged?; What does nDCG measure?...">
+<title>Did the new index retrieve better? FAQ | Wezzet</title>
+<meta name="description" content="Answers to common questions about Did the new index retrieve better? on Wezzet: How do I compare two indexes?; How are metrics averaged?; What does...">
 <link rel="canonical" href="https://wezzet.com/faq/retrieval-bench">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wezzet">
-<meta property="og:title" content="Retrieval benchmark FAQ | Wezzet">
+<meta property="og:title" content="Did the new index retrieve better? FAQ | Wezzet">
 <meta property="og:url" content="https://wezzet.com/faq/retrieval-bench">
 <meta property="og:image" content="https://wezzet.com/assets/og/site.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/skin.css?v=7">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","url":"https://wezzet.com/faq/retrieval-bench","name":"Retrieval benchmark FAQ","mainEntity":[{"@type":"Question","name":"How do I compare two indexes?","acceptedAnswer":{"@type":"Answer","text":"Use a for baseline IDs and b for candidate IDs in rank order. Include b on every row or omit it throughout. Use strings for IDs."}},{"@type":"Question","name":"How are metrics averaged?","acceptedAnswer":{"@type":"Answer","text":"Each row counts equally. Hit is any match, reciprocal rank uses the first match, and recall divides found IDs by all distinct relevant IDs. Precision divides hits by K even for short lists."}},{"@type":"Question","name":"What does nDCG measure?","acceptedAnswer":{"@type":"Answer","text":"Binary relevance discounted by log2(rank + 1), normalized to the best possible order at K. Only the first occurrence of a result can earn credit."}},{"@type":"Question","name":"What counts as a regression?","acceptedAnswer":{"@type":"Answer","text":"A lower candidate nDCG at your selected K. Inspect both lists and missed IDs in the per-query file."}},{"@type":"Question","name":"Does my input leave this tab?","acceptedAnswer":{"@type":"Answer","text":"No. Processing happens locally. Only copy or download results you intend to keep."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Retrieval benchmark","item":"https://wezzet.com/retrieval-bench"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://wezzet.com/faq/retrieval-bench"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","url":"https://wezzet.com/faq/retrieval-bench","name":"Did the new index retrieve better? FAQ","mainEntity":[{"@type":"Question","name":"How do I compare two indexes?","acceptedAnswer":{"@type":"Answer","text":"Use a for baseline IDs and b for candidate IDs in rank order. Include b on every row or omit it throughout. Use strings for IDs."}},{"@type":"Question","name":"How are metrics averaged?","acceptedAnswer":{"@type":"Answer","text":"Each row counts equally. Hit is any match, reciprocal rank uses the first match, and recall divides found IDs by all distinct relevant IDs. Precision divides hits by K even for short lists."}},{"@type":"Question","name":"What does nDCG measure?","acceptedAnswer":{"@type":"Answer","text":"Binary relevance discounted by log2(rank + 1), normalized to the best possible order at K. Only the first occurrence of a result can earn credit."}},{"@type":"Question","name":"What counts as a regression?","acceptedAnswer":{"@type":"Answer","text":"A lower candidate nDCG at your selected K. Inspect both lists and missed IDs in the per-query file."}},{"@type":"Question","name":"Does my input leave this tab?","acceptedAnswer":{"@type":"Answer","text":"No. Processing happens locally. Only copy or download results you intend to keep."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Did the new index retrieve better?","item":"https://wezzet.com/retrieval-bench"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://wezzet.com/faq/retrieval-bench"}]}]}</script>
 </head>
 <body>
 <header class="site-header">
@@ -37,8 +37,8 @@
 
 <main data-faq>
   <div class="wrap">
-    <p style="margin:0 0 8px;font-size:.9rem"><a href="/retrieval-bench">&larr; Back to Retrieval benchmark</a></p>
-    <h1>Retrieval benchmark FAQ</h1>
+    <p style="margin:0 0 8px;font-size:.9rem"><a href="/retrieval-bench">&larr; Back to Did the new index retrieve better?</a></p>
+    <h1>Did the new index retrieve better? FAQ</h1>
     <section class="section faq" aria-label="Questions" style="margin-top:28px">
       <details><summary>How do I compare two indexes?</summary><p>Use a for baseline IDs and b for candidate IDs in rank order. Include b on every row or omit it throughout. Use strings for IDs.</p></details>
       <details><summary>How are metrics averaged?</summary><p>Each row counts equally. Hit is any match, reciprocal rank uses the first match, and recall divides found IDs by all distinct relevant IDs. Precision divides hits by K even for short lists.</p></details>
@@ -46,7 +46,7 @@
       <details><summary>What counts as a regression?</summary><p>A lower candidate nDCG at your selected K. Inspect both lists and missed IDs in the per-query file.</p></details>
       <details><summary>Does my input leave this tab?</summary><p>No. Processing happens locally. Only copy or download results you intend to keep.</p></details>
     </section>
-    <div class="row-actions"><a class="btn" href="/retrieval-bench">Open Retrieval benchmark</a></div>
+    <div class="row-actions"><a class="btn" href="/retrieval-bench">Open Did the new index retrieve better?</a></div>
   </div>
 </main>
 

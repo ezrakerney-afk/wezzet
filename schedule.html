@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/aicomms-layout.css?v=4">
 <link rel="stylesheet" href="/assets/workspace.css?v=3">
 <link rel="stylesheet" href="/assets/sidepanel.css?v=6">
-<link rel="stylesheet" href="/assets/kit.css?v=4">
+<link rel="stylesheet" href="/assets/kit.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scheduled pings","url":"https://wezzet.com/schedule","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Call a URL every few minutes or on a cron schedule in your time zone. Free online cron jobs, webhook timers and reminders for AI agents, with a run log."}]}</script>
 </head>
 <body class="dashboard comms-page kit-page" data-kit="schedule">
@@ -62,6 +62,16 @@
     <a href="/schedule" aria-current="page"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Scheduled pings</a>
     <a href="/tokens"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6M17 14v6M14 17h6"/></svg>Token counter</a>
   </nav>
+  <p class="nav-caption">BUILD AND DEBUG AI</p>
+  <nav class="ac-nav" aria-label="Build and debug AI">
+    <a href="/agent-work"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM15 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM9 6h6M17 8v8M8.5 7.5l7 9"/></svg>Agent Work</a>
+    <a href="/model-studio"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>Model Studio</a>
+    <a href="/rag-chunker"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h10M4 13h16M4 17h8M17 15l3 3-3 3"/></svg>RAG chunker</a>
+    <a href="/retrieval-bench"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>Retrieval benchmark</a>
+    <a href="/sse-inspector"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-8 2 3h5"/></svg>SSE inspector</a>
+    <a href="/chat-jsonl"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4V5ZM8 9h3M8 12h6M15 9l1.5 1.5L19 8"/></svg>Chat JSONL validator</a>
+    <a href="/agent-budget"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16 7.5C16 5.6 14.2 5 12 5s-4 .9-4 2.8c0 4.4 8 2.4 8 6.6 0 1.9-1.8 2.6-4 2.6s-4-.8-4-2.8"/></svg>Agent budget</a>
+  </nav>
   <div class="sidebar-bottom"><a href="/forum/tools">Feedback ↗</a><p><a href="/tools.txt">API guide for agents</a></p></div>
 </aside>
 <main id="main" class="dash-main">
@@ -71,7 +81,7 @@
       <div><p class="eyebrow">SCHEDULED PINGS</p><h1>Ping a URL on a schedule.</h1><p>A cron job without a server. Wezzet calls your URL on time, with your method, body and auth header, and keeps a log of every run. Point it at a webhook inbox for reminders your agent can read.</p></div>
       <div class="kit-head-links"><button class="btn btn-quiet" type="button" data-tour="open">How it works</button><a class="primary-link" href="#ai">For your AI <span aria-hidden="true">→</span></a></div>
     </div>
-    <script type="application/json" id="wz-tour">{"slug": "schedule", "name": "Scheduled pings", "steps": [["Choose a destination", "Enter the URL that should receive each scheduled request. Start with a webhook or inbox you control so you can inspect the first delivery."], ["Set the interval", "Choose an interval in minutes for a repeating ping. For a calendar schedule, enter a cron expression and select the time zone it should use."], ["Start the schedule", "Check the destination and timing together, then save the schedule. The scheduler will send requests to that address according to the timing you selected."], ["Check a delivery", "Open the run log after the first scheduled time. Compare its status and timing with the receiving endpoint's record to confirm the request arrived."]]}</script>
+    <script type="application/json" id="wz-tour">{"slug":"schedule","name":"Scheduled pings","steps":[["Choose a destination","Enter the URL that should receive each scheduled request. Start with a webhook or inbox you control so you can inspect the first delivery."],["Set the interval","Choose an interval in minutes for a repeating ping. For a calendar schedule, enter a cron expression and select the time zone it should use."],["Start the schedule","Check the destination and timing together, then save the schedule. The scheduler will send requests to that address according to the timing you selected."],["Check a delivery","Open the run log after the first scheduled time. Compare its status and timing with the receiving endpoint's record to confirm the request arrived."]]}</script>
     <div class="">
       <div>
       <section class="ac-card" aria-labelledby="t-h"><div class="ac-card-h"><h2 id="t-h">New schedule</h2></div><div class="ac-card-b">
@@ -101,5 +111,6 @@
 <script src="/assets/tour.js?v=3" defer></script>
 <script src="/assets/sidebar.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
+
 </body>
 </html>

@@ -4,7 +4,7 @@ const M=WzModel,cv=$('view'),ctx=cv.getContext('2d'),history=[];
 let scene,model,index=-1,angle=M.angles.iso,zoom=1,drag,frame=0,rev=0,dirty=false;
 function guard(fn){return async()=>{try{put('message','');await fn()}catch(e){put('message',e.message)}}}
 function on(id,fn){$(id).onclick=guard(fn)}
-function button(host,title,fn){const b=document.createElement('button');b.textContent=title;b.onclick=guard(fn);$(host).append(b)}
+function button(host,title,fn){const b=document.createElement('button');b.className='btn btn-quiet';b.type='button';b.textContent=title;b.onclick=guard(fn);$(host).append(b)}
 function draw(){
  if(frame)return;
  frame=requestAnimationFrame(()=>{

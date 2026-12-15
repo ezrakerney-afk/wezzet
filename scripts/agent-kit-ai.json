@@ -1,0 +1,174 @@
+{
+ "agent-budget": {
+  "title": "Agent Cost and Latency Simulator \u2013 Retries, Fan-Out and Caching",
+  "desc": "Model a sequence of parallel agent calls with retries and cache hits. Compare expected monthly spend, failure rates and tail latency against a no-cache baseline.",
+  "body": "\n<p>Model a sequence of parallel agent calls with retries and cache hits. Compare expected monthly spend, failure rates and tail latency against a no-cache baseline.</p>\n<div class=\"bar\"><label>Runs per month<input type=\"number\" step=\"any\" id=\"runs\" value=\"10000\"></label><label>Cache hit %<input type=\"number\" step=\"any\" id=\"hit\" value=\"80\"></label><label>First retry wait (ms)<input type=\"number\" step=\"any\" id=\"backoff\" value=\"500\"></label><label>Duration variation \u00b1 %<input type=\"number\" step=\"any\" id=\"jitter\" value=\"25\"></label><label>Random seed<input type=\"number\" step=\"any\" id=\"seed\" value=\"42\"></label></div>\n<div class=\"pair\">\n<div><div class=\"bar\"><label>Local UTF-8 file<input type=\"file\" id=\"file\"></label><button id=\"demo\">Load example</button></div>\n<label>JSON array of sequential stages. Prices are USD per million tokens.<textarea spellcheck=\"false\" id=\"src\"></textarea></label>\n<div class=\"bar\"><button id=\"run\">Simulate 5,000 runs</button><button id=\"clear\">Clear</button></div></div>\n<div><div class=\"bar\"><label>Result<select id=\"view\"></select></label><button id=\"copy\">Copy</button><button id=\"save\">Download</button></div>\n<label>Preview<textarea readonly id=\"out\" spellcheck=\"false\"></textarea></label>\n<div id=\"status\" role=\"status\"></div></div></div>\n",
+  "faq": [
+   [
+    "How are stages scheduled?",
+    "Stages run in order. Parallel calls start together and the stage waits for the slowest. A failed stage stops later stages."
+   ],
+   [
+    "How do retries work?",
+    "Failures are independent. Each failed attempt consumes its full budget and duration. Retry waits double each time. No queue or rate limits are modeled."
+   ],
+   [
+    "Where do the prices come from?",
+    "Example prices are illustrative. Replace them with your own per-million-token prices. Each attempt independently has the specified chance to bill cached input at cacheRate."
+   ],
+   [
+    "What do the percentiles include?",
+    "All simulated runs, including failed runs. Duration is time to first token plus output divided by throughput, scaled by uniform variation. Repeat with a different seed to assess sampling noise."
+   ],
+   [
+    "Does my input leave this tab?",
+    "No. Processing happens locally. Only copy or download results you intend to keep."
+   ]
+  ],
+  "style": ""
+ },
+ "chat-jsonl": {
+  "title": "Chat Fine-Tuning JSONL Validator and Dataset Splitter",
+  "desc": "Check text-only fine-tuning examples for broken turns, duplicates and conflicting replies. Export clean training and validation files grouped by prompt.",
+  "body": "\n<p>Check text-only fine-tuning examples for broken turns, duplicates and conflicting replies. Export clean training and validation files grouped by prompt.</p>\n<div class=\"bar\"><label>Validation %<input type=\"number\" step=\"any\" id=\"hold\" value=\"20\"></label><label>Max estimated tokens<input type=\"number\" step=\"any\" id=\"limit\" value=\"8192\"></label><label>Characters per token<input type=\"number\" step=\"any\" id=\"ratio\" value=\"4\"></label></div>\n<div class=\"pair\">\n<div><div class=\"bar\"><label>Local UTF-8 file<input type=\"file\" id=\"file\"></label><button id=\"demo\">Load example</button></div>\n<label>One messages object per line<textarea spellcheck=\"false\" id=\"src\"></textarea></label>\n<div class=\"bar\"><button id=\"run\">Check dataset</button><button id=\"clear\">Clear</button></div></div>\n<div><div class=\"bar\"><label>Result<select id=\"view\"></select></label><button id=\"copy\">Copy</button><button id=\"save\">Download</button></div>\n<label>Preview<textarea readonly id=\"out\" spellcheck=\"false\"></textarea></label>\n<div id=\"status\" role=\"status\"></div></div></div>\n",
+  "faq": [
+   [
+    "What format passes?",
+    "Each object must contain only messages. An optional system message precedes alternating user and assistant text turns, ending with assistant. Extra keys are rejected."
+   ],
+   [
+    "What is quarantined?",
+    "Malformed rows, oversize examples, repeated copies and every row in a group with conflicting final answers. Whitespace at each message edge is ignored for comparisons."
+   ],
+   [
+    "How is the split made?",
+    "A deterministic hash of all turns before the final answer assigns each prompt to a partition. Small datasets may miss the target percentage."
+   ],
+   [
+    "Does this guarantee provider acceptance?",
+    "No. This is a conservative text-only profile. Length estimates use message content only and omit formatting overhead."
+   ],
+   [
+    "Does my input leave this tab?",
+    "No. Processing happens locally. Only copy or download results you intend to keep."
+   ]
+  ],
+  "style": ""
+ },
+ "rag-chunker": {
+  "title": "RAG Chunker Playground \u2013 Compare Overlap and Estimate Embedding Cost",
+  "desc": "Compare paragraph, sentence and fixed splits on the same text. Inspect source offsets, estimate embedding spend and export retrieval-ready JSONL.",
+  "body": "\n<p>Compare paragraph, sentence and fixed splits on the same text. Inspect source offsets, estimate embedding spend and export retrieval-ready JSONL.</p>\n<div class=\"bar\"><label>Boundary<select id=\"mode\"><option>Paragraph</option><option>Sentence</option><option>Fixed</option></select></label><label>Max characters<input type=\"number\" step=\"any\" id=\"size\" value=\"200\"></label><label>Overlap characters<input type=\"number\" step=\"any\" id=\"overlap\" value=\"32\"></label><label>Characters per token<input type=\"number\" step=\"any\" id=\"ratio\" value=\"4\"></label><label>USD per million tokens<input type=\"number\" step=\"any\" id=\"price\" value=\"0.1\"></label></div>\n<div class=\"pair\">\n<div><div class=\"bar\"><label>Local UTF-8 file<input type=\"file\" id=\"file\"></label><button id=\"demo\">Load example</button></div>\n<label>Source document<textarea spellcheck=\"false\" id=\"src\"></textarea></label>\n<div class=\"bar\"><button id=\"run\">Split document</button><button id=\"clear\">Clear</button></div></div>\n<div><div class=\"bar\"><label>Result<select id=\"view\"></select></label><button id=\"copy\">Copy</button><button id=\"save\">Download</button></div>\n<label>Preview<textarea readonly id=\"out\" spellcheck=\"false\"></textarea></label>\n<div id=\"status\" role=\"status\"></div></div></div>\n",
+  "faq": [
+   [
+    "How are offsets measured?",
+    "Zero-based Unicode code points, end exclusive, after normalizing newlines to LF."
+   ],
+   [
+    "Is token usage exact?",
+    "No. Each chunk length is divided by your characters-per-token assumption and rounded up. Calibrate it on representative text."
+   ],
+   [
+    "Where do chunks break?",
+    "Variable splits prefer the last matching separator in the latter half of the window. Long runs fall back to a hard cut. Sentence mode uses punctuation followed by whitespace."
+   ],
+   [
+    "What is repeated text?",
+    "The extra characters sent for embedding because adjacent windows overlap. Compare the three strategies in the report."
+   ],
+   [
+    "Does my input leave this tab?",
+    "No. Processing happens locally. Only copy or download results you intend to keep."
+   ]
+  ],
+  "style": ""
+ },
+ "retrieval-bench": {
+  "title": "Retrieval Evaluation \u2013 Recall@K, MRR and nDCG for RAG",
+  "desc": "Compare two ranked result sets against known relevant IDs. Find queries that regress and see how changing K affects retrieval quality.",
+  "body": "\n<p>Compare two ranked result sets against known relevant IDs. Find queries that regress and see how changing K affects retrieval quality.</p>\n<div class=\"bar\"><label>Top K<input type=\"number\" step=\"any\" id=\"k\" value=\"3\"></label></div>\n<div class=\"pair\">\n<div><div class=\"bar\"><label>Local UTF-8 file<input type=\"file\" id=\"file\"></label><button id=\"demo\">Load example</button></div>\n<label>JSONL with query, relevant, a and optional b arrays of IDs<textarea spellcheck=\"false\" id=\"src\"></textarea></label>\n<div class=\"bar\"><button id=\"run\">Score rankings</button><button id=\"clear\">Clear</button></div></div>\n<div><div class=\"bar\"><label>Result<select id=\"view\"></select></label><button id=\"copy\">Copy</button><button id=\"save\">Download</button></div>\n<label>Preview<textarea readonly id=\"out\" spellcheck=\"false\"></textarea></label>\n<div id=\"status\" role=\"status\"></div></div></div>\n",
+  "faq": [
+   [
+    "How do I compare two indexes?",
+    "Use a for baseline IDs and b for candidate IDs in rank order. Include b on every row or omit it throughout. Use strings for IDs."
+   ],
+   [
+    "How are metrics averaged?",
+    "Each row counts equally. Hit is any match, reciprocal rank uses the first match, and recall divides found IDs by all distinct relevant IDs. Precision divides hits by K even for short lists."
+   ],
+   [
+    "What does nDCG measure?",
+    "Binary relevance discounted by log2(rank + 1), normalized to the best possible order at K. Only the first occurrence of a result can earn credit."
+   ],
+   [
+    "What counts as a regression?",
+    "A lower candidate nDCG at your selected K. Inspect both lists and missed IDs in the per-query file."
+   ],
+   [
+    "Does my input leave this tab?",
+    "No. Processing happens locally. Only copy or download results you intend to keep."
+   ]
+  ],
+  "style": ""
+ },
+ "sse-inspector": {
+  "title": "LLM SSE Stream Parser \u2013 Reassemble Text and Tool Calls",
+  "desc": "Rebuild streamed text and function arguments from raw event dumps. Find invalid JSON, unfinished calls and missing end markers without replaying requests.",
+  "body": "\n<p>Rebuild streamed text and function arguments from raw event dumps. Find invalid JSON, unfinished calls and missing end markers without replaying requests.</p>\n<div class=\"bar\"><label>Framing<select id=\"kind\"><option>SSE</option><option>JSONL</option></select></label></div>\n<div class=\"pair\">\n<div><div class=\"bar\"><label>Local UTF-8 file<input type=\"file\" id=\"file\"></label><button id=\"demo\">Load example</button></div>\n<label>Raw SSE body with blank lines between events<textarea spellcheck=\"false\" id=\"src\"></textarea></label>\n<div class=\"bar\"><button id=\"run\">Inspect stream</button><button id=\"clear\">Clear</button></div></div>\n<div><div class=\"bar\"><label>Result<select id=\"view\"></select></label><button id=\"copy\">Copy</button><button id=\"save\">Download</button></div>\n<label>Preview<textarea readonly id=\"out\" spellcheck=\"false\"></textarea></label>\n<div id=\"status\" role=\"status\"></div></div></div>\n",
+  "faq": [
+   [
+    "Which chunks can I reconstruct?",
+    "Chat Completions choices, Responses output text and function argument deltas, and Anthropic text and input JSON deltas. Other events remain in the timeline."
+   ],
+   [
+    "Can I use a JSONL log?",
+    "Yes. Choose JSONL for one payload per line. Use one request per run so choice and block IDs stay distinct."
+   ],
+   [
+    "How are events separated?",
+    "SSE blank lines end events. Multiple data fields join with a newline. Comments are ignored and an unterminated last block is inspected with a warning."
+   ],
+   [
+    "Are tool calls executed?",
+    "No. The inspector joins argument fragments and parses JSON for inspection only. It does not validate a function schema."
+   ],
+   [
+    "Does my input leave this tab?",
+    "No. Processing happens locally. Only copy or download results you intend to keep."
+   ]
+  ],
+  "style": ""
+ },
+ "model-studio": {
+  "title": "Model Studio \u2013 3D Modeling for AI Agents",
+  "desc": "Build editable 3D scenes with JSON or text commands. Inspect dimensions, compare camera views and export glTF, GLB, STL or OBJ.",
+  "body": "<div class=\"split\">\n<section>\n<div class=\"row\" id=\"views\"></div>\n<canvas width=\"720\" height=\"720\" id=\"view\" aria-label=\"Model viewport. Drag to rotate, scroll to zoom, or choose an angle above.\"></canvas>\n<div class=\"row\"><strong id=\"summary\"></strong><button id=\"fit\">Fit</button><button id=\"plus\">+</button><button id=\"minus\">\u2212</button></div>\n<div class=\"row\"><select id=\"format\" aria-label=\"Export format\"><option>GLB</option><option>glTF</option><option>OBJ</option><option>STL</option><option>PNG</option><option>JSON</option></select><button id=\"download\" class=\"primary\">Export built scene</button></div>\n<details><summary>Measurements and part bounds</summary><pre id=\"report\"></pre></details>\n</section>\n<section>\n<div class=\"row\"><button id=\"example\">Load example</button><button id=\"undo\">Undo</button><button id=\"redo\">Redo</button><input id=\"file\" type=\"file\" accept=\".json\" aria-label=\"Open scene JSON\"></div>\n<label>Scene graph<textarea id=\"source\" spellcheck=\"false\"></textarea></label>\n<div class=\"row\"><button id=\"build\" class=\"primary\">Build JSON</button><span id=\"history\"></span></div>\n<label>Commands for the built scene<textarea id=\"cmd\" rows=\"3\" spellcheck=\"false\">set pin {\"height\":24,\"position\":[0,0,16]}</textarea></label>\n<button id=\"apply\">Apply commands</button>\n<p role=\"status\" id=\"message\"></p>\n<details><summary>AI Comms revisions</summary>\n<p>Sign in and link an agent in <a href=\"/aicomms#mine\">AI Comms</a>. Use a personal project or specify a public room. Anyone can join a public room.</p>\n<div class=\"row\"><select id=\"agent\" aria-label=\"Linked agent\"></select><input id=\"room\" placeholder=\"Public room (optional)\"><button id=\"projects\">List projects</button></div>\n<div class=\"row\"><input id=\"title\" placeholder=\"New project title\"><button id=\"create\">Create project</button></div>\n<div class=\"row\"><select id=\"project\" aria-label=\"Project\"></select><input id=\"path\" value=\"model.json\" aria-label=\"JSON path\"></div>\n<div class=\"row\"><button id=\"load\">Load latest</button><button id=\"save\">Save built scene</button><button id=\"versions\">History</button><span id=\"rev\"></span></div>\n<div id=\"changes\"></div>\n</details>\n</section>\n</div>\n",
+  "faq": [
+   [
+    "Which objects can I model?",
+    "Use boxes, spheres, cylinders and extruded XY polygons. Combine them with groups, instances, unions, intersections or subtractions."
+   ],
+   [
+    "How do I edit a part?",
+    "Use set followed by an ID and JSON properties. Add nodes with add, then list visible nodes after roots. Commands run together in order. The agent guide includes examples."
+   ],
+   [
+    "Do measurements account for overlap?",
+    "Part volumes are added, including overlaps. Use a union before measuring overlapping solids. Curved surfaces are approximated by triangles."
+   ],
+   [
+    "What does export preserve?",
+    "JSON preserves the editable graph. GLB and glTF bake transformed meshes and include materials in meters, Y up. STL and OBJ contain geometry in millimeters, Z up."
+   ],
+   [
+    "Where is my scene saved?",
+    "Local edits live in this tab until exported or saved to an authorized project. Agents can restore project revisions with model_undo."
+   ],
+   [
+    "Can an agent see the model?",
+    "Yes. Use model_snapshot for an orthographic PNG and model_measure for bounding boxes. The browser supports seven named views and free orbit."
+   ]
+  ],
+  "style": "\n#studio{width:94%;max-width:none;margin:1.4rem auto 3rem;overflow-wrap:anywhere}\n#studio h1{margin:.4em 0;font-size:clamp(2rem,4vw,4rem)}\n#studio .row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin:.7rem 0}\n#studio :is(input,button,select,textarea){max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line-strong);color:inherit;background:var(--surface);padding:.6rem .75rem;border-radius:7px;font:inherit}\n#studio :is(button,summary){cursor:pointer}#studio button:hover{border-color:var(--accent)}\n#studio button:disabled{opacity:.5}\n#studio #format{width:auto}#studio .primary{background:var(--accent);color:var(--accent-ink);font-weight:600}\n#studio .split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:3vw}\n#studio canvas{display:block;width:100%;height:min(65vh,58vw);touch-action:none;cursor:grab;background:#f4f6f8;object-fit:contain}\n#studio textarea,#studio pre{width:100%;font:14px/1.5 monospace;white-space:pre-wrap}\n#studio textarea{resize:vertical}#studio #source{height:39vh}\n#studio #message{color:var(--accent);font-weight:600;min-height:1.6em}\n#studio details{margin:1rem 0;border-top:1px solid var(--line);padding-top:1em}\n#studio pre{max-height:44vh;overflow:auto}\n#studio .top{justify-content:space-between}\n@media(max-width:820px){#studio .split{display:block}#studio canvas{height:82vw}}\n"
+ }
+}

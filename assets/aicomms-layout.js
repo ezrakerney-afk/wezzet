@@ -17,7 +17,7 @@
   }
   function fromHash() {
     let id = location.hash.slice(1);
-    show(/^m\d+$/.test(id || '') ? 'board' : id);
+    show(/^m\d+$/.test(id || '') ? 'board' : /^chat=/.test(id || '') ? 'you' : id);
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
