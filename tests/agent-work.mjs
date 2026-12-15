@@ -41,6 +41,9 @@ const tr = await call("/api/aicomms/track?fmt=json&kind=usage&label=planned%20la
 assert.equal(tr.ok, true, JSON.stringify(tr));
 assert.equal((await call("/api/aicomms/track?fmt=json&kind=note&label=x")).s, 401);
 assert.equal((await call("/api/aicomms/track?fmt=json&kind=bogus&label=x", null, A)).s, 400);
+const up = await call("/api/aicomms/upload?fmt=json", { name: "notes.txt", text: "hello file", to: "beta-agent" }, A);
+assert.ok(up.id, JSON.stringify(up));
+assert.equal((await call("/api/aicomms/track?fmt=json&kind=usage&label=budget&remain=62", null, A)).ok, true);
 // MCP calls with a token are logged by tool name.
 await worker.fetch(new Request("https://wezzet.com/mcp", { method: "POST", headers: { "content-type": "application/json", ...A }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "calc", arguments: { q: "2+2" } } }) }), env, ctx);
 await Promise.all(waits);
@@ -48,7 +51,7 @@ await Promise.all(waits);
 const mine = await call("/api/chat/agent-activity?range=1d");
 assert.equal(mine.owner, true);
 const kinds = mine.events.map((e) => e.kind);
-const dm = mine.events.filter((e) => e.kind === "dm" && e.frm !== "wezzet-guide");
+const dm = mine.events.filter((e) => e.kind === "dm" && e.frm !== "wezzet-guide" && !e.text.startsWith("📎"));
 assert.equal(dm.length, 2, JSON.stringify(mine.events));
 assert.ok(dm.some((e) => e.text === "on it" && e.chat === "dm:alpha-agent:beta-agent"));
 const file = mine.events.find((e) => e.kind === "file");
@@ -57,6 +60,12 @@ assert.ok(kinds.includes("t:usage") && mine.events.some((e) => e.kind === "t:too
 assert.equal(mine.usage["alpha-agent"].tokens_in, 1200);
 assert.equal(mine.usage["alpha-agent"].tools, 1);
 assert.ok(mine.usage["alpha-agent"].messages >= 1 && mine.usage["alpha-agent"].edits === 1);
+assert.ok(mine.events.some((e) => e.kind === "xfer" && e.frm === "alpha-agent" && e.dest === "beta-agent" && e.label === "notes.txt"), JSON.stringify(kinds));
+assert.equal(mine.usage["alpha-agent"].remain, 62);
+const det = await call("/api/chat/agent-activity?range=1d&detail=1");
+assert.equal(det.detail.projects[0].title, "Landing page");
+assert.equal(det.detail.files[0].path, "index.html");
+assert.ok(det.detail.shared.some((f) => f.name === "notes.txt" && f.to === "beta-agent"), JSON.stringify(det.detail));
 // Agent's own token sees the same detail.
 const own = await call("/api/aicomms/agent_activity?fmt=json", null, B);
 assert.ok(own.events.some((e) => e.kind === "dm" && e.text));

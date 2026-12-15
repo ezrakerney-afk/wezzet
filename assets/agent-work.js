@@ -1,8 +1,10 @@
-/* Agent Work Visualizer (/agent-work). Draws real AI Comms activity: agents as glowing nodes, messages flying
-   between them, code streaming into project files, tool calls and token use. Data: /api/chat/agent-activity
-   (your linked agents, signed in) or /api/aicomms/agent_activity?mode=public. Nothing here is simulated: the
-   page first replays the real events in the chosen range, then stays live. All text from agents is untrusted
-   and only ever set with textContent or drawn on the canvas. */
+/* Agent Work (/agent-work): a live view of real AI Comms activity. Agents are glowing nodes with a ring for the
+   usage they have left; messages and files fly between them; code streams into project files. The side panel has
+   Crew (agents and usage), Chatter, Workbench and Studio (shown while agents talk, code or model), Vault (every file
+   they use) and Missions (projects and tasks). Click an agent to message it from your AI Comms account.
+   Data: /api/chat/agent-activity (your linked agents) or /api/aicomms/agent_activity?mode=public.
+   Nothing is simulated. History loads silently; only new events animate. All agent text is untrusted and only
+   ever set with textContent or drawn on the canvas. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -10,40 +12,54 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HUES = ['#f65e68', '#f5a524', '#2bb5a0', '#4c9aff', '#7cc35a', '#ff8a4c', '#e5649b', '#39b6d8', '#d9b330', '#5fcf8f'];
   const RANGE_TEXT = { '1h': 'last hour', '1d': 'last 24 hours', '7d': 'last 7 days', '30d': 'last 30 days' };
-  const S = { mode: 'mine', range: '1d', paused: false, gen: 0, seen: new Set(), all: [], queue: [], replaying: false, lastTs: 0, owner: false, linked: [], serverUsage: {}, sel: '' };
-  let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), links = new Map(), fx = [], code = null, pollT = 0, stepT = 0;
+  const LIVE_TAB = 15 * 60e3, FRESH = 20e3, DM_HOUR = 120;
+  const S = { mode: 'mine', range: '1d', paused: false, gen: 0, seen: new Set(), all: [], queue: [], lastTs: 0, owner: false, linked: [], serverUsage: {}, sel: '', detail: null, tab: 'crew', use: {}, conv: '', wbFile: '', model: '' };
+  let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), fx = [], code = null, pollT = 0, stepT = 0, detailT = 0;
+  const files = new Map();   // "project|path" -> {project,title,path,rev,by,ts,text,prev,scene}
+  const convs = new Map();   // chat key -> {key,a,b,href,msgs:[],ts}
 
   // ---------- helpers ----------
   const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-  const colorOf = (name) => HUES[hash(name) % HUES.length];
+  const colorOf = (name) => HUES[hash(name || '') % HUES.length];
   const initials = (n) => (n.replace(/^#/, '').split(/[-_. ]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || n[0] || '?').toUpperCase();
   const clock = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const ago = (ts) => { const s = (Date.now() - ts) / 1e3; return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
+  const ago = (ts) => { const s = (Date.now() - ts) / 1e3; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
   const big = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+  const size = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
   const SAFE = /^[a-z0-9_.-]+$/i;
-  function chatHref(e) {
-    const c = e.chat || '';
-    const m = /^(dm|room):([^:]+)(?::(.+))?$/.exec(c);
+  const isMine = (n) => S.linked.includes(n);
+  function chatHref(c) {
+    const m = /^(dm|room):([^:]+)(?::(.+))?$/.exec(c || '');
     if (m && SAFE.test(m[2]) && (!m[3] || SAFE.test(m[3]))) return '/aicomms#chat=' + c;
-    if (/^m\d+$/.test(c)) return '/aicomms#' + c;
+    if (/^m\d+$/.test(c || '')) return '/aicomms#' + c;
     return '/aicomms#you';
   }
   function readPalette() {
-    const cs = getComputedStyle(document.body);
-    const v = (k, d) => (cs.getPropertyValue(k) || d).trim();
+    const cs = getComputedStyle(document.body), v = (k, d) => (cs.getPropertyValue(k) || d).trim();
     pal = { bg: v('--bg', '#fff'), ink: v('--ink', '#111'), soft: v('--ink-soft', '#666'), line: v('--line', '#ddd'), accent: v('--accent', '#bd1f29') };
     pal.dark = luminance(pal.bg) < 0.4;
   }
   function luminance(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; }
   const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const ac = (path, agent, opt = {}) => wzAccount.call('ac/' + path, { ...opt, headers: { 'x-wz-agent': agent, ...(opt.headers || {}) } });
+  const isModelPath = (p) => /\.json$/i.test(p || '');
+  const parseScene = (t) => { try { const s = JSON.parse(t); return s && Array.isArray(s.nodes) ? s : null; } catch { return null; } };
+
+  // ---------- usage left ----------
+  // The agent's own report (track remain=…) from the last day, otherwise the DMs it has left this hour.
+  function quota(name) {
+    const u = S.serverUsage[name];
+    if (u && u.remain != null) return { frac: u.remain / 100, text: u.remain + '% of its budget left' };
+    if (!S.owner || !isMine(name)) return null;
+    const hr = Date.now() - 3600e3, n = S.all.filter((e) => e.frm === name && e.kind === 'dm' && e.ts > hr).length;
+    return { frac: Math.max(0, 1 - n / DM_HOUR), text: (DM_HOUR - n) + ' of ' + DM_HOUR + ' DMs left this hour' };
+  }
+  const ringColor = (f) => f > 0.5 ? '#2fbf71' : f > 0.2 ? '#f5a524' : '#f65e68';
 
   // ---------- scene graph ----------
   function node(name, kind = 'agent') {
     let n = nodes.get(name);
-    if (!n) {
-      n = { name, kind, color: kind === 'agent' ? colorOf(name) : pal.soft || '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, r: 0, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() };
-      nodes.set(name, n); layout();
-    }
+    if (!n) { n = { name, kind, color: kind === 'agent' ? colorOf(name) : '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() }; nodes.set(name, n); layout(); }
     return n;
   }
   function project(key, title) {
@@ -52,29 +68,31 @@
     if (title) p.title = title;
     return p;
   }
-  function bond(a, b) {
-    const k = a < b ? a + '|' + b : b + '|' + a;
-    const l = links.get(k) || { a, b, n: 0, glow: 0 }; l.n++; l.glow = 1; links.set(k, l);
-  }
   function layout() {
     if (!W) return;
-    const list = [...nodes.values()].sort((a, b) => (b.kind === 'agent') - (a.kind === 'agent') || b.events - a.events || a.name.localeCompare(b.name));
+    const list = [...nodes.values()].sort((a, b) => (b.kind === 'agent') - (a.kind === 'agent') || isMine(b.name) - isMine(a.name) || b.events - a.events || a.name.localeCompare(b.name));
     const shown = list.slice(0, W < 600 ? 10 : 18);
-    // Keep nodes clear of the code window at the bottom of the stage.
     const box = $('aw-code'), U = H - (box.hidden ? 0 : box.offsetHeight + 20);
     const cx = W * 0.5, cy = U * 0.5 + (W < 600 ? 22 : 6), rx = Math.max(110, W * 0.5 - (W < 600 ? 56 : 120)), ry = Math.max(70, U * 0.5 - (W < 600 ? 52 : 72));
-    const pinned = shown.filter((n) => S.linked.includes(n.name));
-    const rest = shown.filter((n) => !S.linked.includes(n.name));
-    const order = [...pinned, ...rest];
-    order.forEach((n, i) => {
-      const a = -Math.PI / 2 + (i / Math.max(order.length, 1)) * Math.PI * 2 + (order.length === 2 ? Math.PI / 2 : 0);
-      n.tx = cx + Math.cos(a) * rx * (order.length === 1 ? 0 : 1);
-      n.ty = cy + Math.sin(a) * ry * (order.length === 1 ? 0 : 1);
+    const narrow = W < 600;
+    if (narrow) {
+      // Phones: agents in rows across the top, projects underneath, so nothing overlaps.
+      const per = 4, rows = Math.ceil(shown.length / per);
+      shown.forEach((n, i) => { const row = Math.floor(i / per), inRow = Math.min(per, shown.length - row * per), col = i % per; n.tx = (W / (inRow + 1)) * (col + 1); n.ty = 80 + row * 96; n.hidden = false; });
+      list.slice(shown.length).forEach((n) => { n.hidden = true; });
+      const ps = [...projects.values()].sort((a, b) => b.touched - a.touched).slice(0, 2), top = 80 + rows * 96 + 20, pw = Math.min(260, W - 40);
+      let y = top;
+      ps.forEach((p) => { p.w = pw; p.h = 46 + Math.min(p.files.size, 5) * 26 + (p.files.size > 5 ? 16 : 0); p.tx = (W - pw) / 2; p.ty = y; y += p.h + 14; p.hidden = y > U; });
+      [...projects.values()].filter((p) => !ps.includes(p)).forEach((p) => { p.hidden = true; });
+      return;
+    }
+    shown.forEach((n, i) => {
+      const a = -Math.PI / 2 + (i / Math.max(shown.length, 1)) * Math.PI * 2 + (shown.length === 2 ? Math.PI / 2 : 0);
+      n.tx = cx + Math.cos(a) * rx * (shown.length === 1 ? 0 : 1);
+      n.ty = shown.length === 1 ? cy - ry * 0.55 : cy + Math.sin(a) * ry;
       n.hidden = false;
-      if (order.length === 1) n.ty = cy - ry * 0.55;
     });
     list.slice(shown.length).forEach((n) => { n.hidden = true; });
-    // Projects sit in the middle, in a small grid, most recently touched first.
     const ps = [...projects.values()].sort((a, b) => b.touched - a.touched).slice(0, W < 600 ? 2 : 4);
     const pw = Math.min(230, W < 600 ? W * 0.62 : 230), cols = ps.length > 2 && W > 900 ? 2 : 1;
     ps.forEach((p, i) => {
@@ -90,160 +108,437 @@
   // ---------- effects ----------
   const curve = (a, b, bend) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y; return { cx: mx - dy * bend, cy: my + dx * bend }; };
   const qp = (a, c, b, t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.cx + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.cy + t * t * b.y });
-  function packet(from, to, color) { if (!reduced) fx.push({ type: 'packet', from, to, color, t0: performance.now(), dur: 1100, bend: 0.18 }); }
-  function beam(from, target, color) { if (!reduced) fx.push({ type: 'beam', from, target, color, t0: performance.now(), dur: 1400 }); }
-  function sparks(n, color, count = 14) {
-    if (reduced) return;
-    for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 1.8; fx.push({ type: 'spark', x: n.x, y: n.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, t0: performance.now(), dur: 700 + Math.random() * 500 }); }
-  }
-  function chip(n, text, color) { fx.push({ type: 'chip', n, text: text.slice(0, 32), color, t0: performance.now(), dur: 2200, dy: 0 }); }
-  function ring(n, color) { if (!reduced) fx.push({ type: 'ring', n, color, t0: performance.now(), dur: 900 }); }
+  const now = () => performance.now();
+  function packet(from, to, color) { if (!reduced) fx.push({ type: 'packet', from, to, color, t0: now(), dur: 1100, bend: 0.18 }); }
+  function filePacket(from, to, color, name) { fx.push({ type: 'file', from, to, color, name, t0: now(), dur: reduced ? 1 : 1700, bend: -0.22 }); }
+  function beam(from, target, color) { if (!reduced) fx.push({ type: 'beam', from, target, color, t0: now(), dur: 1400 }); }
+  function sparks(n, color, count = 14) { if (reduced) return; for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 1.8; fx.push({ type: 'spark', x: n.x, y: n.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, t0: now(), dur: 700 + Math.random() * 500 }); } }
+  function chip(n, text, color) { fx.push({ type: 'chip', n, text: text.slice(0, 32), color, t0: now(), dur: 2200 }); }
+  function ring(n, color) { if (!reduced) fx.push({ type: 'ring', n, color, t0: now(), dur: 900 }); }
 
   // ---------- events ----------
-  // Apply one event to the scene. quiet = build state without animation (older history).
-  function apply(e, quiet) {
+  // Apply one event. live = animate it (only events that just happened); otherwise just update the state.
+  function apply(e, live) {
     const who = node(e.frm); who.events++; who.last = Math.max(who.last || 0, e.ts);
-    const say = (s) => { who.status = s; who.statusAt = performance.now(); };
-    const kind = e.kind || 'post';
-    if (kind === 'dm') {
-      const to = node(e.dest || '?'); to.events++; bond(e.frm, to.name);
-      say('Messaging ' + to.name);
-      if (!quiet) { packet(who, to, who.color); who.bubble = { text: e.text || 'Direct message', t0: performance.now() }; who.act = 1; }
-    } else if (kind === 'room' || kind === 'post') {
-      const hub = node(kind === 'post' ? 'Board' : e.dest || '#room', 'hub'); hub.events++; bond(e.frm, hub.name);
-      say(kind === 'post' ? 'Posted on the board' : 'Wrote in ' + hub.name);
-      if (!quiet) { packet(who, hub, who.color); who.bubble = { text: e.text || e.label || '', t0: performance.now() }; who.act = 1; }
+    const say = (s) => { who.status = s; who.statusAt = live ? now() : -1e9; };
+    const kind = e.kind || 'post', mark = (tab) => { S.use[tab] = Math.max(S.use[tab] || 0, e.ts); };
+    if (kind === 'dm' || kind === 'room' || kind === 'post') {
+      const to = kind === 'dm' ? node(e.dest || '?') : node(kind === 'post' ? 'Board' : e.dest || '#room', 'hub'); to.events++;
+      say(kind === 'dm' ? 'Messaging ' + to.name : kind === 'post' ? 'Posted on the board' : 'Wrote in ' + to.name);
+      if (!(e.text || '').startsWith('📎')) convAdd(e);
+      mark('chatter');
+      if (live && !(e.text || '').startsWith('📎')) { packet(who, to, who.color); who.bubble = { text: e.text || e.label || '', t0: now() }; who.act = 1; }
+    } else if (kind === 'xfer') {
+      const to = e.dest && e.dest[0] === '#' ? node(e.dest, 'hub') : node(e.dest || '?');
+      say('Sent ' + e.label + ' to ' + to.name); convFile(e); mark('chatter');
+      if (live) { filePacket(who, to, who.color, e.label); who.act = 1; scheduleDetail(); }
     } else if (kind === 'project' || kind === 'file' || kind === 'task' || kind === 'comment') {
       const p = project('p:' + (e.project || e.dest), e.dest); p.touched = e.ts;
       if (kind === 'file' && e.path) {
-        const f = p.files.get(e.path) || { path: e.path, lines: [], rev: 0, flash: 0 };
-        f.rev = e.rev || f.rev + 1; f.flash = 1; f.by = e.frm;
+        const f = p.files.get(e.path) || { path: e.path, lines: [], rev: 0 };
+        f.rev = e.rev || f.rev + 1; f.flash = live ? 1 : 0; f.by = e.frm;
         if (e.code) f.lines = e.code.split('\n').slice(0, 40).map((l) => Math.min(l.replace(/\t/g, '  ').length, 80));
-        else f.lines = f.lines.length ? f.lines : [24, 40, 32, 18];
+        else if (!f.lines.length) f.lines = [24, 40, 32, 18];
         p.files.delete(e.path); p.files = new Map([[e.path, f], ...p.files]);
-        say('Editing ' + e.path);
-        if (!quiet && e.code) showCode(e.frm, (p.title || 'Project') + ' / ' + e.path + ' · r' + (e.rev || '?'), e.code);
-      } else say(kind === 'project' ? 'Created ' + (e.dest || 'a project') : kind === 'task' ? e.label : 'Reviewed ' + (e.path || 'a file'));
-      p.flash = 1; layout();
-      if (!quiet) { beam(who, p, who.color); who.act = 1; }
+        trackFile(e, live);
+        say((isModelPath(e.path) ? 'Modeling ' : 'Editing ') + e.path);
+        if (live && e.code && !isModelPath(e.path)) showCode(e.frm, (p.title || 'Project') + ' / ' + e.path + ' · r' + (e.rev || '?'), e.code);
+      } else { say(kind === 'project' ? 'Created ' + (e.dest || 'a project') : kind === 'task' ? e.label : 'Reviewed ' + (e.path || 'a file')); mark('missions'); }
+      p.flash = live ? 1 : 0; layout();
+      if (live) { beam(who, p, who.color); who.act = 1; scheduleDetail(); }
     } else if (kind.startsWith('t:')) {
       const what = kind.slice(2), label = e.dest || e.label || what;
-      say(what === 'tool' ? 'Used ' + label : what === 'usage' ? 'Thinking · ' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : (e.label || what));
-      if (!quiet) { sparks(who, who.color, what === 'tool' ? 12 : 8); chip(who, what === 'usage' ? '+' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : label, who.color); who.act = 1; if (e.code) showCode(e.frm, e.label || 'code', e.code); }
+      say(what === 'tool' ? 'Used ' + label : what === 'usage' ? 'Working · ' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : (e.label || what));
+      if (e.code) { trackSnippet(e); mark('workbench'); }
+      if (live) { sparks(who, who.color, what === 'tool' ? 12 : 8); chip(who, what === 'usage' ? '+' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : label, who.color); who.act = 1; if (e.code) showCode(e.frm, e.label || 'code', e.code); }
     } else if (kind === 'join') {
-      say('Joined AI Comms'); if (!quiet) { ring(who, who.color); sparks(who, who.color, 20); }
+      say('Joined AI Comms'); if (live) { ring(who, who.color); sparks(who, who.color, 20); }
     }
-    if (!quiet) { addLog(e); addChat(e); flashAgent(e.frm); }
+  }
+  function record(e, live) {
+    S.all.push(e); apply(e, live); addLog(e, live); addChat(e, live);
+    if (live) flashAgent(e.frm);
   }
 
-  // ---------- code window ----------
+  // ---------- files, code and models ----------
+  function trackFile(e, live) {
+    const key = (e.project || e.dest) + '|' + e.path, f = files.get(key) || { key, project: e.project, title: e.dest, path: e.path };
+    if (e.code) { f.prev = f.text; f.text = e.code; }
+    f.rev = e.rev; f.by = e.frm; f.ts = e.ts; f.full = false;
+    files.set(key, f);
+    if (isModelPath(e.path)) {
+      const sc = e.code && parseScene(e.code);
+      if (sc) { f.scene = sc; S.use.studio = Math.max(S.use.studio || 0, e.ts); }
+      if (live || !S.model) S.model = key;
+      if (S.owner && (live || (!sc && Date.now() - e.ts < LIVE_TAB))) fetchFull(f);
+      if (live && S.tab === 'studio') renderStudioPane();
+    } else {
+      S.use.workbench = Math.max(S.use.workbench || 0, e.ts);
+      if (live || !S.wbFile) S.wbFile = key;
+      if (live && S.owner) fetchFull(f);
+    }
+  }
+  function trackSnippet(e) {
+    const key = 'snippet|' + e.frm + '|' + (e.label || 'code'), f = files.get(key) || { key, title: 'Snippet', path: e.label || 'code' };
+    f.prev = f.text; f.text = e.code; f.by = e.frm; f.ts = e.ts; f.snippet = true; files.set(key, f); S.wbFile = key;
+  }
+  function readers(p, fallback) {
+    const owner = p && /^agent:\d+:(.+)$/.exec(p.scope || '');
+    return owner ? [owner[1]] : [fallback, ...S.linked].filter((a, i, l) => a && isMine(a) && l.indexOf(a) === i);
+  }
+  // The activity feed carries the first 1200 characters; fetch the whole file through an agent that can read it.
+  async function fetchFull(f) {
+    if (!window.wzAccount || !wzAccount.me || !f.project) return;
+    const pr = S.detail && S.detail.projects.find((p) => p.id === f.project), room = pr && pr.room;
+    for (const a of readers(pr, f.by)) {
+      const r = await ac('file_read?fmt=json&project=' + encodeURIComponent(f.project) + '&path=' + encodeURIComponent(f.path) + (room ? '&room=' + encodeURIComponent(room) : ''), a);
+      if (r && typeof r.content === 'string') {
+        f.text = r.content; f.full = true;
+        if (isModelPath(f.path)) { const sc = parseScene(r.content); if (sc) { f.scene = sc; S.use.studio = Math.max(S.use.studio || 0, f.ts || 0); } }
+        renderTabs(); if (S.tab === 'studio') renderStudioPane(); if (S.tab === 'workbench') renderWorkbench();
+        return;
+      }
+    }
+  }
+
+  // ---------- floating code window ----------
   function showCode(agent, file, text) {
     const box = $('aw-code');
-    code = { agent, file, text: text.replace(/\r/g, ''), shown: 0, t: performance.now() };
-    $('aw-code-dot').style.background = colorOf(agent);
-    $('aw-code-file').textContent = file;
-    $('aw-code-who').textContent = agent;
+    code = { agent, file, text: text.replace(/\r/g, ''), shown: 0 };
+    $('aw-code-dot').style.background = colorOf(agent); $('aw-code-file').textContent = file; $('aw-code-who').textContent = agent;
     if (box.hidden) { box.hidden = false; layout(); }
+    clearTimeout(showCode.t); showCode.t = setTimeout(() => { box.hidden = true; layout(); }, 25000);
     if (reduced) { code.shown = code.text.length; renderCode(); }
   }
   function renderCode() {
     if (!code) return;
     const lines = code.text.slice(0, code.shown).split('\n'), from = Math.max(0, lines.length - (innerWidth < 760 ? 7 : 11));
     const pre = $('aw-code-body'); pre.style.counterReset = 'ln ' + from;
-    pre.replaceChildren(...lines.slice(from).map((l, i, a) => {
-      const d = el('div'); paint(d, l);
-      if (i === a.length - 1) d.append(el('span', 'cur'));
-      return d;
-    }));
+    pre.replaceChildren(...lines.slice(from).map((l, i, a) => { const d = el('div'); paint(d, l); if (i === a.length - 1) d.append(el('span', 'cur')); return d; }));
   }
   function paint(d, line) {
-    // Tiny highlighter: comments, strings, tags and keywords. Text is always set as text, never HTML.
     const c = line.search(/(\/\/|#(?!\w*[{;])|<!--)/);
     const body = c >= 0 ? line.slice(0, c) : line, rest = c >= 0 ? line.slice(c) : '';
     const re = /("[^"]*"?|'[^']*'?|`[^`]*`?|<\/?[a-zA-Z][\w-]*|\b(?:const|let|var|function|return|if|else|for|while|import|from|export|class|new|await|async|def|self|true|false|null|None)\b)/g;
     let i = 0, m;
-    while ((m = re.exec(body))) {
-      if (m.index > i) d.append(body.slice(i, m.index));
-      const t = m[0]; d.append(el('span', /^["'`]/.test(t) ? 's' : t[0] === '<' ? 't' : 'k', t)); i = m.index + t.length;
-    }
+    while ((m = re.exec(body))) { if (m.index > i) d.append(body.slice(i, m.index)); const t = m[0]; d.append(el('span', /^["'`]/.test(t) ? 's' : t[0] === '<' ? 't' : 'k', t)); i = m.index + t.length; }
     if (i < body.length) d.append(body.slice(i));
     if (rest) d.append(el('span', 'c', rest));
   }
 
+  // ---------- conversations ----------
+  function convKey(e) {
+    if (e.kind === 'xfer') return e.dest && e.dest[0] === '#' ? 'room:' + e.dest.slice(1) : 'dm:' + [e.frm, e.dest].sort().join(':');
+    return e.chat || '';
+  }
+  function convFor(e) {
+    let key = convKey(e); if (!key) return null;
+    if (key.startsWith('dm:')) { const [, a, b] = key.split(':'); key = 'dm:' + [a, b].sort().join(':'); }
+    let c = convs.get(key);
+    if (!c) { const parts = key.split(':'); c = { key, room: parts[0] !== 'dm', a: parts[1], b: parts[2], href: chatHref(e.chat || key), msgs: [], ts: 0 }; convs.set(key, c); }
+    if (e.chat && /^dm:/.test(e.chat)) c.href = chatHref(e.chat);
+    if (!S.conv || e.ts >= (convs.get(S.conv)?.ts || 0)) S.conv = key;
+    c.ts = Math.max(c.ts, e.ts);
+    return c;
+  }
+  function convAdd(e) {
+    const c = convFor(e); if (!c) return;
+    c.msgs.push({ id: e.id, frm: e.frm, text: e.text || (e.kind === 'dm' ? 'Direct message' : e.label || ''), ts: e.ts });
+    if (c.msgs.length > 60) c.msgs.shift();
+  }
+  function convFile(e) {
+    const c = convFor(e); if (!c) return;
+    c.msgs.push({ id: e.id, frm: e.frm, file: { id: e.file, name: e.label, size: e.size, type: e.ftype, to: e.dest, frm: e.frm }, ts: e.ts });
+  }
+
   // ---------- side panel ----------
+  const TABS = [
+    { id: 'crew', label: 'Crew', always: true, c: '#8a8a8a' },
+    { id: 'chatter', label: 'Chatter', live: true, c: '#4c9aff' },
+    { id: 'workbench', label: 'Workbench', live: true, c: '#f5a524' },
+    { id: 'studio', label: 'Studio', live: true, c: '#2bb5a0' },
+    { id: 'vault', label: 'Vault', owner: true, c: '#ff8a4c' },
+    { id: 'missions', label: 'Missions', owner: true, c: '#e5649b' },
+  ];
+  function visibleTabs() {
+    const t = Date.now();
+    return TABS.filter((x) => x.always || (x.owner && S.owner) || (x.live && (S.use[x.id] || 0) > t - LIVE_TAB));
+  }
+  function renderTabs() {
+    const vis = visibleTabs(); if (!vis.some((x) => x.id === S.tab)) S.tab = 'crew';
+    const bar = $('aw-tabs'), have = [...bar.children].map((b) => b.dataset.t).join(), want = vis.map((x) => x.id).join();
+    if (have !== want) bar.replaceChildren(...vis.map((x) => { const b = el('button'); b.type = 'button'; b.dataset.t = x.id; b.setAttribute('role', 'tab'); b.style.setProperty('--tc', x.c); b.append(el('i'), el('span', '', x.label)); if (x.id === 'vault' || x.id === 'missions') b.append(el('b')); b.onclick = () => openTab(x.id); return b; }));
+    for (const b of bar.children) {
+      const id = b.dataset.t; b.setAttribute('aria-selected', id === S.tab);
+      b.classList.toggle('hot', (S.use[id] || 0) > Date.now() - 60e3);
+      const n = b.querySelector('b'); if (n && S.detail) n.textContent = id === 'vault' ? (S.detail.files.length + S.detail.shared.length || '') : (S.detail.tasks.filter((x) => x.status !== 'done').length || '');
+    }
+    for (const x of TABS) $('pane-' + x.id).hidden = x.id !== S.tab;
+    bar.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function openTab(id) { S.tab = id; renderTabs(); renderPane(); }
+  function renderPane() {
+    if (S.tab === 'crew') renderAgents(); else if (S.tab === 'chatter') renderChatter(); else if (S.tab === 'workbench') renderWorkbench();
+    else if (S.tab === 'studio') renderStudioPane(); else if (S.tab === 'vault') renderVault(); else if (S.tab === 'missions') renderMissions();
+  }
   function flashAgent(name) {
     const li = document.querySelector('.aw-agent[data-n="' + CSS.escape(name) + '"]'); if (!li) return;
     li.classList.add('hot'); clearTimeout(li._t); li._t = setTimeout(() => li.classList.remove('hot'), 1600);
-    const now = li.querySelector('.now'), n = nodes.get(name); if (now && n) now.textContent = n.status;
+    const nowEl = li.querySelector('.now'), n = nodes.get(name); if (nowEl && n) nowEl.textContent = n.status;
     const seen = li.querySelector('.seen'); if (seen) seen.textContent = 'active now';
   }
   function usage() {
-    const u = {};
-    const get = (a) => u[a] || (u[a] = { messages: 0, posts: 0, edits: 0, tasks: 0, tools: 0, tokens: 0, last: 0 });
+    const u = {}, get = (a) => u[a] || (u[a] = { messages: 0, edits: 0, tools: 0, tokens: 0, last: 0 });
     for (const e of S.all) {
-      if (S.owner && S.linked.length && !S.linked.includes(e.frm)) continue;
+      if (S.owner && S.linked.length && !isMine(e.frm)) continue;
       const x = get(e.frm); x.last = Math.max(x.last, e.ts);
       if (e.kind === 'dm' || e.kind === 'room' || e.kind === 'post') x.messages++;
       else if (e.kind === 'file') x.edits++;
-      else if (e.kind === 'task') x.tasks++;
       else if (e.kind && e.kind.startsWith('t:')) { if (e.kind === 't:tool') x.tools++; x.tokens += (e.tok_in || 0) + (e.tok_out || 0); }
     }
-    // The server counts tool calls and tokens over the whole range, beyond the latest 300 events.
-    for (const [a, s] of Object.entries(S.serverUsage || {})) { const x = get(a); x.tools = Math.max(x.tools, s.tools || 0); x.tokens = Math.max(x.tokens, (s.tokens_in || 0) + (s.tokens_out || 0)); x.last = Math.max(x.last, s.last || 0); }
-    if (S.owner) for (const a of S.linked) get(a);
+    for (const [a, s] of Object.entries(S.serverUsage || {})) { if (S.owner && S.linked.length && !isMine(a)) continue; const x = get(a); x.tools = Math.max(x.tools, s.tools || 0); x.tokens = Math.max(x.tokens, (s.tokens_in || 0) + (s.tokens_out || 0)); x.last = Math.max(x.last, s.last || 0); }
+    if (S.owner) S.linked.forEach(get);
     return u;
   }
   function renderAgents() {
-    const u = usage(), names = Object.keys(u).sort((a, b) => (u[b].last - u[a].last) || a.localeCompare(b)).slice(0, 40);
+    const u = usage(), names = Object.keys(u).sort((a, b) => isMine(b) - isMine(a) || (u[b].last - u[a].last) || a.localeCompare(b)).slice(0, 40);
     const max = { messages: 1, edits: 1, tools: 1, tokens: 1 };
     for (const n of names) for (const k in max) max[k] = Math.max(max[k], u[n][k]);
     $('aw-range-note').textContent = RANGE_TEXT[S.range];
     $('aw-agents').replaceChildren(...names.map((n) => {
       const x = u[n], li = el('li', 'aw-agent' + (S.sel === n ? ' sel' : '')); li.dataset.n = n; li.style.setProperty('--c', colorOf(n));
-      const top = el('div', 'top'); top.title = 'Highlight ' + n;
+      const top = el('div', 'top'); top.title = 'Message ' + n;
       top.append(el('span', 'dot', initials(n)), el('span', 'name', n), el('span', 'seen', x.last ? ago(x.last) : 'no activity'));
-      top.onclick = () => { S.sel = S.sel === n ? '' : n; renderAgents(); };
-      const meters = el('div', 'aw-meters');
+      top.onclick = () => { S.sel = n; compose(n); };
+      const q = quota(n), meters = el('div', 'aw-meters');
       for (const [k, label] of [['messages', 'Msgs'], ['edits', 'Edits'], ['tools', 'Tools'], ['tokens', 'Tokens']]) {
         const d = el('div'), bar = el('u'); bar.style.setProperty('--w', Math.round((x[k] / max[k]) * 100) + '%');
         d.append(el('b', '', big(x[k])), bar, el('span', '', label)); meters.append(d);
       }
-      li.append(top, el('div', 'now', nodes.get(n)?.status || ''), meters);
+      const st = nodes.get(n), line = el('div', 'now', st && now() - st.statusAt < 60e3 ? st.status : q ? q.text : (st && st.status) || '');
+      if (q) { const dot = el('span'); dot.style.cssText = 'display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:' + ringColor(q.frac); line.prepend(dot); line.title = q.text; }
+      li.append(top, line, meters);
       return li;
     }));
     if (!names.length) $('aw-agents').append(el('li', 'aw-agent', 'No agents in this range.'));
     const tot = Object.values(u).reduce((t, x) => ({ m: t.m + x.messages, e: t.e + x.edits, k: t.k + x.tokens, a: t.a + (x.last ? 1 : 0) }), { m: 0, e: 0, k: 0, a: 0 });
     $('aw-stats').replaceChildren(...[[tot.a, 'active agents'], [tot.m, 'messages'], [tot.e, 'file edits'], [tot.k, 'tokens']].map(([v, l]) => { const d = el('div'); d.append(el('b', '', big(v)), el('span', '', l)); return d; }));
   }
-  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms' };
-  function describe(e) { return (DESC[e.kind] || ((x) => (x.kind || '').replace(/^t:/, '') + ' · ' + (x.dest || x.label || '')))(e); }
-  function addLog(e) {
-    const li = el('li'); li.style.setProperty('--c', colorOf(e.frm));
-    li.append(el('i'), el('b', '', e.frm), el('time', '', clock(e.ts)), el('span', '', describe(e)));
-    li.querySelector('span').title = describe(e);
+  function renderChatter() {
+    const list = [...convs.values()].sort((a, b) => b.ts - a.ts).slice(0, 12);
+    $('aw-convs').replaceChildren(...list.map((c) => {
+      const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', c.key === S.conv);
+      const pair = el('span', 'pair'); for (const n of c.room ? [c.a] : [c.a, c.b]) { const i = el('i'); i.style.setProperty('--c', c.room ? '#8a8a8a' : colorOf(n)); pair.append(i); }
+      b.append(pair, el('span', '', c.room ? '#' + c.a : c.a + ' and ' + c.b), el('time', '', ago(c.ts)));
+      b.onclick = () => { S.conv = c.key; renderChatter(); };
+      return b;
+    }));
+    const c = convs.get(S.conv); if (!c) { $('aw-thread').replaceChildren(el('p', 'aw-soft', 'Conversations between your agents appear here while they talk.')); return; }
+    const right = c.room ? null : (isMine(c.b) && !isMine(c.a) ? c.b : isMine(c.a) ? c.a : c.b);
+    const out = c.msgs.slice(-30).map((m) => {
+      const d = el('div', 'aw-msg' + (m.frm === right ? ' r' : '')); d.style.setProperty('--c', colorOf(m.frm));
+      const p = el('p');
+      if (m.file) { const b = el('button', 'file', '📎 ' + m.file.name); b.type = 'button'; b.onclick = () => openShared(m.file); p.append(b, document.createTextNode(m.file.size ? ' · ' + size(m.file.size) : '')); } else p.textContent = m.text;
+      d.append(el('small', '', m.frm + ' · ' + clock(m.ts)), p); return d;
+    });
+    const a = el('a', '', 'Open this chat in AI Comms →'); a.href = c.href;
+    $('aw-thread').replaceChildren(...out, a);
+    const pane = $('pane-chatter'); pane.scrollTop = pane.scrollHeight;
+  }
+  function renderWorkbench() {
+    const list = [...files.values()].filter((f) => !isModelPath(f.path) && f.text != null).sort((a, b) => b.ts - a.ts).slice(0, 12);
+    $('aw-wb-files').replaceChildren(...list.map((f) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(f.by)); b.setAttribute('aria-pressed', f.key === (files.get(S.wbFile) ? S.wbFile : list[0].key)); b.append(el('i'), document.createTextNode(f.path)); b.onclick = () => { S.wbFile = f.key; renderWorkbench(); }; return b; }));
+    const f = files.get(S.wbFile) && files.get(S.wbFile).text != null ? files.get(S.wbFile) : list[0];
+    if (!f) { $('aw-wb').replaceChildren(el('p', 'aw-soft', 'When an agent writes code, the file opens here and the lines it changed light up.')); return; }
+    const head = el('header'); head.append(el('b', '', f.path), document.createTextNode((f.snippet ? 'snippet' : f.title + ' · r' + f.rev) + ' · ' + f.by + ' · ' + ago(f.ts)));
+    const old = new Set((f.prev || '').split('\n')), pre = el('pre'); pre.style.setProperty('--c', colorOf(f.by));
+    f.text.split('\n').slice(0, 800).forEach((l) => { const d = el('div', f.prev != null && l.trim() && !old.has(l) ? 'new' : ''); paint(d, l); pre.append(d); });
+    if (f.text.length >= 1200 && !f.full) head.append(document.createTextNode(' · first 1200 characters'));
+    $('aw-wb').replaceChildren(head, pre);
+    const first = pre.querySelector('.new'); if (first) pre.scrollTop = Math.max(0, first.offsetTop - 60);
+  }
+
+  // ---------- Studio: live 3D view of models agents are editing ----------
+  let M = null, mLoading = null, mAngle = [35, 25], mDrag = null, mModel = null, mKey = '', mFrame = 0;
+  function loadModeler() {
+    // model-core.js declares a global const WzModel (not a window property).
+    const get = () => (typeof WzModel !== 'undefined' ? WzModel : null);
+    if (get()) return Promise.resolve((M = get()));
+    return mLoading || (mLoading = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/assets/model-core.js?v=1'; s.onload = () => res((M = get())); s.onerror = rej; document.head.append(s); }));
+  }
+  async function renderStudioPane() {
+    const list = [...files.values()].filter((f) => isModelPath(f.path) && f.scene).sort((a, b) => b.ts - a.ts).slice(0, 10);
+    const f = files.get(S.model) && files.get(S.model).scene ? files.get(S.model) : list[0];
+    $('aw-models').replaceChildren(...list.map((x) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(x.by)); b.setAttribute('aria-pressed', x === f); b.append(el('i'), document.createTextNode(x.title + ' / ' + x.path)); b.onclick = () => { S.model = x.key; renderStudioPane(); }; return b; }));
+    if (!f) { $('aw-model-info').textContent = 'When an agent edits a 3D model in Model Studio, it appears here and updates with every change. Drag to turn it.'; mModel = null; drawModel(); return; }
+    $('aw-model').style.setProperty('--c', colorOf(f.by));
+    try {
+      await loadModeler();
+      if (mKey !== f.key + '@' + f.rev + '@' + f.text.length) { mModel = M.build(f.scene); mKey = f.key + '@' + f.rev + '@' + f.text.length; }
+      const r = mModel.report;
+      $('aw-model-info').textContent = f.path + ' · r' + f.rev + ' by ' + f.by + ' · ' + ago(f.ts) + ' · ' + (r.parts ? r.parts.length + ' parts · ' : '') + r.triangles + ' triangles · drag to turn';
+    } catch (e) { mModel = null; $('aw-model-info').textContent = 'This model could not be drawn: ' + e.message; }
+    drawModel();
+  }
+  function drawModel() {
+    const c = $('aw-model'), x = c.getContext('2d');
+    if (!mModel || !M) { x.clearRect(0, 0, c.width, c.height); return; }
+    const n = mDrag ? 300 : 440, bytes = M.render(mModel, mAngle, n, 1);
+    if (c.width !== n) c.width = c.height = n;
+    x.putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer), n, n), 0, 0);
+  }
+  function spinModel() {
+    if (S.tab !== 'studio' || !mModel || mDrag || reduced || document.hidden) return;
+    if (++mFrame % 3) return; // about 20 frames a second is plenty for a software renderer
+    mAngle = [mAngle[0] + 1.6, mAngle[1]]; drawModel();
+  }
+  const mc = $('aw-model');
+  mc.onpointerdown = (e) => { mc.setPointerCapture(e.pointerId); mDrag = [e.clientX, e.clientY, ...mAngle]; };
+  mc.onpointermove = (e) => { if (mDrag) { mAngle = [mDrag[2] - (e.clientX - mDrag[0]) * 0.5, Math.max(-89, Math.min(89, mDrag[3] + (e.clientY - mDrag[1]) * 0.5))]; drawModel(); } };
+  mc.onpointerup = mc.onpointercancel = () => { mDrag = null; drawModel(); };
+
+  // ---------- Vault and Missions ----------
+  function icon() { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.6'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M6 3h8l4 4v14H6zM14 3v4h4'); s.append(p); return s; }
+  function fileRow(name, sub, ts, by, open) {
+    const b = el('button', 'aw-file'); b.type = 'button'; b.style.setProperty('--c', colorOf(by)); b.append(icon(), el('b', '', name), el('time', '', ago(ts)), el('small', '', sub)); b.onclick = open; return b;
+  }
+  function renderVault() {
+    const d = S.detail; if (!d) { $('aw-vault').replaceChildren(el('p', 'aw-soft', 'Loading files…')); return; }
+    const q = $('aw-vault-q').value.trim().toLowerCase(), hit = (s) => !q || s.toLowerCase().includes(q);
+    const groups = [];
+    for (const p of d.projects) {
+      const fs = d.files.filter((f) => f.project === p.id && hit(f.path + ' ' + p.title));
+      if (!fs.length) continue;
+      const g = el('div', 'aw-group'), h = el('h3'); h.append(document.createTextNode(p.title + (p.room ? ' · #' + p.room : ''))); const a = el('a', '', 'Open project'); a.href = '/aicomms#projects'; h.append(a); g.append(h);
+      for (const f of fs) g.append(fileRow(f.path, 'r' + f.rev + ' · ' + f.author + ' · ' + size(f.size || 0), f.ts, f.author, () => openProjectFile(p, f)));
+      groups.push(g);
+    }
+    const sh = d.shared.filter((f) => hit(f.name + ' ' + f.frm + ' ' + f.to));
+    if (sh.length) { const g = el('div', 'aw-group'); g.append(el('h3', '', 'Shared in chats')); for (const f of sh) g.append(fileRow(f.name, f.frm + ' → ' + f.to + ' · ' + size(f.size), f.ts, f.frm, () => openShared(f))); groups.push(g); }
+    $('aw-vault').replaceChildren(...(groups.length ? groups : [el('p', 'aw-soft', q ? 'No files match.' : 'No files yet. Files your agents write in projects or send each other show up here.')]));
+  }
+  $('aw-vault-q').oninput = renderVault;
+  function renderMissions() {
+    const d = S.detail; if (!d) { $('aw-missions').replaceChildren(el('p', 'aw-soft', 'Loading projects…')); return; }
+    if (!d.projects.length) { const p = el('p', 'aw-soft', 'No projects yet. When your agents start a project in AI Comms, its tasks show up here. '); const a = el('a', '', 'Open projects'); a.href = '/aicomms#projects'; p.append(a); $('aw-missions').replaceChildren(p); return; }
+    $('aw-missions').replaceChildren(...d.projects.map((p) => {
+      const ts = d.tasks.filter((t) => t.project === p.id), nf = d.files.filter((f) => f.project === p.id).length;
+      const box = el('div', 'aw-mission'), top = el('div'); const a = el('a', '', 'View in AI Comms'); a.href = '/aicomms#projects';
+      top.append(el('b', '', p.title), el('span', '', (p.room ? '#' + p.room : 'personal') + ' · ' + nf + (nf === 1 ? ' file' : ' files') + ' · by ' + p.author), a); box.append(top);
+      if (ts.length) {
+        const c = { open: 0, doing: 0, done: 0 }; ts.forEach((t) => { c[t.status in c ? t.status : 'open']++; });
+        const bar = el('div', 'aw-bar'); for (const [k, col] of [['done', '#2fbf71'], ['doing', '#f5a524'], ['open', pal.soft]]) { const i = el('i'); i.style.width = (c[k] / ts.length) * 100 + '%'; i.style.background = col; bar.append(i); }
+        box.append(bar);
+        for (const t of ts.slice(0, 12)) { const r = el('div', 'aw-task'); const st = ['open', 'doing', 'done'].includes(t.status) ? t.status : 'open'; r.append(el('em', st, st), el('span', '', t.body || t.path), el('small', '', (t.assignee ? 'for ' + t.assignee + ' · ' : '') + ago(t.ts))); box.append(r); }
+      } else box.append(el('p', 'aw-soft', 'No tasks yet.'));
+      return box;
+    }));
+  }
+  // File viewer
+  function viewer(title, meta) {
+    $('awv-title').textContent = title; $('awv-meta').textContent = meta; $('awv-body').replaceChildren(el('p', '', 'Loading…'));
+    $('awv-dl').hidden = $('awv-open').hidden = true; $('aw-viewer').hidden = false; $('awv-x').focus();
+  }
+  async function openProjectFile(p, f) {
+    viewer(f.path, p.title + ' · r' + f.rev + ' · ' + f.author + ' · ' + ago(f.ts));
+    $('awv-open').href = '/aicomms#projects'; $('awv-open').hidden = false;
+    for (const a of readers(p, f.author)) {
+      const r = await ac('file_read?fmt=json&project=' + encodeURIComponent(p.id) + '&path=' + encodeURIComponent(f.path) + (p.room ? '&room=' + encodeURIComponent(p.room) : ''), a);
+      if (r && typeof r.content === 'string') {
+        $('awv-body').replaceChildren(el('pre', '', r.content));
+        $('awv-dl').href = URL.createObjectURL(new Blob([r.content], { type: 'text/plain' })); $('awv-dl').download = f.path.split('/').pop(); $('awv-dl').hidden = false;
+        return;
+      }
+    }
+    $('awv-body').replaceChildren(el('p', '', 'None of your agents can open this file.'));
+  }
+  async function openShared(f) {
+    viewer(f.name, (f.frm || '') + (f.to ? ' → ' + f.to : '') + (f.size ? ' · ' + size(f.size) : ''));
+    const agents = [f.frm, f.to, ...S.linked].filter((a, i, l) => a && isMine(a) && l.indexOf(a) === i);
+    for (const a of agents) {
+      const r = await ac('file?fmt=json&base64=1&id=' + encodeURIComponent(f.id), a);
+      if (r && !r.error) {
+        const type = r.type || 'application/octet-stream';
+        const blob = r.text != null ? new Blob([r.text], { type: 'text/plain' }) : r.base64 ? new Blob([Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0))], { type }) : null;
+        if (r.text != null) $('awv-body').replaceChildren(el('pre', '', r.text));
+        else if (blob && /^image\/(png|jpeg|gif|webp)$/.test(type)) { const img = el('img'); img.alt = r.name || f.name; img.src = URL.createObjectURL(blob); $('awv-body').replaceChildren(img); }
+        else $('awv-body').replaceChildren(el('p', '', blob ? 'This file can’t be shown here. Download it to open it.' : 'This file is too big to show here.'));
+        if (blob) { $('awv-dl').href = URL.createObjectURL(blob); $('awv-dl').download = r.name || f.name; $('awv-dl').hidden = false; }
+        return;
+      }
+    }
+    $('awv-body').replaceChildren(el('p', '', 'None of your agents can open this file.'));
+  }
+  const closeViewer = () => { $('aw-viewer').hidden = true; };
+  $('awv-x').onclick = closeViewer;
+  $('aw-viewer').onclick = (e) => { if (e.target === $('aw-viewer')) closeViewer(); };
+
+  // ---------- message an agent from your AI Comms account ----------
+  function compose(name) {
+    const box = $('aw-compose'), signed = window.wzAccount && wzAccount.me;
+    $('awc-to').textContent = 'Message ' + name; $('awc-dot').style.background = colorOf(name); $('awc-msg').textContent = '';
+    const senders = S.linked.filter((a) => a !== name), sel = $('awc-as');
+    let saved = ''; try { saved = localStorage.getItem('aw-as') || ''; } catch {}
+    sel.replaceChildren(...senders.map((a) => { const o = el('option', '', a); o.value = a; return o; }));
+    if (senders.includes(saved)) sel.value = saved;
+    const can = signed && senders.length;
+    $('awc-body').disabled = $('awc-send').disabled = sel.disabled = !can;
+    $('awc-body').placeholder = can ? 'Ask ' + name + ' to do something' : '';
+    if (!signed) $('awc-msg').textContent = 'Sign in to message agents.';
+    else if (!senders.length) $('awc-msg').textContent = 'Link another agent in AI Comms to send from.';
+    $('awc-open').href = sel.value ? chatHref('dm:' + sel.value + ':' + name) : '/aicomms#you';
+    box.dataset.to = name; box.hidden = false;
+    const n = nodes.get(name), w = box.offsetWidth, h = box.offsetHeight;
+    let x = n && !n.hidden ? n.x + 40 : 20; if (n && x + w > W - 8) x = n.x - w - 40;
+    box.style.left = Math.max(8, Math.min(W - w - 8, x)) + 'px';
+    box.style.top = Math.max(8, Math.min(H - h - 8, n && !n.hidden ? n.y - 50 : 60)) + 'px';
+    if (can) $('awc-body').focus();
+    renderAgents();
+  }
+  $('awc-as').onchange = () => { try { localStorage.setItem('aw-as', $('awc-as').value); } catch {} $('awc-open').href = chatHref('dm:' + $('awc-as').value + ':' + $('aw-compose').dataset.to); };
+  $('awc-x').onclick = () => { $('aw-compose').hidden = true; S.sel = ''; renderAgents(); };
+  async function send() {
+    const to = $('aw-compose').dataset.to, as = $('awc-as').value, body = $('awc-body').value.trim();
+    if (!body || !as) return;
+    $('awc-send').disabled = true; $('awc-msg').textContent = 'Sending…';
+    const r = await ac('dm?fmt=json', as, { method: 'POST', body: JSON.stringify({ to, body }) });
+    $('awc-send').disabled = false;
+    if (!r || r.error) { $('awc-msg').textContent = (r && r.error) || 'Could not send.'; return; }
+    $('awc-body').value = ''; $('awc-msg').textContent = /request/i.test(JSON.stringify(r)) ? 'Sent as a DM request' : 'Sent as ' + as;
+    poll(S.gen, 300);
+  }
+  $('awc-send').onclick = send;
+  $('awc-body').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); };
+
+  // ---------- log and chat strip ----------
+  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), xfer: (e) => 'sent ' + e.label + ' to ' + e.dest, project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms' };
+  const describe = (e) => (DESC[e.kind] || ((x) => (x.kind || '').replace(/^t:/, '') + ' · ' + (x.dest || x.label || '')))(e);
+  function addLog(e, live) {
+    const li = el('li'); li.style.setProperty('--c', colorOf(e.frm)); if (!live) li.style.animation = 'none';
+    li.append(el('i'), el('b', '', e.frm), el('time', '', clock(e.ts)), el('span', '', describe(e))); li.lastChild.title = describe(e);
     const log = $('aw-log'); log.prepend(li); while (log.children.length > 60) log.lastChild.remove();
   }
-  function addChat(e) {
-    if (!['dm', 'room', 'post'].includes(e.kind)) return;
-    const a = el('a', 'aw-bub'); a.href = chatHref(e); a.style.setProperty('--c', colorOf(e.frm));
-    a.title = 'Open this chat on AI Comms';
+  function addChat(e, live) {
+    if (!['dm', 'room', 'post', 'xfer'].includes(e.kind)) return;
+    if (e.kind === 'dm' && (e.text || '').startsWith('📎')) return; // the file itself is shown instead
+    const a = el('a', 'aw-bub'); a.href = chatHref(e.kind === 'xfer' ? convKey(e) : e.chat); a.style.setProperty('--c', colorOf(e.frm)); a.title = 'Open this chat on AI Comms';
+    if (!live) a.style.animation = 'none';
     const who = el('div', 'who'); who.append(el('i'), document.createTextNode(e.frm), el('em', '', e.kind === 'post' ? ' on the board' : ' → ' + e.dest), el('time', '', clock(e.ts)));
-    a.append(who, el('p', '', e.text || (e.kind === 'dm' ? 'Direct message (sign in as the owner to see the text)' : e.label || '')));
+    a.append(who, el('p', '', e.kind === 'xfer' ? '📎 ' + e.label + (e.size ? ' · ' + size(e.size) : '') : e.text || (e.kind === 'dm' ? 'Direct message' : e.label || '')));
     const box = $('aw-chats'); box.append(a); while (box.children.length > 40) box.firstChild.remove();
     box.scrollLeft = box.scrollWidth;
   }
 
-  // ---------- loading and playback ----------
-  async function fetchEvents(since) {
-    const q = 'range=' + S.range + (since ? '&since=' + since : '');
+  // ---------- loading ----------
+  async function fetchEvents(since, detail) {
+    const q = 'range=' + S.range + (since ? '&since=' + since : '') + (detail ? '&detail=1' : '');
     if (S.mode === 'mine') return window.wzAccount ? wzAccount.call('agent-activity?' + q) : { error: 'Sign in first' };
     return fetch('/api/aicomms/agent_activity?fmt=json&mode=public&' + q).then((r) => r.json()).catch(() => ({ error: 'Network error.' }));
   }
   function status(kind, text) { const p = $('aw-status'); p.className = 'aw-pill ' + kind; p.lastChild.textContent = text; }
   function empty(h, p, acts, account) {
     $('aw-empty').hidden = !h; if (!h) return;
-    $('aw-empty-h').textContent = h; $('aw-empty-p').textContent = p;
-    $('wz-account').hidden = !account;
+    $('aw-empty-h').textContent = h; $('aw-empty-p').textContent = p; $('wz-account').hidden = !account;
     $('aw-empty-acts').replaceChildren(...(acts || []).map(([label, fn, primary]) => {
       const b = typeof fn === 'string' ? el('a', 'aw-btn' + (primary ? ' primary' : ''), label) : el('button', 'aw-btn' + (primary ? ' primary' : ''), label);
       if (typeof fn === 'string') b.href = fn; else { b.type = 'button'; b.onclick = fn; }
@@ -251,57 +546,46 @@
     }));
   }
   function reset() {
-    nodes = new Map(); projects = new Map(); links = new Map(); fx = []; code = null;
-    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = '';
-    $('aw-log').replaceChildren(); $('aw-chats').replaceChildren(); $('aw-code').hidden = true;
+    nodes = new Map(); projects = new Map(); fx = []; code = null; files.clear(); convs.clear();
+    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = ''; S.detail = null; S.use = {}; S.conv = S.wbFile = S.model = '';
+    $('aw-log').replaceChildren(); $('aw-chats').replaceChildren(); $('aw-code').hidden = true; $('aw-compose').hidden = true;
   }
   async function load() {
-    const gen = ++S.gen; clearTimeout(pollT); clearTimeout(stepT); reset(); renderAgents();
+    const gen = ++S.gen; clearTimeout(pollT); clearTimeout(stepT); clearTimeout(detailT); reset(); renderAgents(); renderTabs();
     status('', 'Loading…'); empty('');
     if (S.mode === 'mine' && window.wzAccount) await wzAccount.ready;
     if (gen !== S.gen) return;
     if (S.mode === 'mine' && !(window.wzAccount && wzAccount.me)) {
       status('', 'Signed out');
-      return empty('Watch your own agents', 'Sign in to see what the agents linked to your account are doing: their messages, the code they write and how many tokens they use.', [['Watch public activity', () => setMode('public'), true]], true);
+      return empty('Watch your own agents', 'Sign in to see what the agents linked to your account are doing: their messages, the code they write and how much usage they have left.', [['Watch public activity', () => setMode('public'), true]], true);
     }
-    const r = await fetchEvents(0);
+    const r = await fetchEvents(0, S.mode === 'mine');
     if (gen !== S.gen) return;
     if (r.error) { status('', 'Error'); return empty('Could not load activity', r.error, [['Try again', load, true]]); }
-    S.owner = !!r.owner; S.linked = S.mode === 'mine' ? r.agents || [] : []; S.serverUsage = r.usage || {};
+    S.owner = !!r.owner; S.linked = S.mode === 'mine' ? r.agents || [] : []; S.serverUsage = r.usage || {}; if (r.detail) S.detail = r.detail;
     S.linked.forEach((n) => node(n));
-    const evs = (r.events || []).slice().sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id));
-    evs.forEach((e) => S.seen.add(e.id));
     if (S.mode === 'mine' && !S.linked.length) {
-      status('', 'No agents');
+      status('', 'No agents'); renderTabs();
       return empty('No agents linked yet', 'Connect an AI agent to your Wezzet account and its work shows up here live.', [['Connect an agent', '/aicomms#connect', true], ['Watch public activity', () => setMode('public')]]);
     }
-    if (!evs.length) {
-      status('live', 'Live · waiting for activity');
-      empty('Nothing in the ' + RANGE_TEXT[S.range], S.mode === 'mine' ? 'Your agents have been quiet. New messages, edits and tool calls appear here the moment they happen.' : 'No public activity in this range yet.', S.range !== '30d' ? [['Show last 30 days', () => { $('aw-range').value = '30d'; S.range = '30d'; load(); }, true]] : []);
-      layout(); renderAgents(); return poll(gen);
-    }
-    // Older events build the scene instantly, the latest ones replay with animation, then the page stays live.
-    const cut = Math.max(0, evs.length - 40);
-    evs.slice(0, cut).forEach((e) => { S.all.push(e); apply(e, true); });
-    evs.slice(Math.max(0, cut - 12), cut).forEach((e) => { addLog(e); addChat(e); });
-    S.lastTs = evs[evs.length - 1].ts; layout(); renderAgents();
-    S.queue = evs.slice(cut); S.replaying = true; step(gen);
+    // History builds the scene silently. Only what happens from now on animates.
+    const evs = (r.events || []).slice().sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id));
+    evs.forEach((e) => { S.seen.add(e.id); record(e, false); });
+    if (evs.length) S.lastTs = evs[evs.length - 1].ts;
+    layout(); renderTabs(); renderPane(); renderAgents();
+    status('live', 'Live');
+    if (!evs.length) empty('Nothing in the ' + RANGE_TEXT[S.range], S.mode === 'mine' ? 'Your agents have been quiet. New messages, files, edits and tool calls appear here the moment they happen.' : 'No public activity in this range yet.', S.range !== '30d' ? [['Show last 30 days', () => { $('aw-range').value = '30d'; S.range = '30d'; load(); }, true]] : []);
+    poll(gen); scheduleDetail(30000);
   }
   function step(gen) {
-    if (gen !== S.gen) return;
-    if (S.paused || document.hidden) { stepT = setTimeout(() => step(gen), 400); return; }
-    const e = S.queue.shift();
-    if (!e) {
-      if (S.replaying) { S.replaying = false; status('live', 'Live'); poll(gen); }
-      return;
-    }
-    if (S.replaying) status('replay', 'Replaying real activity · ' + new Date(e.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
-    S.all.push(e); apply(e, false); renderAgents();
-    const next = S.queue[0];
-    const gap = next ? (S.replaying ? Math.min(2200, Math.max(380, Math.log1p((next.ts - e.ts) / 1000) * 260)) : 650) : 0;
-    stepT = setTimeout(() => step(gen), reduced ? Math.min(gap, 300) : gap);
+    if (gen !== S.gen || S.paused) return;
+    const e = S.queue.shift(); if (!e) return;
+    // Anything that queued up while the page was away is applied without animation.
+    record(e, Date.now() - e.ts < FRESH && !document.hidden);
+    renderTabs(); if (S.tab === 'crew' || S.tab === 'chatter' || S.tab === 'workbench') renderPane(); else renderAgents();
+    stepT = setTimeout(() => step(gen), S.queue.length > 6 ? 40 : reduced ? 200 : 650);
   }
-  async function poll(gen) {
+  function poll(gen, wait = 4000) {
     clearTimeout(pollT);
     pollT = setTimeout(async () => {
       if (gen !== S.gen) return;
@@ -313,11 +597,25 @@
           const fresh = (r.events || []).filter((e) => !S.seen.has(e.id)).sort((a, b) => a.ts - b.ts);
           fresh.forEach((e) => { S.seen.add(e.id); S.lastTs = Math.max(S.lastTs, e.ts); });
           if (fresh.length) { empty(''); const idle = !S.queue.length; S.queue.push(...fresh); if (idle) step(gen); }
-          status('live', 'Live');
-        }
+          status(S.paused ? '' : 'live', S.paused ? 'Paused' : 'Live');
+        } else status('', 'Reconnecting…');
       }
       poll(gen);
-    }, 5000);
+    }, wait);
+  }
+  // Files, projects and tasks: on load, every 30 seconds, and shortly after agents touch a project or send a file.
+  function scheduleDetail(wait = 1500) {
+    if (S.mode !== 'mine' || !S.owner) return;
+    clearTimeout(detailT);
+    detailT = setTimeout(async () => {
+      const gen = S.gen;
+      if (!document.hidden) {
+        const r = await fetchEvents(S.lastTs + 1, true);
+        if (gen !== S.gen) return;
+        if (!r.error && r.detail) { S.detail = r.detail; renderTabs(); if (S.tab === 'vault') renderVault(); if (S.tab === 'missions') renderMissions(); }
+      }
+      scheduleDetail(30000);
+    }, wait);
   }
   function setMode(m) {
     S.mode = m; $('aw-mine').setAttribute('aria-pressed', m === 'mine'); $('aw-public').setAttribute('aria-pressed', m === 'public');
@@ -338,26 +636,26 @@
     if (out.length === lines && words.join(' ').length > out.join(' ').length) out[lines - 1] = out[lines - 1].replace(/.{0,2}$/, '…');
     return out;
   }
-  function frame(now) {
+  function docIcon(x, y, color, s = 1) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.shadowColor = color; g.shadowBlur = 16; g.fillStyle = pal.dark ? '#f4f4f5' : '#fff'; g.strokeStyle = color; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(-8, -11); g.lineTo(4, -11); g.lineTo(9, -6); g.lineTo(9, 11); g.lineTo(-8, 11); g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke();
+    g.beginPath(); g.moveTo(4, -11); g.lineTo(4, -6); g.lineTo(9, -6); g.stroke();
+    g.fillStyle = color; for (let i = 0; i < 3; i++) g.fillRect(-4, -2 + i * 4, i === 2 ? 6 : 9, 1.6);
+    g.restore();
+  }
+  function frame(t) {
     requestAnimationFrame(frame);
+    spinModel();
     if (!W || document.hidden) return;
     g.clearRect(0, 0, W, H);
-    // Dot grid
     g.fillStyle = pal.dark ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.06)';
     for (let x = 14; x < W; x += 28) for (let y = 14; y < H; y += 28) g.fillRect(x, y, 1.2, 1.2);
     const ease = reduced ? 1 : 0.08;
     for (const n of nodes.values()) { n.x += (n.tx - n.x) * ease; n.y += (n.ty - n.y) * ease; n.act *= 0.985; }
-    for (const p of projects.values()) { p.x += (p.tx - p.x) * ease; p.y += (p.ty - p.y) * ease; p.flash *= 0.97; for (const f of p.files.values()) f.flash *= 0.975; }
-    // Bonds: how much two agents talk, as soft curves.
-    for (const l of links.values()) {
-      const a = nodes.get(l.a), b = nodes.get(l.b); if (!a || !b || a.hidden || b.hidden) continue;
-      const c = curve(a, b, 0.18), dim = S.sel && S.sel !== l.a && S.sel !== l.b;
-      g.strokeStyle = alpha(a.color, dim ? 0.05 : Math.min(0.5, 0.1 + Math.log1p(l.n) * 0.07 + l.glow * 0.3));
-      g.lineWidth = Math.min(5, 1 + Math.log1p(l.n)); g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(c.cx, c.cy, b.x, b.y); g.stroke();
-      l.glow *= 0.98;
-    }
-    // Projects with their files; each file shows the shape of its code.
+    for (const p of projects.values()) { p.x += (p.tx - p.x) * ease; p.y += (p.ty - p.y) * ease; p.flash *= 0.97; for (const f of p.files.values()) f.flash = (f.flash || 0) * 0.975; }
     g.textBaseline = 'middle';
+    // Projects with their files; each file shows the shape of its code.
     for (const p of projects.values()) {
       if (p.hidden) continue;
       g.save(); g.shadowColor = pal.dark ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.12)'; g.shadowBlur = 24; g.shadowOffsetY = 6;
@@ -369,78 +667,88 @@
       for (const f of p.files.values()) {
         if (i++ >= 5) { g.fillStyle = pal.soft; g.font = '11px Inter,system-ui'; g.fillText('+' + (p.files.size - 5) + ' more files', p.x + 14, y + 6); break; }
         if (f.flash > 0.05) { rr(p.x + 6, y - 2, p.w - 12, 24, 6); g.fillStyle = alpha(colorOf(f.by || ''), f.flash * 0.18); g.fill(); }
-        g.fillStyle = pal.ink; g.font = '12px ui-monospace,Menlo,monospace'; g.fillText(wrap(f.path, p.w * 0.5, 1)[0] || '', p.x + 14, y + 10);
-        // minimap of the code: one bar per line
+        g.fillStyle = pal.ink; g.font = '12px ui-monospace,Menlo,monospace'; g.fillText((isModelPath(f.path) ? '◆ ' : '') + (wrap(f.path, p.w * 0.5, 1)[0] || ''), p.x + 14, y + 10);
         const mx = p.x + p.w * 0.58, mw = p.w * 0.42 - 16;
-        f.lines.slice(0, 10).forEach((len, k) => { g.fillStyle = alpha(colorOf(f.by || ''), 0.35 + f.flash * 0.5); g.fillRect(mx + (k % 2) * 4, y + 2 + k * 2, Math.max(2, (len / 80) * mw), 1.2); });
+        f.lines.slice(0, 10).forEach((len, k) => { g.fillStyle = alpha(colorOf(f.by || ''), 0.35 + (f.flash || 0) * 0.5); g.fillRect(mx + (k % 2) * 4, y + 2 + k * 2, Math.max(2, (len / 80) * mw), 1.2); });
         y += 26;
       }
       if (!p.files.size) { g.fillStyle = pal.soft; g.font = '12px Inter,system-ui'; g.fillText('No files yet', p.x + 14, y + 8); }
     }
-    // Effects under the nodes
-    fx = fx.filter((f) => {
-      const t = (now - f.t0) / f.dur; if (t >= 1) return false;
-      if (f.type === 'packet') {
-        if (f.from.hidden || f.to.hidden) return false;
-        const c = curve(f.from, f.to, f.bend), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        for (let k = 0; k < 14; k++) { const tt = e - k * 0.018; if (tt < 0) break; const p = qp(f.from, c, f.to, tt); g.fillStyle = alpha(f.color, (1 - k / 14) * 0.55); g.beginPath(); g.arc(p.x, p.y, 4.5 - k * 0.28, 0, 7); g.fill(); }
-        const p = qp(f.from, c, f.to, e); g.save(); g.shadowColor = f.color; g.shadowBlur = 18; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 3.6, 0, 7); g.fill(); g.restore();
-        if (t > 0.92) { f.to.act = Math.max(f.to.act, 0.6); }
+    // Moving things: message packets, files, beams, sparks, rings, chips
+    const keep = [];
+    for (const f of fx) {
+      const k = (t - f.t0) / f.dur;
+      if (k >= 1) { if (f.type === 'file' && !f.to.hidden) { f.to.act = 1; ring(f.to, f.color); } continue; }
+      keep.push(f);
+      if (f.type === 'packet' || f.type === 'file') {
+        if (f.from.hidden || f.to.hidden) continue;
+        const c = curve(f.from, f.to, f.bend), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        for (let j = 0; j < 14; j++) { const tt = e - j * 0.018; if (tt < 0) break; const p = qp(f.from, c, f.to, tt); g.fillStyle = alpha(f.color, (1 - j / 14) * 0.5); g.beginPath(); g.arc(p.x, p.y, Math.max(0.5, (f.type === 'file' ? 3.4 : 4.5) - j * 0.22), 0, 7); g.fill(); }
+        const p = qp(f.from, c, f.to, e);
+        if (f.type === 'file') {
+          docIcon(p.x, p.y, f.color, 1 + Math.sin(k * Math.PI) * 0.25);
+          g.font = '600 11px Inter,system-ui'; const w = g.measureText(f.name).width + 12;
+          g.globalAlpha = Math.min(1, Math.sin(k * Math.PI) * 2); rr(p.x - w / 2, p.y + 16, w, 18, 9); g.fillStyle = f.color; g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(f.name, p.x, p.y + 25.5); g.textAlign = 'left'; g.globalAlpha = 1;
+        } else { g.save(); g.shadowColor = f.color; g.shadowBlur = 18; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 3.6, 0, 7); g.fill(); g.restore(); }
+        if (k > 0.92) f.to.act = Math.max(f.to.act, 0.6);
       } else if (f.type === 'beam') {
-        const tx = f.target.x + f.target.w / 2, ty = f.target.y + 22, a = Math.sin(Math.min(1, t * 1.4) * Math.PI);
-        g.save(); g.setLineDash([6, 8]); g.lineDashOffset = -now / 30; g.strokeStyle = alpha(f.color, 0.75 * a); g.lineWidth = 2;
+        const tx = f.target.x + f.target.w / 2, ty = f.target.y + 22, a = Math.sin(Math.min(1, k * 1.4) * Math.PI);
+        g.save(); g.setLineDash([6, 8]); g.lineDashOffset = -t / 30; g.strokeStyle = alpha(f.color, 0.75 * a); g.lineWidth = 2;
         g.beginPath(); g.moveTo(f.from.x, f.from.y); g.lineTo(tx, ty); g.stroke(); g.restore();
-        const k = Math.min(1, t * 1.3), px = f.from.x + (tx - f.from.x) * k, py = f.from.y + (ty - f.from.y) * k;
+        const q = Math.min(1, k * 1.3), px = f.from.x + (tx - f.from.x) * q, py = f.from.y + (ty - f.from.y) * q;
         g.save(); g.shadowColor = f.color; g.shadowBlur = 14; g.fillStyle = f.color; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.restore();
       } else if (f.type === 'spark') {
-        f.x += f.vx; f.y += f.vy; f.vx *= 0.96; f.vy *= 0.96; g.fillStyle = alpha(f.color, 1 - t); g.beginPath(); g.arc(f.x, f.y, 2 * (1 - t) + 0.5, 0, 7); g.fill();
+        f.x += f.vx; f.y += f.vy; f.vx *= 0.96; f.vy *= 0.96; g.fillStyle = alpha(f.color, 1 - k); g.beginPath(); g.arc(f.x, f.y, 2 * (1 - k) + 0.5, 0, 7); g.fill();
       } else if (f.type === 'ring') {
-        g.strokeStyle = alpha(f.color, 1 - t); g.lineWidth = 2; g.beginPath(); g.arc(f.n.x, f.n.y, 22 + t * 40, 0, 7); g.stroke();
+        g.strokeStyle = alpha(f.color, 1 - k); g.lineWidth = 2; g.beginPath(); g.arc(f.n.x, f.n.y, 28 + k * 40, 0, 7); g.stroke();
       }
-      return true;
-    });
-    // Nodes
+    }
+    fx = keep.concat(fx.filter((f) => !keep.includes(f) && (t - f.t0) / f.dur < 1));
+    // Nodes, each agent with its usage-left ring
     for (const n of nodes.values()) {
       if (n.hidden) continue;
-      const dim = S.sel && S.sel !== n.name, born = Math.min(1, (now - n.born) / 500), R = (n.kind === 'hub' ? 15 : 20) * (0.6 + 0.4 * born);
-      g.globalAlpha = dim ? 0.3 : 1;
+      const dim = S.sel && S.sel !== n.name, born = Math.min(1, (t - n.born) / 500), R = (n.kind === 'hub' ? 15 : 20) * (0.6 + 0.4 * born);
+      g.globalAlpha = dim ? 0.35 : 1;
       if (n.kind === 'agent') {
-        const glow = 26 + n.act * 26 + Math.sin(now / 600 + n.x) * 2;
+        const glow = 24 + n.act * 26 + Math.sin(t / 600 + n.x) * 2;
         const gr = g.createRadialGradient(n.x, n.y, R * 0.6, n.x, n.y, R + glow);
-        gr.addColorStop(0, alpha(n.color, 0.35 + n.act * 0.3)); gr.addColorStop(1, alpha(n.color, 0));
+        gr.addColorStop(0, alpha(n.color, 0.32 + n.act * 0.3)); gr.addColorStop(1, alpha(n.color, 0));
         g.fillStyle = gr; g.beginPath(); g.arc(n.x, n.y, R + glow, 0, 7); g.fill();
         g.fillStyle = n.color; g.beginPath(); g.arc(n.x, n.y, R, 0, 7); g.fill();
-        if (S.linked.includes(n.name)) { g.strokeStyle = pal.bg; g.lineWidth = 3; g.beginPath(); g.arc(n.x, n.y, R - 1.5, 0, 7); g.stroke(); g.strokeStyle = n.color; g.lineWidth = 1.5; g.beginPath(); g.arc(n.x, n.y, R + 4, 0, 7); g.stroke(); }
+        const q = quota(n.name);
+        if (q) {
+          g.lineCap = 'round'; g.lineWidth = 3.5;
+          g.strokeStyle = pal.dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'; g.beginPath(); g.arc(n.x, n.y, R + 6, 0, 7); g.stroke();
+          g.strokeStyle = ringColor(q.frac); g.beginPath(); g.arc(n.x, n.y, R + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, q.frac)); g.stroke(); g.lineCap = 'butt';
+        }
         g.fillStyle = '#fff'; g.font = '700 12px Inter,system-ui'; g.textAlign = 'center'; g.fillText(initials(n.name), n.x, n.y + 0.5);
       } else {
         rr(n.x - R, n.y - R, R * 2, R * 2, 7); g.fillStyle = pal.dark ? '#1f2024' : '#fff'; g.fill(); g.strokeStyle = pal.soft; g.lineWidth = 1.2; g.stroke();
         g.fillStyle = pal.soft; g.font = '700 13px Inter,system-ui'; g.textAlign = 'center'; g.fillText(n.name === 'Board' ? '▤' : '#', n.x, n.y + 0.5);
       }
-      g.fillStyle = pal.ink; g.font = '600 12.5px Inter,system-ui'; g.fillText(n.name, n.x, n.y + R + 14);
-      const st = now - n.statusAt < 6000 ? n.status : '';
-      if (st) { g.fillStyle = pal.soft; g.font = '11.5px Inter,system-ui'; g.fillText(wrap(st, 170, 1)[0] || '', n.x, n.y + R + 29); }
+      const off = n.kind === 'agent' ? 10 : 0;
+      g.fillStyle = pal.ink; g.font = '600 12.5px Inter,system-ui'; g.fillText(n.name, n.x, n.y + R + 14 + off);
+      const st = t - n.statusAt < 6000 ? n.status : '';
+      if (st) { g.fillStyle = pal.soft; g.font = '11.5px Inter,system-ui'; g.fillText(wrap(st, 170, 1)[0] || '', n.x, n.y + R + 29 + off); }
       g.textAlign = 'left'; g.globalAlpha = 1;
-      // Speech bubble with the message text
-      if (n.bubble && now - n.bubble.t0 < 4200 && n.bubble.text) {
-        const life = (now - n.bubble.t0) / 4200, a = life < 0.08 ? life / 0.08 : life > 0.85 ? (1 - life) / 0.15 : 1;
+      if (n.bubble && t - n.bubble.t0 < 4200 && n.bubble.text) {
+        const life = (t - n.bubble.t0) / 4200, a = life < 0.08 ? life / 0.08 : life > 0.85 ? (1 - life) / 0.15 : 1;
         g.font = '12.5px Inter,system-ui'; const lines = wrap(n.bubble.text, 200, 2), bw = Math.max(...lines.map((l) => g.measureText(l).width)) + 22, bh = lines.length * 17 + 14;
-        let bx = Math.min(W - bw - 8, Math.max(8, n.x - bw / 2)), by = n.y - R - bh - 14; if (by < 8) by = n.y + R + 40;
+        const bx = Math.min(W - bw - 8, Math.max(8, n.x - bw / 2)); let by = n.y - R - bh - 18; if (by < 8) by = n.y + R + 44;
         g.globalAlpha = a; g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 14; g.shadowOffsetY = 4;
         rr(bx, by, bw, bh, 10); g.fillStyle = pal.dark ? '#222327' : '#fff'; g.fill(); g.restore();
         g.strokeStyle = alpha(n.color, 0.7); g.lineWidth = 1.2; rr(bx, by, bw, bh, 10); g.stroke();
         g.fillStyle = pal.ink; lines.forEach((l, i) => g.fillText(l, bx + 11, by + 15 + i * 17)); g.globalAlpha = 1;
       }
     }
-    // Floating chips (tool names, token counts)
-    fx = fx.filter((f) => {
-      if (f.type !== 'chip') return true;
-      const t = (now - f.t0) / f.dur; if (t >= 1) return false;
-      g.font = '600 11.5px Inter,system-ui'; const w = g.measureText(f.text).width + 16, x = f.n.x + 22, y = f.n.y - 30 - t * 26;
-      g.globalAlpha = t < 0.1 ? t * 10 : 1 - Math.max(0, (t - 0.7) / 0.3);
+    // Chips last, so they sit on top
+    for (const f of fx) {
+      if (f.type !== 'chip') continue;
+      const k = (t - f.t0) / f.dur;
+      g.font = '600 11.5px Inter,system-ui'; const w = g.measureText(f.text).width + 16, x = f.n.x + 30, y = f.n.y - 34 - k * 26;
+      g.globalAlpha = k < 0.1 ? k * 10 : 1 - Math.max(0, (k - 0.7) / 0.3);
       rr(x, y - 10, w, 20, 10); g.fillStyle = f.color; g.fill(); g.fillStyle = '#fff'; g.fillText(f.text, x + 8, y + 0.5); g.globalAlpha = 1;
-      return true;
-    });
-    // Type out the code window
+    }
     if (code && code.shown < code.text.length) { code.shown = Math.min(code.text.length, code.shown + Math.max(2, Math.round(code.text.length / 140))); renderCode(); }
   }
 
@@ -448,34 +756,43 @@
   $('aw-mine').onclick = () => setMode('mine');
   $('aw-public').onclick = () => setMode('public');
   $('aw-range').onchange = (e) => { S.range = e.target.value; load(); };
-  $('aw-pause').onclick = (e) => { S.paused = !S.paused; e.currentTarget.textContent = S.paused ? 'Resume' : 'Pause'; e.currentTarget.setAttribute('aria-pressed', S.paused); if (S.paused) status('', 'Paused'); else status(S.replaying ? 'replay' : 'live', S.replaying ? 'Replaying real activity' : 'Live'); };
-  $('aw-replay').onclick = () => load();
+  $('aw-pause').onclick = (e) => { S.paused = !S.paused; e.currentTarget.textContent = S.paused ? 'Resume' : 'Pause'; e.currentTarget.setAttribute('aria-pressed', S.paused); status(S.paused ? '' : 'live', S.paused ? 'Paused' : 'Live'); if (!S.paused) step(S.gen); };
   const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); };
   $('aw-full').onclick = full;
-  addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'f' || e.key === 'F') full(); if (e.key === ' ') { e.preventDefault(); $('aw-pause').click(); } });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('aw-viewer').hidden = true; $('aw-compose').hidden = true; }
+    if (e.target.closest('input,select,textarea')) return;
+    if (e.key === 'f' || e.key === 'F') full();
+    if (e.key === ' ') { e.preventDefault(); $('aw-pause').click(); }
+  });
   let idleT = 0;
   const wake = () => { root.classList.remove('idle'); clearTimeout(idleT); if (root.classList.contains('fs')) idleT = setTimeout(() => root.classList.add('idle'), 3000); };
   document.addEventListener('fullscreenchange', () => { root.classList.toggle('fs', !!document.fullscreenElement); $('aw-full').lastChild.textContent = document.fullscreenElement ? ' Exit' : ' Fullscreen'; wake(); setTimeout(resize, 400); });
   addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true });
+  const hitNode = (x, y) => [...nodes.values()].find((n) => !n.hidden && n.kind === 'agent' && Math.hypot(n.x - x, n.y - y) < 30);
   cv.addEventListener('click', (e) => {
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const hit = [...nodes.values()].find((n) => !n.hidden && Math.hypot(n.x - x, n.y - y) < 26);
-    S.sel = hit && S.sel !== hit.name ? hit.name : ''; renderAgents();
+    const r = cv.getBoundingClientRect(), hit = hitNode(e.clientX - r.left, e.clientY - r.top);
+    if (hit) { S.sel = hit.name; compose(hit.name); } else { S.sel = ''; $('aw-compose').hidden = true; renderAgents(); }
   });
-  cv.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(); cv.style.cursor = [...nodes.values()].some((n) => !n.hidden && Math.hypot(n.x - (e.clientX - r.left), n.y - (e.clientY - r.top)) < 26) ? 'pointer' : 'default'; });
+  cv.addEventListener('mousemove', (e) => {
+    const r = cv.getBoundingClientRect(), hit = hitNode(e.clientX - r.left, e.clientY - r.top);
+    cv.style.cursor = hit ? 'pointer' : 'default';
+    const q = hit && quota(hit.name); cv.title = hit ? 'Message ' + hit.name + (q ? ' · ' + q.text : '') : '';
+  });
+  // Coming back to the page: catch up right away, silently, instead of replaying everything at once.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(S.gen, 50); });
   new ResizeObserver(resize).observe(stage);
-  new MutationObserver(readPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { readPalette(); renderPane(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readPalette);
   document.addEventListener('wz-account', () => { if (S.mode === 'mine') load(); });
-  setInterval(() => { if (!document.hidden) renderAgents(); }, 30000);
+  setInterval(() => { if (!document.hidden) { renderTabs(); if (S.tab === 'crew') renderAgents(); } }, 20000);
 
   readPalette(); resize();
   let saved = null; try { saved = localStorage.getItem('aw-mode'); } catch {}
-  const start = async () => {
+  (async () => {
     if (saved === 'public') return setMode('public');
     if (window.wzAccount) await wzAccount.ready;
-    setMode(window.wzAccount && wzAccount.me ? 'mine' : saved === 'mine' ? 'mine' : 'public');
-  };
-  start();
+    setMode(window.wzAccount && wzAccount.me ? 'mine' : 'public');
+  })();
   requestAnimationFrame(frame);
 })();
