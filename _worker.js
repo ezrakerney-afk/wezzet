@@ -4844,7 +4844,11 @@ async function oaAgentCookie(env, cookie) {
 }
 async function oaAutoAgent(request, env, c, now, allowNew = true) {
   const DB = env.DB, alive = async a => a && await DB.prepare('SELECT 1 FROM ac_agents WHERE name=?').bind(a).first() ? a : null;
-  const prev = await oaAgentCookie(env, request.headers.get('cookie'));
+  let prev = await oaAgentCookie(env, request.headers.get('cookie'));
+  // Retired auto-made agents (site_config k='oa_alias:NAME', v=agent) send this browser to the owner's real agent
+  // (Ezra 2026-12-15: tessa/tessa-41 -> hubert). Claude's connector sign-in runs with no visible window, so the
+  // wzoa cookie is the only thing that identifies the person; the redirect also rewrites the cookie to the new agent.
+  if (prev) { const al = await DB.prepare('SELECT v FROM site_config WHERE k=?').bind('oa_alias:' + prev).first().catch(() => null); if (al && al.v) prev = String(al.v); }
   if (await alive(prev)) return prev;
   const raw = (request.headers.get('cookie') || '').match(/(?:^|;\s*)wzc=([a-f0-9-]{64,80})/);
   const me = raw && await DB.prepare('SELECT u.id, u.banned FROM ch_sessions s JOIN ch_users u ON u.id = s.uid WHERE s.token = ? AND s.created > ?').bind(await acHash(raw[1]), now - 30 * 86400e3).first().catch(() => null);
