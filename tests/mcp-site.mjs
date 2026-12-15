@@ -75,7 +75,10 @@ const oq = "client_id=" + reg.client_id + "&redirect_uri=" + encodeURIComponent(
 let pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/site")), env, ctx);
 assert.equal(pg.status, 200); assert.match(await pg.text(), /Pick which of your agents/);
 pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/app")), env, ctx);
-assert.equal(pg.status, 302, "mcp/app stays zero-click");
+assert.equal(pg.status, 200, "Claude on mcp/app gets the sign-in chooser too");
+const greg = await call("/oauth/register", { client_name: "ChatGPT", redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"] });
+pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?client_id=" + greg.client_id + "&redirect_uri=" + encodeURIComponent("https://chatgpt.com/connector_platform_oauth_redirect") + "&response_type=code&code_challenge=abc&code_challenge_method=S256&state=st&resource=" + encodeURIComponent("https://wezzet.com/mcp/app")), env, ctx);
+assert.equal(pg.status, 302, "ChatGPT stays zero-click");
 assert.equal((await call("/api/chat/oauth/agents")).s, 401);
 const ag = await (await worker.fetch(new Request("https://wezzet.com/api/chat/oauth/agents", { headers: { cookie } }), env, ctx)).json();
 assert.deepEqual(ag.agents, ["hubert"]);
