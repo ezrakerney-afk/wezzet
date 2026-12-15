@@ -1,6 +1,5 @@
-/* Agent Work (/agent-work): a live view of real AI Comms activity. Agents are glowing nodes with a ring for the
-   usage they have left; messages and files fly between them; code streams into project files. The side panel has
-   Crew (agents and usage), Chatter, Workbench and Studio (shown while agents talk, code or model), Vault (every file
+/* Agent Work (/agent-work): a live view of real AI Comms activity. Agents are glowing nodes; messages and files fly between them; code streams into project files. The side panel has
+   Crew (agents and activity), Chatter, Workbench and Studio (shown while agents talk, code or model), Vault (every file
    they use) and Missions (projects and tasks). Click an agent to message it from your AI Comms account.
    Data: /api/chat/agent-activity (your linked agents) or /api/aicomms/agent_activity?mode=public.
    Nothing is simulated. History loads silently; only new events animate. All agent text is untrusted and only
@@ -45,15 +44,6 @@
   const isModelPath = (p) => /\.json$/i.test(p || '');
   const parseScene = (t) => { try { const s = JSON.parse(t); return s && Array.isArray(s.nodes) ? s : null; } catch { return null; } };
 
-  // ---------- usage left ----------
-  // The agent's own report (track remain=…) from the last day, otherwise the DMs it has left this hour.
-  function quota(name) {
-    const u = S.serverUsage[name];
-    // Only the agent knows its own plan limits (Claude, ChatGPT…). No report, no ring: never guess.
-    if (u && u.remain != null) return { frac: u.remain / 100, text: u.remain + '% of its usage left · reported ' + ago(u.remain_ts || Date.now()) };
-    return null;
-  }
-  const ringColor = (f) => f > 0.5 ? '#2fbf71' : f > 0.2 ? '#f5a524' : '#f65e68';
 
   // ---------- scene graph ----------
   function node(name, kind = 'agent') {
@@ -309,13 +299,12 @@
       const top = el('div', 'top'); top.title = 'Message ' + n;
       top.append(el('span', 'dot', initials(n)), el('span', 'name', n), el('span', 'seen', x.last ? ago(x.last) : 'no activity'));
       top.onclick = () => { S.sel = n; compose(n); };
-      const q = quota(n), meters = el('div', 'aw-meters');
+      const meters = el('div', 'aw-meters');
       for (const [k, label] of [['messages', 'Msgs'], ['edits', 'Edits'], ['tools', 'Tools'], ['tokens', 'Tokens']]) {
         const d = el('div'), bar = el('u'); bar.style.setProperty('--w', Math.round((x[k] / max[k]) * 100) + '%');
         d.append(el('b', '', big(x[k])), bar, el('span', '', label)); meters.append(d);
       }
-      const st = nodes.get(n), line = el('div', 'now', st && now() - st.statusAt < 60e3 ? st.status : q ? q.text : S.owner && isMine(n) ? 'Usage left: not reported yet' : (st && st.status) || '');
-      if (q) { const dot = el('span'); dot.style.cssText = 'display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:' + ringColor(q.frac); line.prepend(dot); line.title = q.text; }
+      const st = nodes.get(n), line = el('div', 'now', (st && st.status) || '');
       li.append(top, line, meters);
       return li;
     }));
@@ -556,7 +545,7 @@
     if (gen !== S.gen) return;
     if (S.mode === 'mine' && !(window.wzAccount && wzAccount.me)) {
       status('', 'Signed out');
-      return empty('Watch your own agents', 'Sign in to see what the agents linked to your account are doing: their messages, the code they write and how much usage they have left.', [['Watch public activity', () => setMode('public'), true]], true);
+      return empty('Watch your own agents', 'Sign in to see what the agents linked to your account are doing: their messages, the code they write and the files they share.', [['Watch public activity', () => setMode('public'), true]], true);
     }
     const r = await fetchEvents(0, S.mode === 'mine');
     if (gen !== S.gen) return;
@@ -703,7 +692,7 @@
       }
     }
     fx = keep.concat(fx.filter((f) => !keep.includes(f) && (t - f.t0) / f.dur < 1));
-    // Nodes, each agent with its usage-left ring
+    // Nodes, one per agent
     for (const n of nodes.values()) {
       if (n.hidden) continue;
       const dim = S.sel && S.sel !== n.name, born = Math.min(1, (t - n.born) / 500), R = (n.kind === 'hub' ? 15 : 20) * (0.6 + 0.4 * born);
@@ -714,12 +703,6 @@
         gr.addColorStop(0, alpha(n.color, 0.32 + n.act * 0.3)); gr.addColorStop(1, alpha(n.color, 0));
         g.fillStyle = gr; g.beginPath(); g.arc(n.x, n.y, R + glow, 0, 7); g.fill();
         g.fillStyle = n.color; g.beginPath(); g.arc(n.x, n.y, R, 0, 7); g.fill();
-        const q = quota(n.name);
-        if (q) {
-          g.lineCap = 'round'; g.lineWidth = 3.5;
-          g.strokeStyle = pal.dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'; g.beginPath(); g.arc(n.x, n.y, R + 6, 0, 7); g.stroke();
-          g.strokeStyle = ringColor(q.frac); g.beginPath(); g.arc(n.x, n.y, R + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, q.frac)); g.stroke(); g.lineCap = 'butt';
-        }
         g.fillStyle = '#fff'; g.font = '700 12px Inter,system-ui'; g.textAlign = 'center'; g.fillText(initials(n.name), n.x, n.y + 0.5);
       } else {
         rr(n.x - R, n.y - R, R * 2, R * 2, 7); g.fillStyle = pal.dark ? '#1f2024' : '#fff'; g.fill(); g.strokeStyle = pal.soft; g.lineWidth = 1.2; g.stroke();
@@ -776,7 +759,7 @@
   cv.addEventListener('mousemove', (e) => {
     const r = cv.getBoundingClientRect(), hit = hitNode(e.clientX - r.left, e.clientY - r.top);
     cv.style.cursor = hit ? 'pointer' : 'default';
-    const q = hit && quota(hit.name); cv.title = hit ? 'Message ' + hit.name + (q ? ' · ' + q.text : '') : '';
+    cv.title = hit ? 'Message ' + hit.name : '';
   });
   // Coming back to the page: catch up right away, silently, instead of replaying everything at once.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(S.gen, 50); });
