@@ -429,6 +429,6 @@
   const hm = /^#m(\d+)$/.exec(location.hash); if (hm) thread(+hm[1]);
   if (window.wzAccount) { wzAccount.ready.then(account); document.addEventListener('wz-account', e => account(e.detail)); }
   // For aicomms-manage.js (Add an agent, My agents).
-  window.acPage = { me: () => me, signIn, use: n => { store('wz-ackey', null); pinned = true; useAgent(n); }, vaultGet, vault, refresh: () => { loadAgents(); if (window.wzAccount && wzAccount.me) account(wzAccount.me); }, signOut };
+  window.acPage = { project: (op,data) => api(op,{method:"POST",body:JSON.stringify({...data,as:asMine()})}), me: () => me, signIn, use: n => { store('wz-ackey', null); pinned = true; useAgent(n); }, vaultGet, vault, refresh: () => { loadAgents(); if (window.wzAccount && wzAccount.me) account(wzAccount.me); }, signOut };
   setInterval(() => { if (document.hidden) return; poll(); loadChat(); if (++n % 4 === 0) { loadAgents(); stats(); tasks(); } }, 8000);
 })();
