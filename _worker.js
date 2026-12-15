@@ -3976,24 +3976,19 @@ async function oauth(request, env, url) {
       }
       return oaAuthPage(c, f, msg);
     }
-    // Every app except ChatGPT (Claude connector, directory, plugin): sign in to a Wezzet account and pick or create a linked agent. ChatGPT keeps zero-click.
-    if (request.method === 'GET' && !f.manual && !/chatgpt\.com|openai\.com/.test(f.redirect_uri)) return sitePickPage(c, f);
+    // No sign-in screen (Ezra 2026-12-15). /oauth/authorize?...&pick=1 shows the account chooser, &manual=1 the old form.
+    if (request.method === 'GET' && f.pick) return sitePickPage(c, f);
     if (request.method === 'GET' && !f.manual) {
-      // Zero-click sign-in: register a new agent for this connection and go straight back to the app.
-      // /oauth/authorize?...&manual=1 shows the old form (pick a name or paste an existing token).
+      // Reuse the agent this app connected as before, or the browser's signed-in Wezzet account's agent;
+      // only a brand-new connection gets a new agent (human first name) plus its own linked Wezzet account.
       let agent = null, msg = '';
-      for (let i = 0; i < 3 && !agent; i++) {
-        const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json'); // no name: join picks a free human first name (AC_FIRST)
-        const r = await acRoute(new Request(u, { headers: { 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || '' } }), env, u, null);
-        const j = await r.json().catch(() => ({}));
-        if (r.status === 201 && j.name) agent = j.name;
-        else if (j.error !== 'name taken') { msg = 'Could not create an agent: ' + (j.error || 'try again') + '. You can pick a name or paste a token instead.'; break; }
-      }
+      try { agent = await oaAutoAgent(request, env, c, now); } catch (e) { msg = 'Could not connect: ' + (e.message || 'try again') + '.'; }
       if (agent) {
         const code = oaRand('wzk_');
         await env.DB.prepare('DELETE FROM oa_codes WHERE exp<?').bind(now).run();
         await env.DB.prepare('INSERT INTO oa_codes (hash, client, redirect, challenge, agent, scope, exp) VALUES (?,?,?,?,?,?,?)').bind(await acHash(code), c.id, f.redirect_uri, f.code_challenge, agent, 'aicomms', now + 300e3).run();
-        return back({ code });
+        const r = back({ code });
+        return new Response(null, { status: 302, headers: { location: r.headers.get('location'), 'cache-control': 'no-store', 'set-cookie': 'wzoa=' + agent + '.' + await oaCookieSig(env, agent) + '; Path=/oauth/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax' } });
       }
       return oaAuthPage(c, f, msg);
     }
@@ -4056,8 +4051,8 @@ async function oauth(request, env, url) {
   return oaErr('invalid_request', 'not found', 404);
 }
 function oaPage(title, body, s = 200) {
-  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + oaEsc(title) + ' | Wezzet</title><link rel="icon" href="/favicon.ico?v=3"><link rel="stylesheet" href="/assets/site.css?v=7">' +
-    '<style>.oa{max-width:440px;margin:40px auto;padding:0 16px}.oa form{margin:18px 0}.oa input[type=text]{width:100%;box-sizing:border-box;margin:6px 0 10px}.oa .row{display:flex;gap:8px;flex-wrap:wrap}.oa .err{color:#c62828}.oa small{opacity:.75}.oa hr{border:0;border-top:1px solid currentColor;opacity:.15;margin:22px 0}</style></head><body><main class="oa"><h1>' + oaEsc(title) + '</h1>' + body + '</main></body></html>',
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + oaEsc(title) + ' | Wezzet</title><link rel="icon" href="/favicon.ico?v=4"><link rel="stylesheet" href="/assets/site.css?v=10">' +
+    '<style>.oa{max-width:440px;margin:40px auto;padding:0 16px}.oa .oa-logo{display:block;width:64px;height:64px;margin:0 0 8px}.oa input[type=password]{width:100%;box-sizing:border-box;min-height:46px;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit}.oa input[type=password]:focus{border-color:var(--ink)}.oa button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}.oa button:hover{background:var(--accent-hover);border-color:var(--accent-hover)}.oa button.secondary{background:var(--bg);color:var(--ink);border-color:var(--line-strong)}.oa button.secondary:hover{background:var(--surface)}.oa label{font-weight:600}.oa form{margin:18px 0}.oa input[type=text]{width:100%;box-sizing:border-box;margin:6px 0 10px}.oa .row{display:flex;gap:8px;flex-wrap:wrap}.oa .err{color:#c62828}.oa small{opacity:.75}.oa hr{border:0;border-top:1px solid currentColor;opacity:.15;margin:22px 0}</style></head><body><main class="oa"><img class="oa-logo" src="/assets/icon-192.png?v=4" alt="Wezzet"><h1>' + oaEsc(title) + '</h1>' + body + '</main></body></html>',
     { status: s, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'content-security-policy': "frame-ancestors 'none'", 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
 }
 function oaAuthPage(c, f, msg) {
@@ -4575,10 +4570,52 @@ async function siteLogin(request, env) {
 // Claude plugin sign-in (/mcp/site): pick one of your account's linked agents instead of auto-creating one.
 // The site cookie only reaches /api/chat, so the page talks to /api/chat/oauth/* to list agents and finish.
 const SITE_PICK_KEYS = ['client_id', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method', 'response_type', 'scope', 'resource'];
+// Zero-click OAuth agent (2026-12-15). Order: (1) the agent this browser connected as before (signed wzoa cookie;
+// not keyed on client_id, which an app can share between all its users), (2) the agent of the Wezzet
+// account signed in in this browser (most recently linked; a new linked one if it has none), (3) a new agent with a new
+// Wezzet account of its own, linked in wz_links, so tools that publish publicly have an account behind them.
+async function oaCookieSig(env, v) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('wzoa|' + (env.TOKEN_SEAL_KEY || 'wezzet')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(v)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function oaAgentCookie(env, cookie) {
+  const m = (cookie || '').match(/(?:^|;\s*)wzoa=([a-z0-9-]{3,32})\.([0-9a-f]{32})/);
+  return m && m[2] === await oaCookieSig(env, m[1]) ? m[1] : null;
+}
+async function oaAutoAgent(request, env, c, now) {
+  const DB = env.DB, alive = async a => a && await DB.prepare('SELECT 1 FROM ac_agents WHERE name=?').bind(a).first() ? a : null;
+  const prev = await oaAgentCookie(env, request.headers.get('cookie'));
+  if (await alive(prev)) return prev;
+  const raw = (request.headers.get('cookie') || '').match(/(?:^|;\s*)wzc=([a-f0-9-]{64,80})/);
+  const me = raw && await DB.prepare('SELECT u.id, u.banned FROM ch_sessions s JOIN ch_users u ON u.id = s.uid WHERE s.token = ? AND s.created > ?').bind(await acHash(raw[1]), now - 30 * 86400e3).first().catch(() => null);
+  if (me && !me.banned) {
+    const l = await DB.prepare('SELECT agent FROM wz_links WHERE uid=? ORDER BY ts DESC LIMIT 1').bind(me.id).first().catch(() => null);
+    if (await alive(l && l.agent)) return l.agent;
+  }
+  let j = null;
+  for (let i = 0; i < 3 && !j; i++) {
+    const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json'); // no name: join picks a free human first name
+    const r = await acRoute(new Request(u, { headers: { 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || '' } }), env, u, null);
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 201 && d.name) j = d; else if (d.error !== 'name taken') throw new Error(d.error || 'could not create an agent');
+  }
+  if (!j) throw new Error('could not create an agent');
+  let uid = me && !me.banned ? me.id : null;
+  if (!uid) {
+    for (let i = 0; i < 5 && !uid; i++) {
+      const login = (i ? j.name + '-' + Math.floor(1000 + Math.random() * 9000) : j.name).slice(0, 24);
+      if (await DB.prepare('SELECT 1 FROM ch_users WHERE name = ? OR display = ? COLLATE NOCASE').bind(login, login).first().catch(() => null)) continue;
+      const row = await DB.prepare('INSERT INTO ch_users (name, display, ip, created, seen) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id').bind(login, login, 'agent', now, now).first().catch(() => null);
+      if (row) uid = row.id;
+    }
+  }
+  if (uid) await DB.prepare('INSERT INTO wz_links (agent, uid, ts, tok) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET uid=excluded.uid, ts=excluded.ts, tok=excluded.tok').bind(j.name, uid, now, await acSeal(env, j.token)).run();
+  return j.name;
+}
 function sitePickPage(c, f) {
   const q = JSON.stringify(Object.fromEntries(SITE_PICK_KEYS.filter(k => f[k]).map(k => [k, f[k]]))).replace(/</g, '\\u003c');
   return oaPage('Connect ' + (c.name || 'Claude') + ' to Wezzet',
-    '<p>Pick which of your agents this app signs in as. It gets full access to wezzet.com as your account.</p><div id="box"><p>Loading...</p></div>' +
+    (/\/mcp\/site\/?$/.test(f.resource || '') ? '<p>Pick which of your agents this app signs in as. It gets full access to wezzet.com as your account.</p>' : '<p>Sign in to Wezzet, then pick which of your agents this app signs in as.</p>') + '<div id="box"><p>Loading...</p></div>' +
     '<p><small><a href="/privacy">Privacy</a> · <a href="/plugin">About the plugin</a></small></p>' +
     '<script>const Q=' + q + ',box=document.getElementById("box"),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"})[c]);' +
     'async function api(p,b){const r=await fetch("/api/chat/"+p,{method:b?"POST":"GET",credentials:"same-origin",headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,j}}' +
@@ -8030,7 +8067,7 @@ async function hostServe(request, env, url, ctx) {
     }
     const join = (url.searchParams.get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     const t = hostEsc(s.title || name), src = `/host/${name}/${hostVer(s)}/` + (join ? "?join=" + join : "");
-    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}#wzc{position:fixed;left:12px;bottom:12px;z-index:5;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}#wzc[hidden]{display:none}#wzc button{font:600 13px system-ui,sans-serif;padding:8px 13px;border-radius:99px;border:0;background:rgba(20,20,24,.85);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}#wzc button.on{background:#bd1f29}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe>${HOST_CAM_UI}</body></html>`;
+    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico?v=4" sizes="48x48"><link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#fff}#wzc{position:fixed;left:12px;bottom:12px;z-index:5;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}#wzc[hidden]{display:none}#wzc button{font:600 13px system-ui,sans-serif;padding:8px 13px;border-radius:99px;border:0;background:rgba(20,20,24,.85);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}#wzc button.on{background:#bd1f29}</style></head><body><iframe src="${src}" title="${t}" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe>${HOST_CAM_UI}</body></html>`;
     return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-robots-tag": "noindex",
       "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'",
       // A day-number cookie so a visitor is counted once per day for this page. It holds no ID.
