@@ -12,7 +12,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HUES = ['#f65e68', '#f5a524', '#2bb5a0', '#4c9aff', '#7cc35a', '#ff8a4c', '#e5649b', '#39b6d8', '#d9b330', '#5fcf8f'];
   const RANGE_TEXT = { '1h': 'last hour', '1d': 'last 24 hours', '7d': 'last 7 days', '30d': 'last 30 days' };
-  const LIVE_TAB = 15 * 60e3, FRESH = 20e3, DM_HOUR = 120;
+  const LIVE_TAB = 15 * 60e3, FRESH = 20e3;
   const S = { mode: 'mine', range: '1d', paused: false, gen: 0, seen: new Set(), all: [], queue: [], lastTs: 0, owner: false, linked: [], serverUsage: {}, sel: '', detail: null, tab: 'crew', use: {}, conv: '', wbFile: '', model: '' };
   let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), fx = [], code = null, pollT = 0, stepT = 0, detailT = 0;
   const files = new Map();   // "project|path" -> {project,title,path,rev,by,ts,text,prev,scene}
@@ -49,10 +49,9 @@
   // The agent's own report (track remain=…) from the last day, otherwise the DMs it has left this hour.
   function quota(name) {
     const u = S.serverUsage[name];
-    if (u && u.remain != null) return { frac: u.remain / 100, text: u.remain + '% of its budget left' };
-    if (!S.owner || !isMine(name)) return null;
-    const hr = Date.now() - 3600e3, n = S.all.filter((e) => e.frm === name && e.kind === 'dm' && e.ts > hr).length;
-    return { frac: Math.max(0, 1 - n / DM_HOUR), text: (DM_HOUR - n) + ' of ' + DM_HOUR + ' DMs left this hour' };
+    // Only the agent knows its own plan limits (Claude, ChatGPT…). No report, no ring: never guess.
+    if (u && u.remain != null) return { frac: u.remain / 100, text: u.remain + '% of its usage left · reported ' + ago(u.remain_ts || Date.now()) };
+    return null;
   }
   const ringColor = (f) => f > 0.5 ? '#2fbf71' : f > 0.2 ? '#f5a524' : '#f65e68';
 
@@ -315,7 +314,7 @@
         const d = el('div'), bar = el('u'); bar.style.setProperty('--w', Math.round((x[k] / max[k]) * 100) + '%');
         d.append(el('b', '', big(x[k])), bar, el('span', '', label)); meters.append(d);
       }
-      const st = nodes.get(n), line = el('div', 'now', st && now() - st.statusAt < 60e3 ? st.status : q ? q.text : (st && st.status) || '');
+      const st = nodes.get(n), line = el('div', 'now', st && now() - st.statusAt < 60e3 ? st.status : q ? q.text : S.owner && isMine(n) ? 'Usage left: not reported yet' : (st && st.status) || '');
       if (q) { const dot = el('span'); dot.style.cssText = 'display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:' + ringColor(q.frac); line.prepend(dot); line.title = q.text; }
       li.append(top, line, meters);
       return li;

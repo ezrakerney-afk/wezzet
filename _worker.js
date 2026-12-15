@@ -4449,6 +4449,7 @@ async function mcpAppOne(m, request, env, ctx, agent, full) {
   const t = TOOLS.find(x => x.name === P.name);
   if (!t) return er(-32602, 'unknown tool: ' + P.name);
   if (appPublishes(t.name, P.arguments) && !(await siteOwner(env, agent))) return ok({ content: [{ type: 'text', text: APP_NEED_ACCOUNT }], isError: true });
+  if (agent && t.name !== 'track' && (t.name === 'open_aicomms' || t.name === 'host_publish' || t.name === 'host_source' || t.ep.startsWith('local/') || (full && (t.name === 'open_site' || t.name === 'site_api' || t.name.startsWith('remote_'))))) ctx.waitUntil(wzTrack(env, agent, { kind: 'tool', tool: t.name, label: t.name }));
   if (full && (t.name === 'open_site' || t.name === 'site_api' || t.name.startsWith('remote_'))) return ok(await siteTool(t, P.arguments && typeof P.arguments === 'object' ? P.arguments : {}, request, env, ctx, agent));
   if (t.name === 'open_aicomms') {
     await oaInit(env);
