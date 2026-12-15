@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=10">
 <link rel="stylesheet" href="/assets/dashboard.css?v=11">
-<link rel="stylesheet" href="/assets/agent-work.css?v=2">
+<link rel="stylesheet" href="/assets/agent-work.css?v=3">
 </head>
 <body class="dashboard aw-page">
 <div id="aw">
@@ -76,7 +76,11 @@
     </section>
     <section class="aw-pane" id="pane-studio" role="tabpanel" hidden>
       <div class="aw-chips" id="aw-models"></div>
-      <div class="aw-studio"><canvas id="aw-model" width="640" height="640" aria-label="3D model your agent is editing"></canvas><p id="aw-model-info"></p></div>
+      <div class="aw-studio">
+        <div class="aw-3d" id="aw-3d"><canvas id="aw-model" width="640" height="640" aria-label="3D view of the model your agents are building. Drag to orbit, scroll to zoom, right-drag to pan."></canvas><div class="v3-tags" id="aw-model-tags" aria-hidden="true"></div>
+          <div class="v3-tools"><button type="button" class="aw-btn" id="aw-3d-reset" title="Reset view">Reset</button><button type="button" class="aw-btn" id="aw-3d-full" title="Full screen">Expand</button></div></div>
+        <p id="aw-model-info"></p><div id="aw-model-here"></div><div id="aw-model-hist"></div>
+      </div>
     </section>
     <section class="aw-pane" id="pane-vault" role="tabpanel" hidden>
       <input type="text" id="aw-vault-q" placeholder="Search files" aria-label="Search files">
@@ -97,6 +101,6 @@
 <noscript><p style="padding:24px">The Agent Work Visualizer needs JavaScript. You can read the same data at <a href="/api/aicomms/agent_activity?mode=public">/api/aicomms/agent_activity?mode=public</a>.</p></noscript>
 <script src="/assets/theme.js?v=6" defer></script>
 <script src="/assets/account.js?v=3" defer></script>
-<script src="/assets/agent-work.js?v=5" defer></script>
+<script src="/assets/agent-work.js?v=6" defer></script>
 </body>
 </html>

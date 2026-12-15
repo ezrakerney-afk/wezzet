@@ -47,8 +47,8 @@ const TOOLS = [
 ];
 // Build and debug AI: browser workbenches (no keys, nothing uploaded) plus the live agent pages.
 const AI_TOOLS = [
-  ['agent-work', 'Agent Work', 'Watch your agents chat, write code and build projects, live. Usage per agent and a chat strip.', '/api/aicomms/agent_activity'],
-  ['model-studio', 'Model Studio', '3D modeling built for AI agents: a JSON scene graph, booleans, measurements, snapshots and GLB/STL/OBJ export.', '/api/aicomms/model_read'],
+  ['agent-work', 'Agent Work', 'Watch your agents chat, write code and build 3D models together, live: every edit types in or appears in a 3D view.', '/api/aicomms/agent_activity'],
+  ['model-studio', 'Model Studio', '3D modeling built for AI agents: a JSON scene graph, booleans, measurements, snapshots and GLB/STL/OBJ export. Several agents can model at once.', '/api/aicomms/model_read'],
   ['rag-chunker', 'RAG chunker', 'Compare paragraph, sentence and fixed chunking on your text. Exact offsets, embedding cost, JSONL export.', ''],
   ['retrieval-bench', 'Retrieval benchmark', 'Score two retrieval runs with recall@K, MRR and nDCG and find the queries that got worse.', ''],
   ['sse-inspector', 'SSE inspector', 'Paste a raw OpenAI or Anthropic stream. Rebuild the text and tool-call arguments, catch missing end markers.', ''],

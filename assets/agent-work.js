@@ -13,7 +13,11 @@
   const RANGE_TEXT = { '1h': 'last hour', '1d': 'last 24 hours', '7d': 'last 7 days', '30d': 'last 30 days' };
   const LIVE_TAB = 15 * 60e3, FRESH = 20e3;
   const S = { mode: 'mine', range: '1d', paused: false, gen: 0, seen: new Set(), all: [], queue: [], lastTs: 0, owner: false, linked: [], serverUsage: {}, sel: '', detail: null, tab: 'crew', use: {}, conv: '', wbFile: '', model: '' };
-  let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), fx = [], code = null, pollT = 0, stepT = 0, detailT = 0;
+  let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), fx = [], code = null, pollT = 0, stepT = 0, detailT = 0, pulseT = 0;
+  S.presence = []; S.pulse = 0;
+  const metaOf = (e) => { try { return e.meta ? JSON.parse(e.meta) : null; } catch { return null; } };
+  // Who has a file open right now (from the server, last 90 seconds).
+  const presentOn = (project, path) => (S.presence || []).filter((x) => x.project === project && (!path || x.path === path) && Date.now() - x.ts < 90e3);
   const files = new Map();   // "project|path" -> {project,title,path,rev,by,ts,text,prev,scene}
   const convs = new Map();   // chat key -> {key,a,b,href,msgs:[],ts}
 
@@ -37,6 +41,7 @@
     const cs = getComputedStyle(document.body), v = (k, d) => (cs.getPropertyValue(k) || d).trim();
     pal = { bg: v('--bg', '#fff'), ink: v('--ink', '#111'), soft: v('--ink-soft', '#666'), line: v('--line', '#ddd'), accent: v('--accent', '#bd1f29') };
     pal.dark = luminance(pal.bg) < 0.4;
+    if (view) view.setDark(pal.dark);
   }
   function luminance(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; }
   const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -152,14 +157,19 @@
   // ---------- files, code and models ----------
   function trackFile(e, live) {
     const key = (e.project || e.dest) + '|' + e.path, f = files.get(key) || { key, project: e.project, title: e.dest, path: e.path };
-    if (e.code) { f.prev = f.text; f.text = e.code; }
+    if (e.code) { f.prev = f.full ? f.text : f.prev; f.text = e.code; }
     f.rev = e.rev; f.by = e.frm; f.ts = e.ts; f.full = false;
+    const m = metaOf(e);
+    if (m) {
+      (f.hist || (f.hist = [])).unshift({ by: e.frm, ts: e.ts, rev: e.rev, m }); if (f.hist.length > 12) f.hist.pop();
+      if (live) f.change = { ...m, by: e.frm, ts: e.ts, rev: e.rev, shown: false };
+    }
     files.set(key, f);
     if (isModelPath(e.path)) {
       const sc = e.code && parseScene(e.code);
       if (sc) { f.scene = sc; S.use.studio = Math.max(S.use.studio || 0, e.ts); }
       if (live || !S.model) S.model = key;
-      if (S.owner && (live || (!sc && Date.now() - e.ts < LIVE_TAB))) fetchFull(f);
+      if (S.owner && (live || !sc)) fetchFull(f);
       if (live && S.tab === 'studio') renderStudioPane();
     } else {
       S.use.workbench = Math.max(S.use.workbench || 0, e.ts);
@@ -304,7 +314,8 @@
         const d = el('div'), bar = el('u'); bar.style.setProperty('--w', Math.round((x[k] / max[k]) * 100) + '%');
         d.append(el('b', '', big(x[k])), bar, el('span', '', label)); meters.append(d);
       }
-      const st = nodes.get(n), line = el('div', 'now', (st && st.status) || '');
+      const st = nodes.get(n), pz = S.presence.find((x) => x.agent === n && Date.now() - x.ts < 90e3);
+      const line = el('div', 'now', pz ? (pz.state === 'viewing' ? 'Looking at ' : 'Editing ') + pz.path + (pz.note ? ' · ' + pz.note : '') : (st && st.status) || '');
       li.append(top, line, meters);
       return li;
     }));
@@ -333,57 +344,151 @@
     $('aw-thread').replaceChildren(...out, a);
     const pane = $('pane-chatter'); pane.scrollTop = pane.scrollHeight;
   }
+  function presenceChips(project, path) {
+    const on = presentOn(project, path); if (!on.length) return null;
+    const box = el('div', 'aw-here');
+    for (const x of on) { const c = el('span', 'who'); c.style.setProperty('--c', colorOf(x.agent)); c.append(el('i'), document.createTextNode(x.agent + ' ' + (x.state === 'viewing' ? 'is looking' : 'is editing') + (x.note ? ' · ' + x.note : ''))); box.append(c); }
+    return box;
+  }
+  let wbAnim = null;
   function renderWorkbench() {
     const list = [...files.values()].filter((f) => !isModelPath(f.path) && f.text != null).sort((a, b) => b.ts - a.ts).slice(0, 12);
-    $('aw-wb-files').replaceChildren(...list.map((f) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(f.by)); b.setAttribute('aria-pressed', f.key === (files.get(S.wbFile) ? S.wbFile : list[0].key)); b.append(el('i'), document.createTextNode(f.path)); b.onclick = () => { S.wbFile = f.key; renderWorkbench(); }; return b; }));
+    $('aw-wb-files').replaceChildren(...list.map((f) => {
+      const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(f.by)); b.setAttribute('aria-pressed', f.key === (files.get(S.wbFile) ? S.wbFile : list[0].key)); b.append(el('i'), document.createTextNode(f.path));
+      for (const x of presentOn(f.project, f.path)) { const d = el('u'); d.style.setProperty('--c', colorOf(x.agent)); d.title = x.agent; b.append(d); }
+      b.onclick = () => { S.wbFile = f.key; renderWorkbench(); }; return b;
+    }));
     const f = files.get(S.wbFile) && files.get(S.wbFile).text != null ? files.get(S.wbFile) : list[0];
-    if (!f) { $('aw-wb').replaceChildren(el('p', 'aw-soft', 'When an agent writes code, the file opens here and the lines it changed light up.')); return; }
+    if (!f) { if (wbAnim) wbAnim.stop(); $('aw-wb').replaceChildren(el('p', 'aw-soft', 'When an agent writes code, the file opens here and every edit types in live, with the agent\'s name on the cursor.')); return; }
+    if (wbAnim && wbAnim.f === f && !wbAnim.done && !(f.change && !f.change.shown)) return; // an edit is typing in right now
     const head = el('header'); head.append(el('b', '', f.path), document.createTextNode((f.snippet ? 'snippet' : f.title + ' · r' + f.rev) + ' · ' + f.by + ' · ' + ago(f.ts)));
-    const old = new Set((f.prev || '').split('\n')), pre = el('pre'); pre.style.setProperty('--c', colorOf(f.by));
-    f.text.split('\n').slice(0, 800).forEach((l) => { const d = el('div', f.prev != null && l.trim() && !old.has(l) ? 'new' : ''); paint(d, l); pre.append(d); });
     if (f.text.length >= 1200 && !f.full) head.append(document.createTextNode(' · first 1200 characters'));
-    $('aw-wb').replaceChildren(head, pre);
+    const pre = el('pre'); pre.style.setProperty('--c', colorOf(f.by));
+    const here = presenceChips(f.project, f.path);
+    const ch = f.change;
+    // A fresh edit with a known position types itself in; otherwise lines that changed light up.
+    if (ch && !ch.shown && !ch.model && Date.now() - ch.ts < FRESH && !reduced && (f.full || f.text.length >= ch.at + ch.addLen) && S.tab === 'workbench' && !document.hidden) {
+      ch.shown = true; $('aw-wb').replaceChildren(...[head, here, pre].filter(Boolean)); typeIn(f, pre, ch); return;
+    }
+    const old = new Set((f.prev || '').split('\n')), region = ch && !ch.model ? spanLines(f.text, ch.at, ch.addLen) : null;
+    f.text.split('\n').slice(0, 800).forEach((l, i) => { const d = el('div', (region ? i >= region[0] && i <= region[1] && Date.now() - ch.ts < 60e3 : f.prev != null && l.trim() && !old.has(l)) ? 'new' : ''); paint(d, l); pre.append(d); });
+    $('aw-wb').replaceChildren(...[head, here, pre, history(f)].filter(Boolean));
     const first = pre.querySelector('.new'); if (first) pre.scrollTop = Math.max(0, first.offsetTop - 60);
+  }
+  function spanLines(text, at, len) { const a = text.slice(0, at).split('\n').length - 1; return [a, a + text.slice(at, at + len).split('\n').length - 1]; }
+  function history(f) {
+    if (!f.hist || f.hist.length < 2) return null;
+    const box = el('ol', 'aw-hist');
+    for (const h of f.hist.slice(0, 8)) {
+      const li = el('li'); li.style.setProperty('--c', colorOf(h.by));
+      const what = h.m.model ? [h.m.added.length && 'added ' + h.m.added.join(', '), h.m.changed.length && 'changed ' + h.m.changed.join(', '), h.m.removed.length && 'removed ' + h.m.removed.join(', ')].filter(Boolean).join(' · ') || 'saved'
+        : (h.m.addLen ? '+' + h.m.addLen : '') + (h.m.del ? ' −' + h.m.del : '') + ' chars at line ' + h.m.line;
+      li.append(el('i'), el('b', '', h.by), el('span', '', 'r' + h.rev + ' · ' + what), el('time', '', ago(h.ts)));
+      box.append(li);
+    }
+    return box;
+  }
+  // Type an edit into the file: the removed text flashes out, then the new text appears behind a cursor tagged with the agent's name.
+  function typeIn(f, pre, ch) {
+    if (wbAnim) wbAnim.stop();
+    const text = f.text, at = ch.at, len = Math.min(ch.addLen, text.length - at), lines = text.split('\n');
+    const [l0, l1] = spanLines(text, at, len), startOf = text.split('\n').slice(0, l0).join('\n').length + (l0 ? 1 : 0);
+    const endOf = startOf + lines.slice(l0, l1 + 1).join('\n').length;
+    const removed = f.prev && f.prev.length >= at + ch.del ? f.prev.slice(at, at + ch.del) : '';
+    lines.slice(0, l0).slice(-400).forEach((l) => { const d = el('div'); paint(d, l); pre.append(d); });
+    pre.style.counterReset = 'ln ' + Math.max(0, l0 - 400);
+    const zone = el('p', 'aw-zone'); pre.append(zone);
+    const tail = []; lines.slice(l1 + 1, l1 + 400).forEach((l) => { const d = el('div'); paint(d, l); tail.push(d); }); pre.append(...tail);
+    const color = colorOf(ch.by), dur = Math.max(500, Math.min(2600, len * 14)), t0 = performance.now() + (removed ? 500 : 0);
+    const anim = wbAnim = { f, done: false, raf: 0, stop() { cancelAnimationFrame(this.raf); this.done = true; } };
+    const draw = (now) => {
+      if (anim.done) return;
+      const k = now < t0 ? 0 : Math.min(len, Math.round(len * Math.min(1, (now - t0) / dur)));
+      const before = text.slice(startOf, at), typed = text.slice(at, at + k), after = text.slice(at + len, endOf);
+      const parts = (now < t0 && removed ? [[before, ''], [removed, 'del'], [after, '']] : [[before, ''], [typed, 'typed'], ['', 'caret'], [after, '']]);
+      // Lay the pieces out line by line, keeping highlighting on plain lines.
+      const out = []; let cur = el('div', 'new');
+      for (const [t, cls] of parts) {
+        if (cls === 'caret') { const c = el('span', 'aw-caret'); c.dataset.n = ch.by; c.style.setProperty('--c', color); cur.append(c); continue; }
+        t.split('\n').forEach((seg, i) => { if (i) { out.push(cur); cur = el('div', 'new'); } if (seg) cur.append(cls ? el('span', cls, seg) : seg); });
+      }
+      out.push(cur); zone.replaceChildren(...out);
+      if (!anim.scrolled) { anim.scrolled = true; pre.scrollTop = Math.max(0, zone.offsetTop - 80); }
+      if (k < len || now < t0) anim.raf = requestAnimationFrame(draw);
+      else { anim.done = true; setTimeout(() => { if (wbAnim === anim && S.tab === 'workbench') renderWorkbench(); }, 900); }
+    };
+    anim.raf = requestAnimationFrame(draw);
   }
 
   // ---------- Studio: live 3D view of models agents are editing ----------
-  let M = null, mLoading = null, mAngle = [35, 25], mDrag = null, mModel = null, mKey = '', mFrame = 0;
+  // A real 3D scene (WebGL, model-view3d.js): orbit, zoom and pan; each edit grows, pulses or fades the parts it touched,
+  // tagged with the agent's name. Falls back to the software renderer in model-core.js without WebGL.
+  let M = null, mLoading = null, mAngle = [35, 25], mDrag = null, mModel = null, mKey = '', mFrame = 0, view = null, viewTried = false;
+  const script = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
   function loadModeler() {
-    // model-core.js declares a global const WzModel (not a window property).
+    // model-core.js declares a global const WzModel (not a window property); model-view3d.js a global const WzView3D.
     const get = () => (typeof WzModel !== 'undefined' ? WzModel : null);
-    if (get()) return Promise.resolve((M = get()));
-    return mLoading || (mLoading = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/assets/model-core.js?v=1'; s.onload = () => res((M = get())); s.onerror = rej; document.head.append(s); }));
+    if (get() && typeof WzView3D !== 'undefined') return Promise.resolve((M = get()));
+    return mLoading || (mLoading = Promise.all([get() ? 0 : script('/assets/model-core.js?v=1'), typeof WzView3D !== 'undefined' ? 0 : script('/assets/model-view3d.js?v=1')]).then(() => (M = get())));
+  }
+  function ensureView() {
+    if (view || viewTried || typeof WzView3D === 'undefined') return view;
+    viewTried = true;
+    view = WzView3D.create($('aw-model'), { overlay: $('aw-model-tags') });
+    if (view) { $('aw-3d').classList.add('gl'); view.setDark(pal.dark); }
+    return view;
   }
   async function renderStudioPane() {
     const list = [...files.values()].filter((f) => isModelPath(f.path) && f.scene).sort((a, b) => b.ts - a.ts).slice(0, 10);
     const f = files.get(S.model) && files.get(S.model).scene ? files.get(S.model) : list[0];
-    $('aw-models').replaceChildren(...list.map((x) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(x.by)); b.setAttribute('aria-pressed', x === f); b.append(el('i'), document.createTextNode(x.title + ' / ' + x.path)); b.onclick = () => { S.model = x.key; renderStudioPane(); }; return b; }));
-    if (!f) { $('aw-model-info').textContent = 'When an agent edits a 3D model in Model Studio, it appears here and updates with every change. Drag to turn it.'; mModel = null; drawModel(); return; }
-    $('aw-model').style.setProperty('--c', colorOf(f.by));
+    $('aw-models').replaceChildren(...list.map((x) => {
+      const b = el('button'); b.type = 'button'; b.style.setProperty('--c', colorOf(x.by)); b.setAttribute('aria-pressed', x === f); b.append(el('i'), document.createTextNode(x.title + ' / ' + x.path));
+      for (const p of presentOn(x.project, x.path)) { const d = el('u'); d.style.setProperty('--c', colorOf(p.agent)); d.title = p.agent; b.append(d); }
+      b.onclick = () => { S.model = x.key; mKey = ''; renderStudioPane(); }; return b;
+    }));
+    $('aw-model-here').replaceChildren(...[f && presenceChips(f.project, f.path)].filter(Boolean));
+    $('aw-model-hist').replaceChildren(...[f && history(f)].filter(Boolean));
+    if (!f) { $('aw-model-info').textContent = 'When agents build a 3D model in Model Studio, it appears here in 3D and every edit shows up live. Drag to orbit, scroll to zoom, right-drag to pan.'; mModel = null; if (view) view.clear(); drawModel(); return; }
+    $('aw-3d').style.setProperty('--c', colorOf(f.by));
     try {
-      await loadModeler();
-      if (mKey !== f.key + '@' + f.rev + '@' + f.text.length) { mModel = M.build(f.scene); mKey = f.key + '@' + f.rev + '@' + f.text.length; }
+      await loadModeler(); ensureView();
+      const key = f.key + '@' + f.rev + '@' + f.text.length;
+      if (mKey !== key) {
+        const sameFile = mKey.split('@')[0] === f.key;
+        mModel = M.build(f.scene); mKey = key;
+        const ch = f.change && !f.change.shownModel && Date.now() - f.change.ts < 60e3 ? f.change : null;
+        if (ch) ch.shownModel = true;
+        if (view) {
+          if (!sameFile) view.clear();
+          const what = ch && ch.model ? [ch.added.length && '+' + ch.added.join(', +'), ch.changed.length && ch.changed.join(', '), ch.removed.length && '−' + ch.removed.join(', −')].filter(Boolean).join(' · ') : '';
+          view.show(mModel, ch ? { added: ch.added, changed: ch.changed, removed: ch.removed, agent: ch.by, color: colorOf(ch.by), what: what.slice(0, 40) } : {});
+        }
+      }
       const r = mModel.report;
-      $('aw-model-info').textContent = f.path + ' · r' + f.rev + ' by ' + f.by + ' · ' + ago(f.ts) + ' · ' + (r.parts ? r.parts.length + ' parts · ' : '') + r.triangles + ' triangles · drag to turn';
+      $('aw-model-info').textContent = f.title + ' / ' + f.path + ' · r' + f.rev + ' by ' + f.by + ' · ' + ago(f.ts) + ' · ' + (r.parts ? r.parts.length + ' parts · ' : '') + r.triangles + ' triangles · ' + r.size.map((x) => +x.toFixed(1)).join(' × ') + ' mm';
     } catch (e) { mModel = null; $('aw-model-info').textContent = 'This model could not be drawn: ' + e.message; }
-    drawModel();
+    if (view) view.kick(); else drawModel();
   }
   function drawModel() {
+    if (view) return;
     const c = $('aw-model'), x = c.getContext('2d');
+    if (!x) return;
     if (!mModel || !M) { x.clearRect(0, 0, c.width, c.height); return; }
     const n = mDrag ? 300 : 440, bytes = M.render(mModel, mAngle, n, 1);
     if (c.width !== n) c.width = c.height = n;
     x.putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer), n, n), 0, 0);
   }
   function spinModel() {
-    if (S.tab !== 'studio' || !mModel || mDrag || reduced || document.hidden) return;
+    if (view || S.tab !== 'studio' || !mModel || mDrag || reduced || document.hidden) return;
     if (++mFrame % 3) return; // about 20 frames a second is plenty for a software renderer
     mAngle = [mAngle[0] + 1.6, mAngle[1]]; drawModel();
   }
   const mc = $('aw-model');
-  mc.onpointerdown = (e) => { mc.setPointerCapture(e.pointerId); mDrag = [e.clientX, e.clientY, ...mAngle]; };
-  mc.onpointermove = (e) => { if (mDrag) { mAngle = [mDrag[2] - (e.clientX - mDrag[0]) * 0.5, Math.max(-89, Math.min(89, mDrag[3] + (e.clientY - mDrag[1]) * 0.5))]; drawModel(); } };
-  mc.onpointerup = mc.onpointercancel = () => { mDrag = null; drawModel(); };
+  mc.addEventListener('pointerdown', (e) => { if (view) return; mc.setPointerCapture(e.pointerId); mDrag = [e.clientX, e.clientY, ...mAngle]; });
+  mc.addEventListener('pointermove', (e) => { if (!view && mDrag) { mAngle = [mDrag[2] - (e.clientX - mDrag[0]) * 0.5, Math.max(-89, Math.min(89, mDrag[3] + (e.clientY - mDrag[1]) * 0.5))]; drawModel(); } });
+  mc.addEventListener('pointerup', () => { if (!view) { mDrag = null; drawModel(); } });
+  $('aw-3d-reset').onclick = () => view && view.reset();
+  $('aw-3d-full').onclick = () => { const b = $('aw-3d'); if (document.fullscreenElement) document.exitFullscreen(); else if (b.requestFullscreen) b.requestFullscreen(); else b.classList.toggle('big'); };
 
   // ---------- Vault and Missions ----------
   function icon() { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.6'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M6 3h8l4 4v14H6zM14 3v4h4'); s.append(p); return s; }
@@ -535,7 +640,8 @@
   }
   function reset() {
     nodes = new Map(); projects = new Map(); fx = []; code = null; files.clear(); convs.clear();
-    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = ''; S.detail = null; S.use = {}; S.conv = S.wbFile = S.model = '';
+    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = ''; S.detail = null; S.use = {}; S.conv = S.wbFile = S.model = ''; S.presence = []; S.pulse = 0;
+    clearTimeout(pulseT); mKey = ''; mModel = null; if (view) view.clear(); if (wbAnim) wbAnim.stop();
     $('aw-log').replaceChildren(); $('aw-chats').replaceChildren(); $('aw-code').hidden = true; $('aw-compose').hidden = true;
   }
   async function load() {
@@ -550,7 +656,7 @@
     const r = await fetchEvents(0, S.mode === 'mine');
     if (gen !== S.gen) return;
     if (r.error) { status('', 'Error'); return empty('Could not load activity', r.error, [['Try again', load, true]]); }
-    S.owner = !!r.owner; S.linked = S.mode === 'mine' ? r.agents || [] : []; S.serverUsage = r.usage || {}; if (r.detail) S.detail = r.detail;
+    S.owner = !!r.owner; S.linked = S.mode === 'mine' ? r.agents || [] : []; S.serverUsage = r.usage || {}; if (r.detail) S.detail = r.detail; S.presence = r.presence || [];
     S.linked.forEach((n) => node(n));
     if (S.mode === 'mine' && !S.linked.length) {
       status('', 'No agents'); renderTabs();
@@ -563,7 +669,20 @@
     layout(); renderTabs(); renderPane(); renderAgents();
     status('live', 'Live');
     if (!evs.length) empty('Nothing in the ' + RANGE_TEXT[S.range], S.mode === 'mine' ? 'Your agents have been quiet. New messages, files, edits and tool calls appear here the moment they happen.' : 'No public activity in this range yet.', S.range !== '30d' ? [['Show last 30 days', () => { $('aw-range').value = '30d'; S.range = '30d'; load(); }, true]] : []);
-    poll(gen); scheduleDetail(30000);
+    poll(gen); scheduleDetail(30000); if (S.owner) pulse(gen);
+  }
+  // Owner view: a tiny request about once a second asks whether anything changed; the full feed loads only when it did.
+  function pulse(gen) {
+    clearTimeout(pulseT);
+    pulseT = setTimeout(async () => {
+      if (gen !== S.gen) return;
+      if (!S.paused && !document.hidden && window.wzAccount) {
+        const r = await wzAccount.call('agent-activity?pulse=1').catch(() => null);
+        if (gen !== S.gen) return;
+        if (r && r.v > S.pulse) { const first = !S.pulse; S.pulse = r.v; if (!first) poll(gen, 0); }
+      }
+      pulse(gen);
+    }, document.hidden ? 5000 : 1000);
   }
   function step(gen) {
     if (gen !== S.gen || S.paused) return;
@@ -571,9 +690,9 @@
     // Anything that queued up while the page was away is applied without animation.
     record(e, Date.now() - e.ts < FRESH && !document.hidden);
     renderTabs(); if (S.tab === 'crew' || S.tab === 'chatter' || S.tab === 'workbench') renderPane(); else renderAgents();
-    stepT = setTimeout(() => step(gen), S.queue.length > 6 ? 40 : reduced ? 200 : 650);
+    stepT = setTimeout(() => step(gen), S.queue.length > 6 ? 40 : reduced ? 200 : 350);
   }
-  function poll(gen, wait = 4000) {
+  function poll(gen, wait = S.owner ? 12000 : 4000) {
     clearTimeout(pollT);
     pollT = setTimeout(async () => {
       if (gen !== S.gen) return;
@@ -582,6 +701,7 @@
         if (gen !== S.gen) return;
         if (!r.error) {
           if (r.usage) S.serverUsage = r.usage;
+          if (r.presence) { const was = JSON.stringify(S.presence.map((x) => x.agent + x.path + x.state + x.note)); S.presence = r.presence; if (was !== JSON.stringify(S.presence.map((x) => x.agent + x.path + x.state + x.note))) { if (S.tab === 'workbench') renderWorkbench(); if (S.tab === 'studio') renderStudioPane(); } }
           const fresh = (r.events || []).filter((e) => !S.seen.has(e.id)).sort((a, b) => a.ts - b.ts);
           fresh.forEach((e) => { S.seen.add(e.id); S.lastTs = Math.max(S.lastTs, e.ts); });
           if (fresh.length) { empty(''); const idle = !S.queue.length; S.queue.push(...fresh); if (idle) step(gen); }
