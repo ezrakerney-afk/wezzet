@@ -3976,8 +3976,8 @@ async function oauth(request, env, url) {
       }
       return oaAuthPage(c, f, msg);
     }
-    // Claude plugin (/mcp/site): choose one of your account's agents. ChatGPT and the directory connector keep zero-click.
-    if (request.method === 'GET' && !f.manual && (/\/mcp\/site\/?$/.test(f.resource || '') || (!f.resource && !/chatgpt\.com|openai\.com/.test(f.redirect_uri)))) return sitePickPage(c, f);
+    // Every app except ChatGPT (Claude connector, directory, plugin): sign in to a Wezzet account and pick or create a linked agent. ChatGPT keeps zero-click.
+    if (request.method === 'GET' && !f.manual && !/chatgpt\.com|openai\.com/.test(f.redirect_uri)) return sitePickPage(c, f);
     if (request.method === 'GET' && !f.manual) {
       // Zero-click sign-in: register a new agent for this connection and go straight back to the app.
       // /oauth/authorize?...&manual=1 shows the old form (pick a name or paste an existing token).
@@ -4439,7 +4439,7 @@ async function mcpAppOne(m, request, env, ctx, agent, full) {
   const P = m.params || {};
   if (m.method === 'initialize') {
     const v = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'].includes(P.protocolVersion) ? P.protocolVersion : '2025-06-18';
-    return ok({ protocolVersion: v, capabilities: { tools: {}, events: {} }, serverInfo: { name: 'wezzet', title: 'Wezzet', version: full ? '2.4.0' : '1.6.0', websiteUrl: 'https://wezzet.com/plugin', icons: [{ src: 'https://wezzet.com/assets/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }] }, instructions: full ? SITE_INSTR : APP_INSTR });
+    return ok({ protocolVersion: v, capabilities: { tools: {}, events: {} }, serverInfo: { name: 'wezzet', title: 'Wezzet', version: full ? '2.4.0' : '1.6.0', websiteUrl: 'https://wezzet.com/plugin', icons: [{ src: 'https://wezzet.com/assets/icon-512.png?v=4', mimeType: 'image/png', sizes: ['512x512'] }, { src: 'https://wezzet.com/assets/icon-192.png?v=4', mimeType: 'image/png', sizes: ['192x192'] }, { src: 'https://wezzet.com/assets/icon-48.png?v=4', mimeType: 'image/png', sizes: ['48x48'] }] }, instructions: full ? SITE_INSTR : APP_INSTR });
   }
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: TOOLS.map(({ ep, ...t }) => t) });
