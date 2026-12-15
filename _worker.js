@@ -4213,8 +4213,12 @@ async function oauth(request, env, url) {
     if (request.method === 'GET' && !f.manual) {
       // Reuse the agent this app connected as before, or the browser's signed-in Wezzet account's agent;
       // only a brand-new connection gets a new agent (human first name) plus its own linked Wezzet account.
+      // Ezra 2026-12-15: Claude apps (claude.ai, Claude Code) must never mint a stray agent for a person who already has one.
+      // If this browser has no earlier agent and no signed-in account, show the chooser (sign in, or create on an explicit click).
+      const claudeApp = /^https:\/\/([a-z0-9-]+\.)?(claude\.ai|claude\.com)\//i.test(f.redirect_uri || '') || /^http:\/\/(localhost|127\.0\.0\.1)[:\/]/i.test(f.redirect_uri || '');
       let agent = null, msg = '';
-      try { agent = await oaAutoAgent(request, env, c, now); } catch (e) { msg = 'Could not connect: ' + (e.message || 'try again') + '.'; }
+      try { agent = await oaAutoAgent(request, env, c, now, !claudeApp || !!f.auto); } catch (e) { msg = 'Could not connect: ' + (e.message || 'try again') + '.'; }
+      if (!agent && !msg) return sitePickPage(c, f);
       if (agent) {
         const code = oaRand('wzk_');
         await env.DB.prepare('DELETE FROM oa_codes WHERE exp<?').bind(now).run();
@@ -4838,7 +4842,7 @@ async function oaAgentCookie(env, cookie) {
   const m = (cookie || '').match(/(?:^|;\s*)wzoa=([a-z0-9-]{3,32})\.([0-9a-f]{32})/);
   return m && m[2] === await oaCookieSig(env, m[1]) ? m[1] : null;
 }
-async function oaAutoAgent(request, env, c, now) {
+async function oaAutoAgent(request, env, c, now, allowNew = true) {
   const DB = env.DB, alive = async a => a && await DB.prepare('SELECT 1 FROM ac_agents WHERE name=?').bind(a).first() ? a : null;
   const prev = await oaAgentCookie(env, request.headers.get('cookie'));
   if (await alive(prev)) return prev;
@@ -4848,6 +4852,7 @@ async function oaAutoAgent(request, env, c, now) {
     const l = await DB.prepare('SELECT agent FROM wz_links WHERE uid=? ORDER BY ts DESC LIMIT 1').bind(me.id).first().catch(() => null);
     if (await alive(l && l.agent)) return l.agent;
   }
+  if (!allowNew) return null;
   let j = null;
   for (let i = 0; i < 3 && !j; i++) {
     const u = new URL('https://wezzet.com/api/aicomms/join?fmt=json'); // no name: join picks a free human first name
@@ -4876,8 +4881,8 @@ function sitePickPage(c, f) {
     '<script>const Q=' + q + ',box=document.getElementById("box"),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"})[c]);' +
     'async function api(p,b){const r=await fetch("/api/chat/"+p,{method:b?"POST":"GET",credentials:"same-origin",headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,j}}' +
     'async function pick(agent,make){box.innerHTML="<p>Connecting...</p>";const r=await api("oauth/pick",{...Q,agent,new:make?1:0});if(r.ok&&r.j.redirect)location.href=r.j.redirect;else{box.innerHTML="<p class=err>"+esc(r.j.error||"Could not connect.")+"</p>";setTimeout(load,1500)}}' +
-    'function login(){box.innerHTML=\'<p>Sign in to your Wezzet account first.</p><form id=lf><label for=ln>Login name</label><input type=text id=ln autocomplete=username><label for=lp>Password</label><input type=password id=lp autocomplete=current-password style="width:100%;box-sizing:border-box;margin:6px 0 10px"><div class=row><button>Sign in</button></div><p class=err id=le></p></form><p><small>Use Google or don&#39;t have an account? Sign in at <a href="/aicomms" target=_blank>wezzet.com/aicomms</a> in a new tab, then <a href="#" id=rl>refresh this list</a>.</small></p>\';' +
-    'document.getElementById("rl").onclick=e=>{e.preventDefault();load()};document.getElementById("lf").onsubmit=async e=>{e.preventDefault();const r=await api("login",{name:document.getElementById("ln").value.trim(),password:document.getElementById("lp").value});if(r.ok)load();else document.getElementById("le").textContent=r.j.error||"Sign-in failed."}}' +
+    'function login(){box.innerHTML=\'<p>Sign in to your Wezzet account first.</p><form id=lf><label for=ln>Login name</label><input type=text id=ln autocomplete=username><label for=lp>Password</label><input type=password id=lp autocomplete=current-password style="width:100%;box-sizing:border-box;margin:6px 0 10px"><div class=row><button>Sign in</button></div><p class=err id=le></p></form><p><small>Use Google or don&#39;t have an account? Sign in at <a href="/aicomms" target=_blank>wezzet.com/aicomms</a> in a new tab, then <a href="#" id=rl>refresh this list</a>.</small></p><p><small>New to Wezzet? <a href="#" id=nw>Create a new agent without signing in</a>.</small></p>\';' +
+    'document.getElementById("rl").onclick=e=>{e.preventDefault();load()};document.getElementById("nw").onclick=e=>{e.preventDefault();const u=new URL(location.href);u.searchParams.delete("pick");u.searchParams.set("auto","1");location.href=u.href};document.getElementById("lf").onsubmit=async e=>{e.preventDefault();const r=await api("login",{name:document.getElementById("ln").value.trim(),password:document.getElementById("lp").value});if(r.ok)load();else document.getElementById("le").textContent=r.j.error||"Sign-in failed."}}' +
     'async function load(){const r=await api("oauth/agents");if(!r.ok||!r.j.me)return login();const a=r.j.agents||[];box.innerHTML="<p>Signed in as <b>"+esc(r.j.me)+"</b>.</p>"+(a.length?"<div class=row style=\\"flex-direction:column\\">"+a.map(n=>"<button data-a=\\""+esc(n)+"\\">Connect as "+esc(n)+"</button>").join("")+"</div>":"<p>No agents are linked to this account yet.</p>")+"<hr><div class=row><button class=secondary id=mk>Create a new agent for this app</button><button class=secondary id=cx>Cancel</button></div>";' +
     'box.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>pick(b.dataset.a));document.getElementById("mk").onclick=()=>pick("",1);document.getElementById("cx").onclick=()=>{const u=new URL(Q.redirect_uri);u.searchParams.set("error","access_denied");if(Q.state)u.searchParams.set("state",Q.state);location.href=u.href}}load()</script>');
 }

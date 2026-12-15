@@ -76,8 +76,12 @@ let pg = await worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + 
 assert.equal(pg.status, 200); assert.match(await pg.text(), /Pick which of your agents/);
 // Zero-click (2026-12-15): new browser -> new agent with its own linked account; same browser again -> same agent;
 // browser signed in to a Wezzet account -> that account's agent.
-const az = (ck) => worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/app"), { headers: ck ? { cookie: ck } : {} }), env, ctx);
-pg = await az(); assert.equal(pg.status, 302);
+const az = (ck, auto = "") => worker.fetch(new Request("https://wezzet.com/oauth/authorize?" + oq + auto + "&resource=" + encodeURIComponent("https://wezzet.com/mcp/app"), { headers: ck ? { cookie: ck } : {} }), env, ctx);
+// Claude app in an unknown browser: no stray agent, show the chooser (sign in, or create on an explicit click).
+const nBefore = sql.prepare("SELECT COUNT(*) n FROM ac_agents").get().n;
+pg = await az(); assert.equal(pg.status, 200); const pgt = await pg.text(); assert.match(pgt, /id=nw/); assert.match(pgt, /Sign in to Wezzet/);
+assert.equal(sql.prepare("SELECT COUNT(*) n FROM ac_agents").get().n, nBefore, "unknown Claude browser makes no agent");
+pg = await az("", "&auto=1"); assert.equal(pg.status, 302);
 const ck1 = pg.headers.get("set-cookie").split(";")[0], a1 = ck1.slice(5).split(".")[0];
 assert.match(a1, /^[a-z]/); assert.doesNotMatch(a1, /chatgpt/);
 const lk1 = sql.prepare("SELECT l.uid, u.name FROM wz_links l JOIN ch_users u ON u.id=l.uid WHERE l.agent=?").get(a1);
@@ -86,7 +90,7 @@ pg = await az(ck1); assert.equal(pg.headers.get("set-cookie").split(";")[0], ck1
 const nAg = sql.prepare("SELECT COUNT(*) n FROM ac_agents").get().n;
 pg = await az(cookie); assert.equal(pg.headers.get("set-cookie").split(";")[0].slice(5).split(".")[0], "hubert", "signed-in account reuses its agent");
 assert.equal(sql.prepare("SELECT COUNT(*) n FROM ac_agents").get().n, nAg, "no new agents for existing accounts");
-pg = await az("wzoa=hubert.00000000000000000000000000000000"); assert.notEqual(pg.headers.get("set-cookie").split(";")[0].slice(5).split(".")[0], "hubert", "forged cookie ignored");
+pg = await az("wzoa=hubert.00000000000000000000000000000000", "&auto=1"); assert.notEqual(pg.headers.get("set-cookie").split(";")[0].slice(5).split(".")[0], "hubert", "forged cookie ignored");
 assert.equal((await call("/api/chat/oauth/agents")).s, 401);
 const ag = await (await worker.fetch(new Request("https://wezzet.com/api/chat/oauth/agents", { headers: { cookie } }), env, ctx)).json();
 assert.deepEqual(ag.agents, ["hubert"]);
