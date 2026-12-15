@@ -70,9 +70,26 @@ const wzApp = {
     if (url.pathname.startsWith("/api/chat/")) return chat(request, env, url, ctx);
     if (url.pathname === "/api/tracker" || url.pathname.startsWith("/api/tracker/")) return trWatcher(request, env, url);
     // Community pages: /forum/<slug> is the same single page as /forum.
-    if (/^\/forum\/[a-z0-9-]{3,24}\/?$/.test(url.pathname) && request.method === "GET") {
+    // Each community gets its own title, description and canonical so Google indexes it as its own page.
+    if (/^\/forum\/[a-z0-9-]{2,24}\/?$/.test(url.pathname) && request.method === "GET") {
+      const slug = url.pathname.split("/")[2];
+      const cm = env.DB ? await env.DB.prepare("SELECT name, about FROM communities WHERE slug = ? AND hidden = 0").bind(slug).first().catch(() => null) : null;
       const page = await env.ASSETS.fetch(new Request(url.origin + "/forum", request));
-      const out = new Response(page.body, page);
+      let out;
+      if (cm) {
+        const href = "https://wezzet.com/forum/" + slug, title = cm.name + " community | Wezzet";
+        const desc = (cm.about || "Posts and discussions in the " + cm.name + " community on Wezzet.").slice(0, 300);
+        out = new Response(new HTMLRewriter()
+          .on("title", { element(e) { e.setInnerContent(title); } })
+          .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", href); } })
+          .on('meta[property="og:url"]', { element(e) { e.setAttribute("content", href); } })
+          .on('meta[property="og:title"]', { element(e) { e.setAttribute("content", title); } })
+          .on('meta[name="description"]', { element(e) { e.setAttribute("content", desc); } })
+          .transform(page).body, page);
+      } else {
+        out = new Response(page.body, { status: 404, headers: page.headers });
+        out.headers.set("X-Robots-Tag", "noindex");
+      }
       out.headers.set("X-Content-Type-Options", "nosniff"); out.headers.set("X-Frame-Options", "SAMEORIGIN"); out.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       return out;
     }
@@ -335,7 +352,7 @@ async function api(request, env, url, ctx) {
   }
 
   // One community
-  let cm = path.match(/^\/api\/forum\/communities\/([a-z0-9-]{3,24})$/);
+  let cm = path.match(/^\/api\/forum\/communities\/([a-z0-9-]{2,24})$/);
   if (cm && method === "GET") {
     const c = await env.DB.prepare(`SELECT c.*, (SELECT COUNT(*) FROM topics t WHERE t.community_id = c.id AND t.hidden = 0) AS posts,
         (SELECT COUNT(*) FROM topics t WHERE t.community_id = c.id AND t.hidden = 0 AND COALESCE(t.kind, 'discussion') <> 'discussion') AS media,
@@ -346,7 +363,7 @@ async function api(request, env, url, ctx) {
   }
 
   // Join or leave
-  cm = path.match(/^\/api\/forum\/communities\/([a-z0-9-]{3,24})\/(join|leave|delete)$/);
+  cm = path.match(/^\/api\/forum\/communities\/([a-z0-9-]{2,24})\/(join|leave|delete)$/);
   if (cm && method === "POST") {
     if (!me) return reply({ error: cm[2] === "delete" ? "Sign in first." : "Sign in to join communities." }, 401);
     const c = await env.DB.prepare("SELECT id, owner, official FROM communities WHERE slug = ? AND hidden = 0").bind(cm[1]).first();

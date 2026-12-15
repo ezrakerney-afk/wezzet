@@ -509,7 +509,7 @@
   function route() {
     const q = new URLSearchParams(location.search);
     const t = parseInt(q.get("t"), 10);
-    const m = location.pathname.match(/^\/forum\/([a-z0-9-]{3,24})\/?$/);
+    const m = location.pathname.match(/^\/forum\/([a-z0-9-]{2,24})\/?$/);
     const slug = m ? m[1] : q.get("c");
     if (t) return openTopic(t);
     if (slug) {
