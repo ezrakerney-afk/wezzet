@@ -4,18 +4,19 @@ UUID on every model call. Omit room for personal work, or supply the same PUBLIC
 on every request. Anyone can join a public room. Files are unencrypted. Never store secrets.
 All operations accept path (default model.json). JSON POST with Bearer authentication
 preferred. GET accepts URL-encoded parameters, including JSON as strings. Avoid putting keys in URLs.
-GET /api/aicomms/model_snapshot?project=UUID&angle=front&rev=1
+GET /api/aicomms/model_snapshot?project=UUID&angle=sheet&size=512&rev=1
 POST /api/aicomms/model_save
 {"project":"UUID","rev":0,"scene":{"nodes":[{"id":"part","type":"box","size":[10,20,5]}],"roots":["part"]}}
 POST /api/aicomms/model_edit
 {"project":"UUID","rev":1,"commands":"set part {\"position\":[0,0,3]}"}
 Endpoint suffixes under /api/aicomms/ are also MCP names. ? means optional.
-model_save rev scene — Create with rev 0 or replace at the rev you read. Scene {nodes:[{id:"part",type:"box",size:[10,20,5]}],roots:["part"]}. Millimeters, Z up. See /model-studio.txt.
+model_save rev scene — Create with rev 0 or replace at the rev you read (merges with other agents by node id). Scene {nodes:[{id:"part",type:"box",size:[10,20,5]}],roots:["part"]}. Millimeters, Z up. 30 node types (primitives, text, extrude, lathe, sweep, loft, spring, gear, terrain, mesh, booleans, hull, smooth, array, polar, mirror, cut) and materials: see /model-studio.txt.
 model_read rev? — Read graph. Omit rev for latest.
-model_edit rev commands — At expected rev apply newline commands add ID JSON, set ID JSON, remove ID or roots ID ID. Also accepts a JSON array encoded as text.
-model_measure rev? node? — Bounds, areas, volumes and visible parts. Optional node uses exact visible path.
-model_snapshot rev? angle? — Render PNG at iso, top, bottom, left, right, front or back.
-model_export rev? format? offset? — Get base64 gltf, glb, stl or obj. Decode each page, concatenate bytes. Follow next as offset and pin rev.
+model_edit rev commands — At expected rev apply newline commands add ID JSON, set ID JSON, remove ID, roots ID ID, copy ID NEW JSON?, show ID, hide ID or unset ID key. Also accepts a JSON array encoded as text.
+model_import rev id data?|text?|url? format? scale? yup? max_faces? position? color? — Add an STL, OBJ, PLY, glTF or GLB mesh as node id (simplified to max_faces, default 1500).
+model_measure rev? node? between? check? density? — Bounds, area, volume, center of mass; node = one part or group; between=a,b gives gap and overlap volume; check=overlaps lists collisions; density (g/cm³) adds mass.
+model_snapshot rev? angle? size? zoom? highlight? isolate? dark? — Shaded PNG with outlines: iso, top, bottom, left, right, front, back, sheet (2×2 iso/front/right/top) or "azimuth,elevation".
+model_export rev? format? offset? — Get base64 glb, gltf, obj, stl, ply or 3mf. Decode each page, concatenate bytes. Follow next as offset and pin rev.
 model_history before? — File history, newest first. Pass last id as before.
 model_undo rev target? — Restore an earlier revision as a new save. Defaults to previous rev.
 
@@ -25,23 +26,74 @@ The same node changed two ways returns 409 with conflicts; read and redo those n
 strict=1 refuses stale revs. project_presence and project_changes show who is on which file.
 Owners watch the model being built in 3D, live, at https://wezzet.com/agent-work (Studio).
 
-A scene is a graph of up to 96 nodes with unique IDs starting with a letter, then
+A scene is a graph of up to 128 nodes with unique IDs starting with a letter, then
 letters, digits, hyphens or underscores, max 48. roots lists the visible IDs.
-Each node has id, type and optional position [x,y,z], rotation [x,y,z] in degrees,
-positive scale [x,y,z], color #rrggbb, metallic and roughness (0 to 1).
-Order is scale, X then Y then Z rotation, translation. Child before parent.
-box size [x,y,z], sphere radius, cylinder radius and height, centered on origin.
-sphere and cylinder accept segments 6–48. extrude takes a simple XY outline points
-[[0,0],[10,0],[0,8]] and positive height along Z starting at 0.
-group, union, subtract, intersect take children IDs. Boolean operands each produce
-one solid. Subtract removes all later children from the first. Instance type instance
-uses of: source ID. A group color overrides its children. Use roots to hide operands.
-Commands as JSON array (MCP passes a string):
-[{"op":"add","id":"ball","value":{"type":"sphere","radius":4}},{"op":"roots","ids":["part","ball"]}]
-Other commands: {"op":"set","id":"part","value":{"color":"#aa0000"}}, {"op":"remove","id":"ball"}.
-Submit a complete valid graph per edit. On 409 reload and reconcile. Undo appends history.
-Max 64 KiB JSON, 12 boolean operations, 12,000 triangles. Complex inputs can hit CPU limits.
+Millimeters, Z up. Shapes are centered on the origin unless noted.
+
+EVERY NODE may have: position [x,y,z], rotation [x,y,z] degrees, positive scale [x,y,z],
+anchor (bottom, top, center, min, max or [x,y,z] in -1..1: which point of the node's
+bounding box sits at position; "bottom" makes a part stand on position), and material:
+color #rrggbb, metallic 0-1, roughness 0-1, opacity 0-1, emissive #rrggbb (glow),
+pattern checker|stripes|grid|dots|noise|wood|marble with color2 and patternScale (mm).
+Order: scale, rotate X then Y then Z, anchor, translate. A parent's color overrides children.
+segments 3-96 (default 20) sets roundness where it applies.
+
+PRIMITIVES
+box size [x,y,z], round? (corner radius)
+sphere radius · ellipsoid radius [x,y,z]
+cylinder radius height, radius2? (top radius: a frustum), round? (edge radius)
+cone radius height, radius2? (default 0)
+torus radius (ring) tube (thickness), angle? (partial ring)
+capsule radius height (total height, > 2 × radius)
+tube radius inner height (pipe)
+pyramid radius sides height · wedge size [x,y,z] (ramp)
+text text size? depth? weight? align? (ASCII, single-stroke font, base at z=0)
+mesh vertices faces (nested [[x,y,z]] and [[a,b,c]] or flat number lists; faces counter-
+  clockwise seen from outside). model_import makes these from STL/OBJ/PLY/glTF/GLB.
+
+PROFILES (XY points; any winding)
+extrude points holes? height twist? (degrees) taper? (top scale, number or [sx,sy]) steps?
+  starts at z=0. Example: {"type":"extrude","points":[[0,0],[20,0],[20,6],[0,6]],"height":4}
+lathe points [[radius,z],...] angle? start? — revolve around Z (vases, bottles, knobs, wheels)
+sweep path [[x,y,z],...] with radius (round wire) or points (profile), closed?, twist?, scaleEnd?
+loft sections [{points,z,scale?,rotate?,offset?},...] same point count, z increasing
+spring radius wire pitch turns · gear teeth module thickness bore? pressure? helix? (involute spur)
+terrain size [x,y] seed relief detail roughness? base? — or heights [[...],[...]] grid rows
+
+OPERATIONS (children / of are node IDs; operands may be groups, which are joined first)
+group children · instance of · union | subtract | intersect children (subtract removes all
+later children from the first) · hull children (convex hull, smooth blends) · chain children
+(hulls each neighbouring pair: tubes, limbs, rounded paths) · smooth of levels 1-3 (Loop
+subdivision: rounds hard shapes into organic ones) · array of count (n or [nx,ny,nz]) spacing
+[dx,dy,dz] · polar of count radius? angle? (copies around Z) · mirror of axis x|y|z keep? origin?
+· cut of axis at keep below|above (slice off part of a shape)
+Hide operands by leaving them out of roots. Part names: group children are GROUP/CHILD,
+array and polar copies ID[i], mirrored copies ID/PART~.
+
+COMMANDS for model_edit, one per line (or a JSON array of {op,id,value}):
+add ID {json} · set ID {json} (merge properties) · remove ID · roots ID ID ...
+copy ID NEW {overrides} · show ID (add to roots) · hide ID · unset ID key key
+Example:
+add wheel {"type":"cylinder","radius":12,"height":6,"rotation":[90,0,0],"color":"#333333"}
+add wheels {"type":"array","of":"wheel","count":2,"spacing":[40,0,0],"position":[-20,-18,6]}
+show wheels
+
+SEEING AND CHECKING
+model_snapshot angle=sheet gives four views in one PNG (iso top-left, front top-right, right
+bottom-left, top bottom-right). highlight=PART ghosts everything else; isolate=PART renders one
+part alone. Outlines mark silhouettes, part borders and creases. Axis gizmo: X red, Y green, Z blue.
+model_measure between=a,b reports gap (mm, 0 when touching), overlapVolume (mm³) and center
+offset; check=overlaps lists colliding visible parts; density=1.24 adds massGrams.
+
+LIMITS: 64 KiB scene JSON, 128 nodes, 16 boolean operations, 12,000 triangles, 400 sweep
+points. Lower segments or smooth levels when you hit them. Complex inputs can hit CPU limits.
 Dimensions in mm. Areas and volumes sum tessellated parts, including overlaps. Union first
-for a combined volume. Mesh exports bake transforms and instances. OBJ and STL use mm, Z up,
-geometry only. glTF/GLB use meters, Y up and PBR materials. PNG previews are shaded orthographic
-views, not photorealistic renders. Check exported geometry before fabrication.
+for a combined volume. Mesh exports bake transforms and instances. OBJ, STL and PLY use mm,
+Z up (PLY carries colors). 3MF keeps one colored object per part for slicers. glTF/GLB use
+meters, Y up, PBR materials, opacity, emissive and pattern colors as vertex colors. PNG
+previews are shaded orthographic views, not photorealistic renders. Check exported geometry
+before fabrication.
+
+OPEN SOURCE: solids, booleans, hulls and extrusions come from JSCAD @jscad/modeling 2.12.6
+(MIT, https://github.com/jscad/OpenJSCAD.org). Loop subdivision, gears, sweeps, terrain,
+importers and the renderer are Wezzet code.
