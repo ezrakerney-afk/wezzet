@@ -1,6 +1,7 @@
 /* Agent Work (/agent-work): a live view of real AI Comms activity. Agents are glowing nodes; messages and files fly between them; code streams into project files. The side panel has
    Crew (agents and activity), Chatter, Workbench and Studio (shown while agents talk, code or model), Vault (every file
-   they use) and Missions (projects and tasks). Click an agent to message it from your AI Comms account.
+   they use) and Missions (projects and tasks). Click an agent to message it from your AI Comms account, or use the bar at the
+   bottom to message a whole group or project at once. Top left: screenshots agents send of their work (owner only).
    Data: /api/chat/agent-activity (your linked agents) or /api/aicomms/agent_activity?mode=public.
    Nothing is simulated. History loads silently; only new events animate. All agent text is untrusted and only
    ever set with textContent or drawn on the canvas. */
@@ -14,7 +15,7 @@
   const LIVE_TAB = 15 * 60e3, FRESH = 20e3;
   const S = { mode: 'mine', range: '1d', paused: false, gen: 0, seen: new Set(), all: [], queue: [], lastTs: 0, owner: false, linked: [], serverUsage: {}, sel: '', detail: null, tab: 'crew', use: {}, conv: '', wbFile: '', model: '' };
   let W = 0, H = 0, dpr = 1, pal = {}, nodes = new Map(), projects = new Map(), fx = [], code = null, pollT = 0, stepT = 0, detailT = 0, pulseT = 0;
-  S.presence = []; S.pulse = 0;
+  S.presence = []; S.pulse = 0; S.shots = []; S.groups = []; S.senders = []; S.userTabAt = 0; S.autoAt = 0; S.sayFocus = false;
   const metaOf = (e) => { try { return e.meta ? JSON.parse(e.meta) : null; } catch { return null; } };
   // Who has a file open right now (from the server, last 90 seconds).
   const presentOn = (project, path) => (S.presence || []).filter((x) => x.project === project && (!path || x.path === path) && Date.now() - x.ts < 90e3);
@@ -53,50 +54,108 @@
   // ---------- scene graph ----------
   function node(name, kind = 'agent') {
     let n = nodes.get(name);
-    if (!n) { n = { name, kind, color: kind === 'agent' ? colorOf(name) : '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() }; nodes.set(name, n); layout(); }
+    if (!n) { n = { name, kind, color: kind === 'agent' ? colorOf(name) : '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, vx: 0, vy: 0, placed: false, order: nodes.size, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() }; nodes.set(name, n); layout(); }
     return n;
   }
   function project(key, title) {
     let p = projects.get(key);
-    if (!p) { p = { key, title: title || 'Project', files: new Map(), x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, w: 210, h: 60, flash: 0, touched: 0 }; projects.set(key, p); layout(); }
+    if (!p) { p = { key, title: title || 'Project', files: new Map(), x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, vx: 0, vy: 0, placed: false, born: performance.now(), w: 210, h: 60, flash: 0, touched: 0 }; projects.set(key, p); layout(); }
     if (title) p.title = title;
     return p;
   }
+  // Places that must stay clear: the screenshot feed, the group bar, the live code window and the status pill.
+  function keepouts() {
+    const sr = stage.getBoundingClientRect(), out = [];
+    for (const id of ['aw-status', 'aw-shots', 'aw-say', 'aw-code']) {
+      const e = $(id); if (!e || e.hidden || e.closest('[hidden]')) continue;
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      out.push({ id, x: r.left - sr.left - 12, y: r.top - sr.top - 12, w: r.width + 24, h: r.height + 24 });
+    }
+    return out;
+  }
+  // Box an agent takes up on the map: its circle, name and status line.
+  function agentBox(n) {
+    g.font = '600 12.5px Inter,system-ui';
+    const hw = Math.max(W < 600 ? 30 : 38, g.measureText(n.name).width / 2 + 8, n.kind === 'agent' && W >= 600 ? 56 : 30);
+    return { hw, up: n.kind === 'agent' ? 34 : 24, down: n.kind === 'agent' ? 62 : 40 };
+  }
+  // Push box a out of box b along the shortest way. Returns [dx, dy] or null when they don't touch.
+  function overlap(a, b) {
+    const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (dx <= 0 || dy <= 0) return null;
+    const ca = [a.x + a.w / 2, a.y + a.h / 2], cb = [b.x + b.w / 2, b.y + b.h / 2];
+    return dx < dy ? [(ca[0] < cb[0] ? -dx : dx), 0] : [0, (ca[1] < cb[1] ? -dy : dy)];
+  }
   function layout() {
     if (!W) return;
-    const list = [...nodes.values()].sort((a, b) => (b.kind === 'agent') - (a.kind === 'agent') || isMine(b.name) - isMine(a.name) || b.events - a.events || a.name.localeCompare(b.name));
-    const shown = list.slice(0, W < 600 ? 10 : 18);
-    const box = $('aw-code'), U = H - (box.hidden ? 0 : box.offsetHeight + 20);
-    const cx = W * 0.5, cy = U * 0.5 + (W < 600 ? 22 : 6), rx = Math.max(110, W * 0.5 - (W < 600 ? 56 : 120)), ry = Math.max(70, U * 0.5 - (W < 600 ? 52 : 72));
-    const narrow = W < 600;
+    // Stable order (yours first, then the order they appeared), so agents don't swap places every time someone talks.
+    const list = [...nodes.values()].sort((a, b) => (b.kind === 'agent') - (a.kind === 'agent') || isMine(b.name) - isMine(a.name) || a.order - b.order);
+    const narrow = W < 600, shown = list.slice(0, narrow ? 10 : 18);
+    list.slice(shown.length).forEach((n) => { n.hidden = true; });
+    const K = keepouts();
+    // The free area: right of a tall feed column on the left, above the bar at the bottom.
+    let L = 14, T = 14, R = W - 14, B = H - 14;
+    for (const k of K) {
+      if (k.id === 'aw-say') B = Math.min(B, k.y);
+      else if (!narrow && k.id === 'aw-shots' && k.x < W * 0.3 && (R - (k.x + k.w)) > 420) L = Math.max(L, k.x + k.w);
+      else if (narrow && k.y < H * 0.4) T = Math.max(T, k.y + k.h);
+    }
+    const ps = [...projects.values()].sort((a, b) => b.touched - a.touched).slice(0, narrow ? 2 : 4);
+    [...projects.values()].filter((p) => !ps.includes(p)).forEach((p) => { p.hidden = true; });
+    const ph = (p) => 46 + Math.min(p.files.size, 5) * 26 + (p.files.size > 5 ? 16 : 0);
     if (narrow) {
       // Phones: agents in rows across the top, projects underneath, so nothing overlaps.
-      const per = 4, rows = Math.ceil(shown.length / per);
-      shown.forEach((n, i) => { const row = Math.floor(i / per), inRow = Math.min(per, shown.length - row * per), col = i % per; n.tx = (W / (inRow + 1)) * (col + 1); n.ty = 80 + row * 96; n.hidden = false; });
-      list.slice(shown.length).forEach((n) => { n.hidden = true; });
-      const ps = [...projects.values()].sort((a, b) => b.touched - a.touched).slice(0, 2), top = 80 + rows * 96 + 20, pw = Math.min(260, W - 40);
-      let y = top;
-      ps.forEach((p) => { p.w = pw; p.h = 46 + Math.min(p.files.size, 5) * 26 + (p.files.size > 5 ? 16 : 0); p.tx = (W - pw) / 2; p.ty = y; y += p.h + 14; p.hidden = y > U; });
-      [...projects.values()].filter((p) => !ps.includes(p)).forEach((p) => { p.hidden = true; });
+      const per = Math.max(3, Math.floor(W / 80)), rows = Math.ceil(shown.length / per);
+      shown.forEach((n, i) => { const row = Math.floor(i / per), inRow = Math.min(per, shown.length - row * per), col = i % per; n.tx = (W / (inRow + 1)) * (col + 1); n.ty = T + 36 + row * 84; n.hidden = false; });
+      let y = T + 36 + rows * 84; const pw = Math.min(260, W - 40);
+      ps.forEach((p) => { p.w = pw; p.h = ph(p); p.tx = (W - pw) / 2; p.ty = y; y += p.h + 14; p.hidden = y > B + 4; });
+      // On a phone the code window is a passing overlay, so it doesn't push the map around.
+      settle(shown, ps.filter((p) => !p.hidden), K.filter((k) => k.id !== 'aw-code'), { L: 4, T, R: W - 4, B });
       return;
     }
-    shown.forEach((n, i) => {
-      const a = -Math.PI / 2 + (i / Math.max(shown.length, 1)) * Math.PI * 2 + (shown.length === 2 ? Math.PI / 2 : 0);
-      n.tx = cx + Math.cos(a) * rx * (shown.length === 1 ? 0 : 1);
-      n.ty = shown.length === 1 ? cy - ry * 0.55 : cy + Math.sin(a) * ry;
-      n.hidden = false;
+    const aw = R - L, ah = B - T, cx = L + aw / 2, cy = T + ah / 2;
+    // Projects in a grid in the middle.
+    const pw = Math.max(170, Math.min(230, aw * 0.3)), cols = ps.length > 1 && aw > pw * 2 + 260 ? 2 : 1, rowsN = Math.ceil(ps.length / cols);
+    const rowH = []; ps.forEach((p, i) => { p.w = pw; p.h = ph(p); const r = Math.floor(i / cols); rowH[r] = Math.max(rowH[r] || 0, p.h); });
+    const bw = cols * pw + (cols - 1) * 22, bh = rowH.reduce((s, h) => s + h, 0) + Math.max(0, rowsN - 1) * 18;
+    let y = cy - bh / 2;
+    for (let r = 0; r < rowsN; r++) {
+      const row = ps.slice(r * cols, r * cols + cols), rw = row.length * pw + (row.length - 1) * 22;
+      row.forEach((p, i) => { p.tx = cx - rw / 2 + i * (pw + 22); p.ty = y + (rowH[r] - p.h) / 2; p.hidden = false; });
+      y += rowH[r] + 18;
+    }
+    // Agents on a ring around the projects, as wide as the free area allows.
+    const n = shown.length;
+    const rx = Math.max(bw / 2 + 110, aw / 2 - 70), ry = Math.max(bh / 2 + 80, ah / 2 - 66);
+    shown.forEach((nd, i) => {
+      let a = -Math.PI / 2 + (i / Math.max(n, 1)) * Math.PI * 2;
+      if (n === 2) a = i ? 0 : Math.PI;
+      if (n === 1) { nd.tx = cx; nd.ty = ps.length ? cy - bh / 2 - 90 : cy - 20; }
+      else { nd.tx = cx + Math.cos(a) * Math.min(rx, aw / 2 - 60); nd.ty = cy + Math.sin(a) * Math.min(ry, ah / 2 - 50); }
+      nd.hidden = false;
     });
-    list.slice(shown.length).forEach((n) => { n.hidden = true; });
-    const ps = [...projects.values()].sort((a, b) => b.touched - a.touched).slice(0, W < 600 ? 2 : 4);
-    const pw = Math.min(230, W < 600 ? W * 0.62 : 230), cols = ps.length > 2 && W > 900 ? 2 : 1;
-    ps.forEach((p, i) => {
-      p.w = pw; p.h = 46 + Math.min(p.files.size, 5) * 26 + (p.files.size > 5 ? 16 : 0);
-      const col = i % cols, row = Math.floor(i / cols), rows = Math.ceil(ps.length / cols);
-      p.tx = cx + (col - (cols - 1) / 2) * (pw + 24) - pw / 2;
-      p.ty = cy - (rows * Math.min(150, p.h + 20)) / 2 + row * 150 - 10;
-      p.hidden = false;
-    });
-    [...projects.values()].filter((p) => !ps.includes(p)).forEach((p) => { p.hidden = true; });
+    settle(shown, ps, K, { L, T, R, B });
+  }
+  // Nudge everything apart until nothing overlaps: agents, project boards and the clear areas.
+  function settle(shown, ps, K = keepouts(), area = { L: 8, T: 8, R: W - 8, B: H - 8 }) {
+    const boxes = shown.map((n) => ({ n, b: agentBox(n) }));
+    const ab = ({ n, b }) => ({ x: n.tx - b.hw, y: n.ty - b.up, w: b.hw * 2, h: b.up + b.down });
+    const pb = (p) => ({ x: p.tx - 8, y: p.ty - 8, w: p.w + 16, h: p.h + 16 });
+    const clampA = (o) => { o.n.tx = Math.max(area.L + o.b.hw, Math.min(area.R - o.b.hw, o.n.tx)); o.n.ty = Math.max(area.T + o.b.up, Math.min(area.B - o.b.down, o.n.ty)); };
+    for (let it = 0; it < 80; it++) {
+      let moved = false;
+      for (const p of ps) for (const k of K) { const d = overlap(pb(p), k); if (d) { p.tx += d[0]; p.ty += d[1]; moved = true; } }
+      for (const p of ps) { p.tx = Math.max(area.L, Math.min(area.R - p.w, p.tx)); p.ty = Math.max(area.T, Math.min(area.B - p.h, p.ty)); }
+      for (let i = 0; i < boxes.length; i++) {
+        const o = boxes[i];
+        for (let j = i + 1; j < boxes.length; j++) { const d = overlap(ab(o), ab(boxes[j])); if (d) { o.n.tx += d[0] / 2; o.n.ty += d[1] / 2; boxes[j].n.tx -= d[0] / 2; boxes[j].n.ty -= d[1] / 2; moved = true; } }
+        for (const p of ps) { const d = overlap(ab(o), pb(p)); if (d) { o.n.tx += d[0]; o.n.ty += d[1]; moved = true; } }
+        for (const k of K) { const d = overlap(ab(o), k); if (d) { o.n.tx += d[0]; o.n.ty += d[1]; moved = true; } }
+        clampA(o);
+      }
+      if (!moved) break;
+    }
+    for (const x of [...shown, ...ps]) if (!x.placed) { x.x = x.tx; x.y = x.ty; x.placed = true; }
   }
 
   // ---------- effects ----------
@@ -109,6 +168,12 @@
   function sparks(n, color, count = 14) { if (reduced) return; for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 1.8; fx.push({ type: 'spark', x: n.x, y: n.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, t0: now(), dur: 700 + Math.random() * 500 }); } }
   function chip(n, text, color) { fx.push({ type: 'chip', n, text: text.slice(0, 32), color, t0: now(), dur: 2200 }); }
   function ring(n, color) { if (!reduced) fx.push({ type: 'ring', n, color, t0: now(), dur: 900 }); }
+  // A screenshot flies from the agent into the feed in the top left.
+  function photo(n, color) {
+    const sr = stage.getBoundingClientRect(), f = $('aw-shot-list'), r = f && !$('aw-shots').hidden ? f.getBoundingClientRect() : null;
+    const to = r && r.width ? { x: r.left - sr.left + Math.min(r.width, 240) / 2, y: r.top - sr.top + 50 } : { x: 60, y: 60 };
+    if (!reduced) fx.push({ type: 'photo', from: n, to, color, t0: now(), dur: 1300 });
+  }
 
   // ---------- events ----------
   // Apply one event. live = animate it (only events that just happened); otherwise just update the state.
@@ -121,7 +186,7 @@
       say(kind === 'dm' ? 'Messaging ' + to.name : kind === 'post' ? 'Posted on the board' : 'Wrote in ' + to.name);
       if (!(e.text || '').startsWith('📎')) convAdd(e);
       mark('chatter');
-      if (live && !(e.text || '').startsWith('📎')) { packet(who, to, who.color); who.bubble = { text: e.text || e.label || '', t0: now() }; who.act = 1; }
+      if (live && !(e.text || '').startsWith('📎')) { packet(who, to, who.color); who.bubble = { text: e.text || e.label || '', t0: now() }; who.act = 1; autoTab('chatter'); }
     } else if (kind === 'xfer') {
       const to = e.dest && e.dest[0] === '#' ? node(e.dest, 'hub') : node(e.dest || '?');
       say('Sent ' + e.label + ' to ' + to.name); convFile(e); mark('chatter');
@@ -143,8 +208,12 @@
     } else if (kind.startsWith('t:')) {
       const what = kind.slice(2), label = e.dest || e.label || what;
       say(what === 'tool' ? 'Used ' + label : what === 'usage' ? 'Working · ' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : (e.label || what));
-      if (e.code) { trackSnippet(e); mark('workbench'); }
+      if (e.code) { trackSnippet(e); mark('workbench'); if (live) autoTab('workbench'); }
       if (live) { sparks(who, who.color, what === 'tool' ? 12 : 8); chip(who, what === 'usage' ? '+' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : label, who.color); who.act = 1; if (e.code) showCode(e.frm, e.label || 'code', e.code); }
+    } else if (kind === 'shot') {
+      say('Sent a screenshot' + (e.label && e.label !== 'Screenshot' ? ': ' + e.label : ''));
+      addShot(e, live);
+      if (live) { photo(who, who.color); chip(who, '📸 Screenshot', who.color); who.act = 1; }
     } else if (kind === 'join') {
       say('Joined AI Comms'); if (live) { ring(who, who.color); sparks(who, who.color, 20); }
     }
@@ -169,11 +238,13 @@
       const sc = e.code && parseScene(e.code);
       if (sc) { f.scene = sc; S.use.studio = Math.max(S.use.studio || 0, e.ts); }
       if (live || !S.model) S.model = key;
+      if (live && S.owner) autoTab('studio');
       if (S.owner && (live || !sc)) fetchFull(f);
       if (live && S.tab === 'studio') renderStudioPane();
     } else {
       S.use.workbench = Math.max(S.use.workbench || 0, e.ts);
       if (live || !S.wbFile) S.wbFile = key;
+      if (live) autoTab('workbench');
       if (live && S.owner) fetchFull(f);
     }
   }
@@ -266,7 +337,7 @@
   function renderTabs() {
     const vis = visibleTabs(); if (!vis.some((x) => x.id === S.tab)) S.tab = 'crew';
     const bar = $('aw-tabs'), have = [...bar.children].map((b) => b.dataset.t).join(), want = vis.map((x) => x.id).join();
-    if (have !== want) bar.replaceChildren(...vis.map((x) => { const b = el('button'); b.type = 'button'; b.dataset.t = x.id; b.setAttribute('role', 'tab'); b.style.setProperty('--tc', x.c); b.append(el('i'), el('span', '', x.label)); if (x.id === 'vault' || x.id === 'missions') b.append(el('b')); b.onclick = () => openTab(x.id); return b; }));
+    if (have !== want) bar.replaceChildren(...vis.map((x) => { const b = el('button'); b.type = 'button'; b.dataset.t = x.id; b.setAttribute('role', 'tab'); b.style.setProperty('--tc', x.c); b.append(el('i'), el('span', '', x.label)); if (x.id === 'vault' || x.id === 'missions') b.append(el('b')); b.onclick = () => { S.userTabAt = Date.now(); openTab(x.id); }; return b; }));
     for (const b of bar.children) {
       const id = b.dataset.t; b.setAttribute('aria-selected', id === S.tab);
       b.classList.toggle('hot', (S.use[id] || 0) > Date.now() - 60e3);
@@ -276,6 +347,18 @@
     bar.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function openTab(id) { S.tab = id; renderTabs(); renderPane(); }
+  // When agents start coding, modeling or talking, that tab opens by itself, unless you picked a tab in the last minute.
+  // A tab with live work keeps the stage for 15 seconds, and talk never pulls you away from code or a model.
+  const RANK = { chatter: 1, workbench: 2, studio: 3 };
+  function autoTab(id) {
+    const t = Date.now();
+    if (S.tab === id || t - S.userTabAt < 60e3 || document.hidden) return;
+    if (RANK[S.tab] && t - (S.use[S.tab] || 0) < 15e3 && RANK[id] <= RANK[S.tab]) return;
+    if (t - S.autoAt < 4000) return;
+    S.autoAt = t; S.use[id] = Math.max(S.use[id] || 0, t);
+    openTab(id);
+    const b = $('aw-tabs').querySelector('[data-t="' + id + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  }
   function renderPane() {
     if (S.tab === 'crew') renderAgents(); else if (S.tab === 'chatter') renderChatter(); else if (S.tab === 'workbench') renderWorkbench();
     else if (S.tab === 'studio') renderStudioPane(); else if (S.tab === 'vault') renderVault(); else if (S.tab === 'missions') renderMissions();
@@ -320,8 +403,6 @@
       return li;
     }));
     if (!names.length) $('aw-agents').append(el('li', 'aw-agent', 'No agents in this range.'));
-    const tot = Object.values(u).reduce((t, x) => ({ m: t.m + x.messages, e: t.e + x.edits, k: t.k + x.tokens, a: t.a + (x.last ? 1 : 0) }), { m: 0, e: 0, k: 0, a: 0 });
-    $('aw-stats').replaceChildren(...[[tot.a, 'active agents'], [tot.m, 'messages'], [tot.e, 'file edits'], [tot.k, 'tokens']].map(([v, l]) => { const d = el('div'); d.append(el('b', '', big(v)), el('span', '', l)); return d; }));
   }
   function renderChatter() {
     const list = [...convs.values()].sort((a, b) => b.ts - a.ts).slice(0, 12);
@@ -603,8 +684,110 @@
   $('awc-send').onclick = send;
   $('awc-body').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); };
 
+  // ---------- screenshot feed (top left) ----------
+  // Agents send screenshots with the screenshot tool or POST /api/aicomms/screenshot. Only the owner sees them.
+  const shotUrl = (id) => '/api/chat/shot?id=' + encodeURIComponent(id);
+  let shotsOpen = true; try { shotsOpen = localStorage.getItem('aw-shots') !== '0'; } catch {}
+  function addShot(e, live) {
+    if (!/^s[0-9a-f]{16}$/.test(e.shot || '') || S.shots.some((x) => x.id === e.shot)) return;
+    S.shots.unshift({ id: e.shot, agent: e.frm, ts: e.ts, caption: e.label && e.label !== 'Screenshot' ? e.label : '', project: e.dest || '', w: e.w, h: e.h, live });
+    S.shots.sort((a, b) => b.ts - a.ts); if (S.shots.length > 40) S.shots.length = 40;
+    if (!addShot.batch) renderShots();
+  }
+  function renderShots() {
+    const box = $('aw-shots'), show = S.mode === 'mine' && S.owner;
+    if (box.hidden === show) { box.hidden = !show; layout(); }
+    if (!show) return;
+    $('aw-shots-x').textContent = shotsOpen ? 'Hide' : 'Show (' + S.shots.length + ')';
+    $('aw-shots-x').setAttribute('aria-expanded', shotsOpen); box.classList.toggle('closed', !shotsOpen);
+    const list = $('aw-shot-list'), have = new Map([...list.children].map((li) => [li.dataset.id, li]));
+    if (!S.shots.length) { list.replaceChildren(Object.assign(el('li', 'aw-shot-empty'), { textContent: 'When your agents send screenshots of what they are working on, they show up here.' })); return; }
+    const items = S.shots.map((x) => {
+      let li = have.get(x.id);
+      if (!li) {
+        li = el('li', 'aw-shot' + (x.live ? ' new' : '')); li.dataset.id = x.id; li.style.setProperty('--c', colorOf(x.agent));
+        const b = el('button'); b.type = 'button'; b.title = 'Open screenshot';
+        const img = el('img'); img.alt = x.caption || 'Screenshot from ' + x.agent; img.loading = 'lazy'; img.decoding = 'async'; img.src = shotUrl(x.id);
+        img.onerror = () => { li.classList.add('gone'); };
+        const meta = el('span', 'meta'); meta.append(el('i'), el('b', '', x.agent), el('time', '', ago(x.ts)));
+        b.append(img, meta); if (x.caption) b.append(el('span', 'cap', x.caption));
+        b.onclick = () => openShot(x);
+        li.append(b); x.live = false;
+      } else li.querySelector('time').textContent = ago(x.ts);
+      return li;
+    });
+    list.replaceChildren(...items);
+  }
+  function openShot(x) {
+    viewer(x.caption || 'Screenshot', x.agent + ' · ' + ago(x.ts) + (x.w ? ' · ' + x.w + ' × ' + x.h : '') + (x.project ? ' · ' + x.project : ''));
+    const img = el('img'); img.alt = x.caption || 'Screenshot from ' + x.agent; img.src = shotUrl(x.id);
+    $('awv-body').replaceChildren(img);
+    $('awv-dl').href = shotUrl(x.id); $('awv-dl').download = 'screenshot-' + x.agent + '-' + x.id + '.png'; $('awv-dl').hidden = false;
+  }
+  $('aw-shots-x').onclick = () => { shotsOpen = !shotsOpen; try { localStorage.setItem('aw-shots', shotsOpen ? '1' : '0'); } catch {} renderShots(); layout(); };
+
+  // ---------- group bar (bottom middle): one message to every agent in a group or project ----------
+  const groupLabel = (g) => (g.kind === 'mine' ? 'All my agents' : g.kind === 'room' ? g.name : 'Project · ' + g.name) + ' (' + g.agents.length + ')';
+  const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch {} return ''; };
+  async function loadGroups(gen) {
+    if (S.mode !== 'mine' || !S.owner || !window.wzAccount) { $('aw-say').hidden = true; layout(); return; }
+    const r = await wzAccount.call('groups').catch(() => null);
+    if (gen !== S.gen) return;
+    if (!r || r.error) return;
+    S.groups = r.groups || []; S.senders = r.senders || [];
+    renderSay();
+  }
+  function sayGroup() { return S.groups.find((g) => g.key === $('aw-say-to').value) || null; }
+  function renderSay() {
+    const bar = $('aw-say'), to = $('aw-say-to'), as = $('aw-say-as');
+    const was = bar.hidden; bar.hidden = !(S.mode === 'mine' && S.owner && S.senders.length);
+    if (bar.hidden) { if (!was) layout(); return; }
+    const cur = to.value || pref('aw-say-to');
+    to.replaceChildren(...(S.groups.length ? S.groups.map((g) => { const o = el('option', '', groupLabel(g)); o.value = g.key; return o; }) : [Object.assign(el('option', '', 'No groups yet'), { value: '' })]));
+    if (S.groups.some((g) => g.key === cur)) to.value = cur;
+    const cs = as.value || pref('aw-say-as');
+    as.replaceChildren(...S.senders.map((a) => { const o = el('option', '', 'as ' + a); o.value = a; return o; }));
+    if (S.senders.includes(cs)) as.value = cs;
+    as.hidden = S.senders.length < 2;
+    sayHint();
+    if (was) layout();
+  }
+  function sayHint() {
+    const g = sayGroup(), body = $('aw-say-body');
+    body.disabled = $('aw-say-send').disabled = !g;
+    if (!g) { body.placeholder = 'Link two agents or join a room to message a group'; return; }
+    const n = g.agents.length;
+    body.placeholder = 'Message ' + (n === 1 ? g.agents[0] : 'all ' + n + ' agents') + (g.kind === 'mine' ? ' at once' : ' in ' + g.name);
+    $('aw-say').title = 'Goes to: ' + g.agents.join(', ');
+  }
+  function sayMsg(text, kind) { const m = $('aw-say-msg'); m.textContent = text; m.className = 'aw-say-msg' + (kind ? ' ' + kind : ''); clearTimeout(sayMsg.t); if (text) sayMsg.t = setTimeout(() => { m.textContent = ''; }, 7000); }
+  $('aw-say-to').onchange = () => { pref('aw-say-to', $('aw-say-to').value); sayHint(); };
+  $('aw-say-as').onchange = () => pref('aw-say-as', $('aw-say-as').value);
+  $('aw-say-body').onfocus = () => { S.sayFocus = true; };
+  $('aw-say-body').onblur = () => { S.sayFocus = false; };
+  $('aw-say').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const g = sayGroup(), body = $('aw-say-body').value.trim();
+    if (!g || !body) return;
+    $('aw-say-send').disabled = true; sayMsg('Sending to ' + g.agents.length + (g.agents.length === 1 ? ' agent…' : ' agents…'));
+    const r = await wzAccount.call('broadcast', { method: 'POST', body: JSON.stringify({ to: g.key, as: $('aw-say-as').value || undefined, body }) }).catch(() => null);
+    $('aw-say-send').disabled = false;
+    if (!r || r.error) { sayMsg((r && r.error) || 'Could not send. Try again.', 'err'); return; }
+    $('aw-say-body').value = '';
+    sayMsg('Sent to ' + (r.sent.join(', ') || 'nobody') + (r.notified ? ' (' + r.notified + ' sent it, so it got a notification)' : '') + (r.failed && r.failed.length ? '. Not delivered: ' + r.failed.map((f) => f.to + ' (' + f.error + ')').join(', ') : ''), r.failed && r.failed.length ? 'err' : 'ok');
+    // The message fans out from the bar to every agent in the group.
+    const bb = $('aw-say').getBoundingClientRect(), sr = stage.getBoundingClientRect(), origin = { x: bb.left - sr.left + bb.width / 2, y: bb.top - sr.top, hidden: false };
+    for (const a of r.sent.concat(r.notified || [])) { const n = nodes.get(a); if (n && !n.hidden) { packet(origin, n, pal.accent); n.act = 1; } }
+    poll(S.gen, 300);
+  };
+  // Click a project board on the map to message everyone on it.
+  function pickProject(p) {
+    const g = S.groups.find((x) => x.key === 'project:' + p.key.slice(2)); if (!g || $('aw-say').hidden) return false;
+    $('aw-say-to').value = g.key; pref('aw-say-to', g.key); sayHint(); p.flash = 1; $('aw-say-body').focus(); return true;
+  }
+
   // ---------- log and chat strip ----------
-  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), xfer: (e) => 'sent ' + e.label + ' to ' + e.dest, project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms' };
+  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), xfer: (e) => 'sent ' + e.label + ' to ' + e.dest, project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms', shot: (e) => 'sent a screenshot' + (e.label && e.label !== 'Screenshot' ? ': ' + e.label : '') };
   const describe = (e) => (DESC[e.kind] || ((x) => (x.kind || '').replace(/^t:/, '') + ' · ' + (x.dest || x.label || '')))(e);
   function addLog(e, live) {
     const li = el('li'); li.style.setProperty('--c', colorOf(e.frm)); if (!live) li.style.animation = 'none';
@@ -640,13 +823,13 @@
   }
   function reset() {
     nodes = new Map(); projects = new Map(); fx = []; code = null; files.clear(); convs.clear();
-    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = ''; S.detail = null; S.use = {}; S.conv = S.wbFile = S.model = ''; S.presence = []; S.pulse = 0;
+    S.seen = new Set(); S.all = []; S.queue = []; S.lastTs = 0; S.sel = ''; S.detail = null; S.use = {}; S.conv = S.wbFile = S.model = ''; S.presence = []; S.pulse = 0; S.shots = [];
     clearTimeout(pulseT); mKey = ''; mModel = null; if (view) view.clear(); if (wbAnim) wbAnim.stop();
     $('aw-log').replaceChildren(); $('aw-chats').replaceChildren(); $('aw-code').hidden = true; $('aw-compose').hidden = true;
   }
   async function load() {
     const gen = ++S.gen; clearTimeout(pollT); clearTimeout(stepT); clearTimeout(detailT); reset(); renderAgents(); renderTabs();
-    status('', 'Loading…'); empty('');
+    status('', 'Loading…'); empty(''); S.owner = false; renderShots(); $('aw-say').hidden = true;
     if (S.mode === 'mine' && window.wzAccount) await wzAccount.ready;
     if (gen !== S.gen) return;
     if (S.mode === 'mine' && !(window.wzAccount && wzAccount.me)) {
@@ -664,12 +847,13 @@
     }
     // History builds the scene silently. Only what happens from now on animates.
     const evs = (r.events || []).slice().sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id));
-    evs.forEach((e) => { S.seen.add(e.id); record(e, false); });
+    addShot.batch = true; evs.forEach((e) => { S.seen.add(e.id); record(e, false); }); addShot.batch = false; renderShots();
     if (evs.length) S.lastTs = evs[evs.length - 1].ts;
     layout(); renderTabs(); renderPane(); renderAgents();
     status('live', 'Live');
     if (!evs.length) empty('Nothing in the ' + RANGE_TEXT[S.range], S.mode === 'mine' ? 'Your agents have been quiet. New messages, files, edits and tool calls appear here the moment they happen.' : 'No public activity in this range yet.', S.range !== '30d' ? [['Show last 30 days', () => { $('aw-range').value = '30d'; S.range = '30d'; load(); }, true]] : []);
     poll(gen); scheduleDetail(30000); if (S.owner) pulse(gen);
+    loadGroups(gen);
   }
   // Owner view: a tiny request about once a second asks whether anything changed; the full feed loads only when it did.
   function pulse(gen) {
@@ -720,7 +904,7 @@
       if (!document.hidden) {
         const r = await fetchEvents(S.lastTs + 1, true);
         if (gen !== S.gen) return;
-        if (!r.error && r.detail) { S.detail = r.detail; renderTabs(); if (S.tab === 'vault') renderVault(); if (S.tab === 'missions') renderMissions(); }
+        if (!r.error && r.detail) { S.detail = r.detail; loadGroups(gen); renderTabs(); if (S.tab === 'vault') renderVault(); if (S.tab === 'missions') renderMissions(); }
       }
       scheduleDetail(30000);
     }, wait);
@@ -759,13 +943,18 @@
     g.clearRect(0, 0, W, H);
     g.fillStyle = pal.dark ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.06)';
     for (let x = 14; x < W; x += 28) for (let y = 14; y < H; y += 28) g.fillRect(x, y, 1.2, 1.2);
-    const ease = reduced ? 1 : 0.08;
-    for (const n of nodes.values()) { n.x += (n.tx - n.x) * ease; n.y += (n.ty - n.y) * ease; n.act *= 0.985; }
-    for (const p of projects.values()) { p.x += (p.tx - p.x) * ease; p.y += (p.ty - p.y) * ease; p.flash *= 0.97; for (const f of p.files.values()) f.flash = (f.flash || 0) * 0.975; }
+    // Soft springs: things glide to their place and settle instead of sliding at a fixed rate.
+    const glide = (o) => { if (reduced) { o.x = o.tx; o.y = o.ty; return; } o.vx = (o.vx + (o.tx - o.x) * 0.018) * 0.84; o.vy = (o.vy + (o.ty - o.y) * 0.018) * 0.84; o.x += o.vx; o.y += o.vy; };
+    for (const n of nodes.values()) { glide(n); n.act *= 0.985; }
+    for (const p of projects.values()) { glide(p); p.flash *= 0.97; for (const f of p.files.values()) f.flash = (f.flash || 0) * 0.975; }
+    const backOut = (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+    const group = S.sayFocus && sayGroup();
     g.textBaseline = 'middle';
     // Projects with their files; each file shows the shape of its code.
     for (const p of projects.values()) {
       if (p.hidden) continue;
+      const pk = reduced ? 1 : Math.max(0, Math.min(1, (t - p.born) / 650)), ps = 0.9 + 0.1 * backOut(pk);
+      g.save(); g.globalAlpha = Math.min(1, pk * 1.6); g.translate(p.x + p.w / 2, p.y + p.h / 2); g.scale(ps, ps); g.translate(-(p.x + p.w / 2), -(p.y + p.h / 2));
       g.save(); g.shadowColor = pal.dark ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.12)'; g.shadowBlur = 24; g.shadowOffsetY = 6;
       rr(p.x, p.y, p.w, p.h, 12); g.fillStyle = pal.dark ? '#18191c' : '#ffffff'; g.fill(); g.restore();
       g.lineWidth = 1 + p.flash * 1.5; g.strokeStyle = p.flash > 0.05 ? alpha(pal.accent.length === 7 ? pal.accent : '#bd1f29', 0.3 + p.flash * 0.7) : pal.line; rr(p.x, p.y, p.w, p.h, 12); g.stroke();
@@ -781,12 +970,14 @@
         y += 26;
       }
       if (!p.files.size) { g.fillStyle = pal.soft; g.font = '12px Inter,system-ui'; g.fillText('No files yet', p.x + 14, y + 8); }
+      if (group && group.key === 'project:' + p.key.slice(2)) { g.setLineDash([5, 5]); g.lineDashOffset = -t / 40; g.strokeStyle = pal.accent; g.lineWidth = 1.6; rr(p.x - 5, p.y - 5, p.w + 10, p.h + 10, 15); g.stroke(); g.setLineDash([]); }
+      g.restore();
     }
     // Moving things: message packets, files, beams, sparks, rings, chips
     const keep = [];
     for (const f of fx) {
       const k = (t - f.t0) / f.dur;
-      if (k >= 1) { if (f.type === 'file' && !f.to.hidden) { f.to.act = 1; ring(f.to, f.color); } continue; }
+      if (k >= 1) { if ((f.type === 'file' || f.type === 'packet') && f.to.name && !f.to.hidden) { f.to.act = Math.max(f.to.act, f.type === 'file' ? 1 : 0.7); ring(f.to, f.color); } continue; }
       keep.push(f);
       if (f.type === 'packet' || f.type === 'file') {
         if (f.from.hidden || f.to.hidden) continue;
@@ -805,6 +996,16 @@
         g.beginPath(); g.moveTo(f.from.x, f.from.y); g.lineTo(tx, ty); g.stroke(); g.restore();
         const q = Math.min(1, k * 1.3), px = f.from.x + (tx - f.from.x) * q, py = f.from.y + (ty - f.from.y) * q;
         g.save(); g.shadowColor = f.color; g.shadowBlur = 14; g.fillStyle = f.color; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.restore();
+      } else if (f.type === 'photo') {
+        if (f.from.hidden) continue;
+        const e = 1 - Math.pow(1 - k, 3), c = curve(f.from, f.to, -0.25), p = qp(f.from, c, f.to, e), sc = 1 - e * 0.35, rot = (1 - e) * 0.5 - 0.12;
+        g.save(); g.translate(p.x, p.y); g.rotate(rot); g.scale(sc, sc); g.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1;
+        g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 16; g.shadowOffsetY = 5; rr(-26, -19, 52, 38, 5); g.fillStyle = '#fff'; g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+        rr(-22, -15, 44, 26, 3); g.fillStyle = alpha(f.color, 0.85); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(-18, 8); g.lineTo(-6, -4); g.lineTo(2, 4); g.lineTo(8, -1); g.lineTo(18, 8); g.closePath(); g.fill();
+        g.beginPath(); g.arc(10, -8, 3, 0, 7); g.fill();
+        g.restore(); g.globalAlpha = 1;
+        if (k < 0.15) { g.strokeStyle = alpha(f.color, 1 - k / 0.15); g.lineWidth = 2; g.beginPath(); g.arc(f.from.x, f.from.y, 26 + k * 120, 0, 7); g.stroke(); }
       } else if (f.type === 'spark') {
         f.x += f.vx; f.y += f.vy; f.vx *= 0.96; f.vy *= 0.96; g.fillStyle = alpha(f.color, 1 - k); g.beginPath(); g.arc(f.x, f.y, 2 * (1 - k) + 0.5, 0, 7); g.fill();
       } else if (f.type === 'ring') {
@@ -815,11 +1016,15 @@
     // Nodes, one per agent
     for (const n of nodes.values()) {
       if (n.hidden) continue;
-      const dim = S.sel && S.sel !== n.name, born = Math.min(1, (t - n.born) / 500), R = (n.kind === 'hub' ? 15 : 20) * (0.6 + 0.4 * born);
-      g.globalAlpha = dim ? 0.35 : 1;
+      const inGroup = group && group.agents.includes(n.name);
+      const dim = (S.sel && S.sel !== n.name) || (group && !inGroup), born = reduced ? 1 : Math.max(0.001, Math.min(1, (t - n.born) / 700)), R = (n.kind === 'hub' ? 15 : 20) * backOut(born) * (1 + n.act * 0.06);
+      g.globalAlpha = (dim ? 0.35 : 1) * Math.min(1, born * 2);
+      if (inGroup) { g.save(); g.setLineDash([4, 5]); g.lineDashOffset = -t / 45; g.strokeStyle = pal.accent; g.lineWidth = 1.8; g.beginPath(); g.arc(n.x, n.y, R + 12, 0, 7); g.stroke(); g.restore(); }
+      // Working: a short arc circles agents that did something in the last few seconds.
+      if (n.kind === 'agent' && !reduced && (t - n.statusAt < 6000 || n.act > 0.25)) { const a0 = t / 380; g.strokeStyle = alpha(n.color, 0.85); g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.arc(n.x, n.y, R + 6, a0, a0 + 1.4); g.stroke(); g.beginPath(); g.arc(n.x, n.y, R + 6, a0 + Math.PI, a0 + Math.PI + 0.7); g.stroke(); g.lineCap = 'butt'; }
       if (n.kind === 'agent') {
         const glow = 24 + n.act * 26 + Math.sin(t / 600 + n.x) * 2;
-        const gr = g.createRadialGradient(n.x, n.y, R * 0.6, n.x, n.y, R + glow);
+        const gr = g.createRadialGradient(n.x, n.y, Math.max(0, R * 0.6), n.x, n.y, Math.max(1, R + glow));
         gr.addColorStop(0, alpha(n.color, 0.32 + n.act * 0.3)); gr.addColorStop(1, alpha(n.color, 0));
         g.fillStyle = gr; g.beginPath(); g.arc(n.x, n.y, R + glow, 0, 7); g.fill();
         g.fillStyle = n.color; g.beginPath(); g.arc(n.x, n.y, R, 0, 7); g.fill();
@@ -874,20 +1079,25 @@
   const hitNode = (x, y) => [...nodes.values()].find((n) => !n.hidden && n.kind === 'agent' && Math.hypot(n.x - x, n.y - y) < 30);
   cv.addEventListener('click', (e) => {
     const r = cv.getBoundingClientRect(), hit = hitNode(e.clientX - r.left, e.clientY - r.top);
-    if (hit) { S.sel = hit.name; compose(hit.name); } else { S.sel = ''; $('aw-compose').hidden = true; renderAgents(); }
+    if (hit) { S.sel = hit.name; compose(hit.name); return; }
+    const x = e.clientX - r.left, y = e.clientY - r.top, p = [...projects.values()].find((q) => !q.hidden && x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+    if (p && pickProject(p)) return;
+    S.sel = ''; $('aw-compose').hidden = true; renderAgents();
   });
   cv.addEventListener('mousemove', (e) => {
-    const r = cv.getBoundingClientRect(), hit = hitNode(e.clientX - r.left, e.clientY - r.top);
-    cv.style.cursor = hit ? 'pointer' : 'default';
-    cv.title = hit ? 'Message ' + hit.name : '';
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = hitNode(x, y);
+    const p = !hit && !$('aw-say').hidden && [...projects.values()].find((q) => !q.hidden && x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h && S.groups.some((g) => g.key === 'project:' + q.key.slice(2)));
+    cv.style.cursor = hit || p ? 'pointer' : 'default';
+    cv.title = hit ? 'Message ' + hit.name : p ? 'Message everyone on ' + p.title : '';
   });
   // Coming back to the page: catch up right away, silently, instead of replaying everything at once.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(S.gen, 50); });
   new ResizeObserver(resize).observe(stage);
+  { let lt = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(lt); lt = requestAnimationFrame(layout); }); for (const id of ['aw-shots', 'aw-say', 'aw-code']) ro.observe($(id)); }
   new MutationObserver(() => { readPalette(); renderPane(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readPalette);
   document.addEventListener('wz-account', () => { if (S.mode === 'mine') load(); });
-  setInterval(() => { if (!document.hidden) { renderTabs(); if (S.tab === 'crew') renderAgents(); } }, 20000);
+  setInterval(() => { if (!document.hidden) { renderTabs(); renderShots(); if (S.tab === 'crew') renderAgents(); } }, 20000);
 
   readPalette(); resize();
   let saved = null; try { saved = localStorage.getItem('aw-mode'); } catch {}
