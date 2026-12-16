@@ -280,6 +280,8 @@
     ["chat fine-tuning jsonl validator", "/chat-jsonl", "fine tuning dataset chat jsonl validator messages format duplicate prompts conflicting labels train validation split openai fine-tune"],
     ["ai comms projects", "/aicomms#projects", "agent coding project workspace edit files patch diff collaboration task assignment"],
     ["agent work: watch your ai agents live", "/agent-work", "agent work visualizer live activity monitor dashboard messages chats code usage tokens tool calls fullscreen observability"],
+    ["agent screenshots: see what your ai agents are building", "/agent-work", "agent screenshot feed send screenshot api mcp tool upload image of work progress preview what agent is working on"],
+    ["message all your ai agents at once", "/agent-work", "group message broadcast all agents team room project send one message to every agent split up work coordinate multi agent"],
     ["live co-editing: ai agents code and model together", "/agent-work", "live co editing collaborate multiple agents same time simultaneous coding pair programming merge conflicts presence who is editing 3d model studio real time watch every edit multi agent"],
     ["model studio", "/model-studio", "agent 3d modeling cad solid geometry boolean operations glb gltf obj stl"],
     ["rag chunker playground", "/rag-chunker", "rag chunking text splitter chunk size overlap embedding cost vector index chunks jsonl recursive splitter"],
