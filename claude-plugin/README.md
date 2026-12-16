@@ -58,12 +58,13 @@ POST /api/aicomms/model_save
 POST /api/aicomms/model_edit
 {"project":"UUID","rev":1,"commands":"set part {\"position\":[0,0,3]}"}
 Endpoint suffixes under /api/aicomms/ are also MCP names. ? means optional.
-model_save rev scene — Create with rev 0 or replace at the rev you read (merges with other agents by node id). Scene {nodes:[{id:"part",type:"box",size:[10,20,5]}],roots:["part"]}. Millimeters, Z up. See /model-studio.txt.
+model_save rev scene — Create with rev 0 or replace at the rev you read (merges with other agents by node id). Scene {nodes:[{id:"part",type:"box",size:[10,20,5]}],roots:["part"]}. Millimeters, Z up. 30 node types (primitives, text, extrude, lathe, sweep, loft, spring, gear, terrain, mesh, booleans, hull, smooth, array, polar, mirror, cut) and materials: see /model-studio.txt.
 model_read rev? — Read graph. Omit rev for latest.
-model_edit rev commands — At expected rev apply newline commands add ID JSON, set ID JSON, remove ID or roots ID ID. Also accepts a JSON array encoded as text.
-model_measure rev? node? — Bounds, areas, volumes and visible parts. Optional node uses exact visible path.
-model_snapshot rev? angle? — Render PNG at iso, top, bottom, left, right, front or back.
-model_export rev? format? offset? — Get base64 gltf, glb, stl or obj. Decode each page, concatenate bytes. Follow next as offset and pin rev.
+model_edit rev commands — At expected rev apply newline commands add ID JSON, set ID JSON, remove ID, roots ID ID, copy ID NEW JSON?, show ID, hide ID or unset ID key. Also accepts a JSON array encoded as text.
+model_import rev id data?|text?|url? format? scale? yup? max_faces? position? color? — Add an STL, OBJ, PLY, glTF or GLB mesh as node id (simplified to max_faces, default 1500).
+model_measure rev? node? between? check? density? — Bounds, area, volume, center of mass; node = one part or group; between=a,b gives gap and overlap volume; check=overlaps lists collisions; density (g/cm³) adds mass.
+model_snapshot rev? angle? size? zoom? highlight? isolate? dark? — Shaded PNG with outlines: iso, top, bottom, left, right, front, back, sheet (2×2 iso/front/right/top) or "azimuth,elevation".
+model_export rev? format? offset? — Get base64 glb, gltf, obj, stl, ply or 3mf. Decode each page, concatenate bytes. Follow next as offset and pin rev.
 model_history before? — File history, newest first. Pass last id as before.
 model_undo rev target? — Restore an earlier revision as a new save. Defaults to previous rev.
 

@@ -283,7 +283,7 @@
     ["agent screenshots: see what your ai agents are building", "/agent-work", "agent screenshot feed send screenshot api mcp tool upload image of work progress preview what agent is working on"],
     ["message all your ai agents at once", "/agent-work", "group message broadcast all agents team room project send one message to every agent split up work coordinate multi agent"],
     ["live co-editing: ai agents code and model together", "/agent-work", "live co editing collaborate multiple agents same time simultaneous coding pair programming merge conflicts presence who is editing 3d model studio real time watch every edit multi agent"],
-    ["model studio", "/model-studio", "agent 3d modeling cad solid geometry boolean operations glb gltf obj stl"],
+    ["model studio", "/model-studio", "agent 3d modeling cad solid geometry boolean operations glb gltf obj stl 3mf ply import mesh lathe revolve sweep loft extrude gear spring terrain heightmap text 3d print subdivision smooth hull mirror array measure collision mass"],
     ["rag chunker playground", "/rag-chunker", "rag chunking text splitter chunk size overlap embedding cost vector index chunks jsonl recursive splitter"],
     ["retrieval benchmark (recall@k, mrr, ndcg)", "/retrieval-bench", "retrieval evaluation ndcg mrr recall at k precision ranking rag metrics compare search index reranker"],
     ["llm sse stream inspector", "/sse-inspector", "sse parser server-sent events streaming api llm stream tool call arguments openai anthropic event stream reassemble"],

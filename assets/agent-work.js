@@ -510,7 +510,7 @@
     // model-core.js declares a global const WzModel (not a window property); model-view3d.js a global const WzView3D.
     const get = () => (typeof WzModel !== 'undefined' ? WzModel : null);
     if (get() && typeof WzView3D !== 'undefined') return Promise.resolve((M = get()));
-    return mLoading || (mLoading = Promise.all([get() ? 0 : script('/assets/model-core.js?v=1'), typeof WzView3D !== 'undefined' ? 0 : script('/assets/model-view3d.js?v=1')]).then(() => (M = get())));
+    return mLoading || (mLoading = Promise.all([get() ? 0 : script('/assets/model-core.js?v=2'), typeof WzView3D !== 'undefined' ? 0 : script('/assets/model-view3d.js?v=1')]).then(() => (M = get())));
   }
   function ensureView() {
     if (view || viewTried || typeof WzView3D === 'undefined') return view;

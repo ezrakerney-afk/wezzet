@@ -100,3 +100,10 @@ Models: MODNet (Apache-2.0) https://huggingface.co/Xenova/modnet
 Source: https://github.com/ffmpegwasm/ffmpeg.wasm
 Copyright (c) 2019 Jerome Wu
 The ffmpeg core (@ffmpeg/core 0.12.6, loaded from jsDelivr) is FFmpeg, licensed under LGPL 2.1 or later: https://ffmpeg.org/legal.html
+
+=== JSCAD @jscad/modeling 2.12.6 (MIT License) ===
+Used by Model Studio (/model-studio, assets/model-core.js and the site worker) for solids,
+booleans, hulls, extrusions and the single-stroke text font (Hershey simplex).
+Source: https://github.com/jscad/OpenJSCAD.org/tree/master/packages/modeling
+Full license: https://wezzet.com/assets/jscad-license.txt
+Copyright (c) 2017-2024 JSCAD Organization
