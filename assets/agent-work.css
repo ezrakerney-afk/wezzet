@@ -58,7 +58,6 @@
 .aw-say-to span{font-size:12px;color:var(--ink-soft);font-weight:550}
 .aw-say select{width:auto;min-width:0;max-width:100%;min-height:0;height:34px;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:0 4px;text-overflow:ellipsis}
 .aw-say select:focus{outline:none}
-#aw-say-as{flex:none;max-width:120px;font-weight:500;color:var(--ink-soft);border-left:1px solid var(--line);border-radius:0}
 .aw-say input[type="text"]{flex:1;min-width:0;min-height:0;height:36px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:14px;padding:0 6px}
 .aw-say input[type="text"]:focus{outline:none;box-shadow:none}
 .aw-say-send{flex:none;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);transition:transform .15s,opacity .2s}
@@ -149,7 +148,7 @@
  .aw-shots{top:46px;left:10px;right:10px;width:auto;max-height:none}
  .aw-shots ol{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px 8px 8px}
  .aw-shot{flex:none;width:112px}.aw-shot .cap{display:none}.aw-shot .meta time{display:none}.aw-shots header{padding:6px 10px}
- .aw-say{bottom:10px;width:calc(100% - 20px)}.aw-say-to{max-width:38%}.aw-say-to span{display:none}#aw-say-as{display:none}
+ .aw-say{bottom:10px;width:calc(100% - 20px)}.aw-say-to{max-width:38%}.aw-say-to span{display:none}
  .aw-side{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--line)}
  .aw-chat{min-height:88px}
  .aw-chat>h2{display:none}

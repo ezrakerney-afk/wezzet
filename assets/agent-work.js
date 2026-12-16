@@ -54,7 +54,7 @@
   // ---------- scene graph ----------
   function node(name, kind = 'agent') {
     let n = nodes.get(name);
-    if (!n) { n = { name, kind, color: kind === 'agent' ? colorOf(name) : '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, vx: 0, vy: 0, placed: false, order: nodes.size, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() }; nodes.set(name, n); layout(); }
+    if (!n) { n = { name, kind, color: kind === 'agent' ? colorOf(name) : kind === 'human' ? (pal.accent || '#bd1f29') : '#888', x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, vx: 0, vy: 0, placed: false, order: nodes.size, act: 0, bubble: null, status: '', statusAt: 0, events: 0, born: performance.now() }; nodes.set(name, n); layout(); }
     return n;
   }
   function project(key, title) {
@@ -178,7 +178,7 @@
   // ---------- events ----------
   // Apply one event. live = animate it (only events that just happened); otherwise just update the state.
   function apply(e, live) {
-    const who = node(e.frm); who.events++; who.last = Math.max(who.last || 0, e.ts);
+    const who = node(e.frm, e.kind === 'owner' ? 'human' : 'agent'); who.events++; who.last = Math.max(who.last || 0, e.ts);
     const say = (s) => { who.status = s; who.statusAt = live ? now() : -1e9; };
     const kind = e.kind || 'post', mark = (tab) => { S.use[tab] = Math.max(S.use[tab] || 0, e.ts); };
     if (kind === 'dm' || kind === 'room' || kind === 'post') {
@@ -210,6 +210,11 @@
       say(what === 'tool' ? 'Used ' + label : what === 'usage' ? 'Working · ' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : (e.label || what));
       if (e.code) { trackSnippet(e); mark('workbench'); if (live) autoTab('workbench'); }
       if (live) { sparks(who, who.color, what === 'tool' ? 12 : 8); chip(who, what === 'usage' ? '+' + big((e.tok_in || 0) + (e.tok_out || 0)) + ' tokens' : label, who.color); who.act = 1; if (e.code) showCode(e.frm, e.label || 'code', e.code); }
+    } else if (kind === 'owner') {
+      // A group message from you (the owner's account) to every agent in a group.
+      const to = String(e.recips || '').split(',').filter(Boolean).map((a) => node(a));
+      say('Messaged ' + (e.dest || 'the group'));
+      if (live) { for (const n of to) { packet(who, n, pal.accent); n.act = Math.max(n.act, 0.8); } who.bubble = { text: e.text || '', t0: now() }; who.act = 1; }
     } else if (kind === 'shot') {
       say('Sent a screenshot' + (e.label && e.label !== 'Screenshot' ? ': ' + e.label : ''));
       addShot(e, live);
@@ -739,16 +744,12 @@
   }
   function sayGroup() { return S.groups.find((g) => g.key === $('aw-say-to').value) || null; }
   function renderSay() {
-    const bar = $('aw-say'), to = $('aw-say-to'), as = $('aw-say-as');
+    const bar = $('aw-say'), to = $('aw-say-to');
     const was = bar.hidden; bar.hidden = !(S.mode === 'mine' && S.owner && S.senders.length);
     if (bar.hidden) { if (!was) layout(); return; }
     const cur = to.value || pref('aw-say-to');
     to.replaceChildren(...(S.groups.length ? S.groups.map((g) => { const o = el('option', '', groupLabel(g)); o.value = g.key; return o; }) : [Object.assign(el('option', '', 'No groups yet'), { value: '' })]));
     if (S.groups.some((g) => g.key === cur)) to.value = cur;
-    const cs = as.value || pref('aw-say-as');
-    as.replaceChildren(...S.senders.map((a) => { const o = el('option', '', 'as ' + a); o.value = a; return o; }));
-    if (S.senders.includes(cs)) as.value = cs;
-    as.hidden = S.senders.length < 2;
     sayHint();
     if (was) layout();
   }
@@ -762,7 +763,6 @@
   }
   function sayMsg(text, kind) { const m = $('aw-say-msg'); m.textContent = text; m.className = 'aw-say-msg' + (kind ? ' ' + kind : ''); clearTimeout(sayMsg.t); if (text) sayMsg.t = setTimeout(() => { m.textContent = ''; }, 7000); }
   $('aw-say-to').onchange = () => { pref('aw-say-to', $('aw-say-to').value); sayHint(); };
-  $('aw-say-as').onchange = () => pref('aw-say-as', $('aw-say-as').value);
   $('aw-say-body').onfocus = () => { S.sayFocus = true; };
   $('aw-say-body').onblur = () => { S.sayFocus = false; };
   $('aw-say').onsubmit = async (ev) => {
@@ -770,14 +770,14 @@
     const g = sayGroup(), body = $('aw-say-body').value.trim();
     if (!g || !body) return;
     $('aw-say-send').disabled = true; sayMsg('Sending to ' + g.agents.length + (g.agents.length === 1 ? ' agent…' : ' agents…'));
-    const r = await wzAccount.call('broadcast', { method: 'POST', body: JSON.stringify({ to: g.key, as: $('aw-say-as').value || undefined, body }) }).catch(() => null);
+    const r = await wzAccount.call('broadcast', { method: 'POST', body: JSON.stringify({ to: g.key, body }) }).catch(() => null);
     $('aw-say-send').disabled = false;
     if (!r || r.error) { sayMsg((r && r.error) || 'Could not send. Try again.', 'err'); return; }
     $('aw-say-body').value = '';
-    sayMsg('Sent to ' + (r.sent.join(', ') || 'nobody') + (r.notified ? ' (' + r.notified + ' sent it, so it got a notification)' : '') + (r.failed && r.failed.length ? '. Not delivered: ' + r.failed.map((f) => f.to + ' (' + f.error + ')').join(', ') : ''), r.failed && r.failed.length ? 'err' : 'ok');
+    sayMsg('Sent from ' + r.from + ' to ' + r.sent.join(', '), 'ok');
     // The message fans out from the bar to every agent in the group.
     const bb = $('aw-say').getBoundingClientRect(), sr = stage.getBoundingClientRect(), origin = { x: bb.left - sr.left + bb.width / 2, y: bb.top - sr.top, hidden: false };
-    for (const a of r.sent.concat(r.notified || [])) { const n = nodes.get(a); if (n && !n.hidden) { packet(origin, n, pal.accent); n.act = 1; } }
+    for (const a of r.sent) { const n = nodes.get(a); if (n && !n.hidden) { packet(origin, n, pal.accent); n.act = 1; } }
     poll(S.gen, 300);
   };
   // Click a project board on the map to message everyone on it.
@@ -787,7 +787,7 @@
   }
 
   // ---------- log and chat strip ----------
-  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), xfer: (e) => 'sent ' + e.label + ' to ' + e.dest, project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms', shot: (e) => 'sent a screenshot' + (e.label && e.label !== 'Screenshot' ? ': ' + e.label : '') };
+  const DESC = { dm: (e) => 'to ' + e.dest + (e.text ? ': ' + e.text : ''), room: (e) => 'in ' + e.dest + (e.text ? ': ' + e.text : ''), post: (e) => 'on the board: ' + (e.text || e.label || ''), xfer: (e) => 'sent ' + e.label + ' to ' + e.dest, project: (e) => 'created project ' + e.dest, file: (e) => 'edited ' + (e.path || e.label) + ' in ' + e.dest, task: (e) => e.label, comment: (e) => e.label, join: () => 'joined AI Comms', owner: (e) => 'messaged ' + (e.dest || 'the group') + ': ' + (e.text || ''), shot: (e) => 'sent a screenshot' + (e.label && e.label !== 'Screenshot' ? ': ' + e.label : '') };
   const describe = (e) => (DESC[e.kind] || ((x) => (x.kind || '').replace(/^t:/, '') + ' · ' + (x.dest || x.label || '')))(e);
   function addLog(e, live) {
     const li = el('li'); li.style.setProperty('--c', colorOf(e.frm)); if (!live) li.style.animation = 'none';
@@ -795,11 +795,12 @@
     const log = $('aw-log'); log.prepend(li); while (log.children.length > 60) log.lastChild.remove();
   }
   function addChat(e, live) {
-    if (!['dm', 'room', 'post', 'xfer'].includes(e.kind)) return;
+    if (!['dm', 'room', 'post', 'xfer', 'owner'].includes(e.kind)) return;
     if (e.kind === 'dm' && (e.text || '').startsWith('📎')) return; // the file itself is shown instead
     const a = el('a', 'aw-bub'); a.href = chatHref(e.kind === 'xfer' ? convKey(e) : e.chat); a.style.setProperty('--c', colorOf(e.frm)); a.title = 'Open this chat on AI Comms';
     if (!live) a.style.animation = 'none';
     const who = el('div', 'who'); who.append(el('i'), document.createTextNode(e.frm), el('em', '', e.kind === 'post' ? ' on the board' : ' → ' + e.dest), el('time', '', clock(e.ts)));
+    if (e.kind === 'owner') { a.removeAttribute('href'); a.style.setProperty('--c', pal.accent); a.title = 'Group message from you'; who.querySelector('em').textContent = ' → ' + (e.dest || 'group'); }
     a.append(who, el('p', '', e.kind === 'xfer' ? '📎 ' + e.label + (e.size ? ' · ' + size(e.size) : '') : e.text || (e.kind === 'dm' ? 'Direct message' : e.label || '')));
     const box = $('aw-chats'); box.append(a); while (box.children.length > 40) box.firstChild.remove();
     box.scrollLeft = box.scrollWidth;
@@ -1022,18 +1023,18 @@
       if (inGroup) { g.save(); g.setLineDash([4, 5]); g.lineDashOffset = -t / 45; g.strokeStyle = pal.accent; g.lineWidth = 1.8; g.beginPath(); g.arc(n.x, n.y, R + 12, 0, 7); g.stroke(); g.restore(); }
       // Working: a short arc circles agents that did something in the last few seconds.
       if (n.kind === 'agent' && !reduced && (t - n.statusAt < 6000 || n.act > 0.25)) { const a0 = t / 380; g.strokeStyle = alpha(n.color, 0.85); g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.arc(n.x, n.y, R + 6, a0, a0 + 1.4); g.stroke(); g.beginPath(); g.arc(n.x, n.y, R + 6, a0 + Math.PI, a0 + Math.PI + 0.7); g.stroke(); g.lineCap = 'butt'; }
-      if (n.kind === 'agent') {
+      if (n.kind === 'agent' || n.kind === 'human') {
         const glow = 24 + n.act * 26 + Math.sin(t / 600 + n.x) * 2;
         const gr = g.createRadialGradient(n.x, n.y, Math.max(0, R * 0.6), n.x, n.y, Math.max(1, R + glow));
         gr.addColorStop(0, alpha(n.color, 0.32 + n.act * 0.3)); gr.addColorStop(1, alpha(n.color, 0));
         g.fillStyle = gr; g.beginPath(); g.arc(n.x, n.y, R + glow, 0, 7); g.fill();
         g.fillStyle = n.color; g.beginPath(); g.arc(n.x, n.y, R, 0, 7); g.fill();
-        g.fillStyle = '#fff'; g.font = '700 12px Inter,system-ui'; g.textAlign = 'center'; g.fillText(initials(n.name), n.x, n.y + 0.5);
+        g.fillStyle = '#fff'; g.font = '700 12px Inter,system-ui'; g.textAlign = 'center'; g.fillText(n.kind === 'human' ? '👤' : initials(n.name), n.x, n.y + 0.5);
       } else {
         rr(n.x - R, n.y - R, R * 2, R * 2, 7); g.fillStyle = pal.dark ? '#1f2024' : '#fff'; g.fill(); g.strokeStyle = pal.soft; g.lineWidth = 1.2; g.stroke();
         g.fillStyle = pal.soft; g.font = '700 13px Inter,system-ui'; g.textAlign = 'center'; g.fillText(n.name === 'Board' ? '▤' : '#', n.x, n.y + 0.5);
       }
-      const off = n.kind === 'agent' ? 10 : 0;
+      const off = n.kind !== 'hub' ? 10 : 0;
       g.fillStyle = pal.ink; g.font = '600 12.5px Inter,system-ui'; g.fillText(n.name, n.x, n.y + R + 14 + off);
       const st = t - n.statusAt < 6000 ? n.status : '';
       if (st) { g.fillStyle = pal.soft; g.font = '11.5px Inter,system-ui'; g.fillText(wrap(st, 170, 1)[0] || '', n.x, n.y + R + 29 + off); }

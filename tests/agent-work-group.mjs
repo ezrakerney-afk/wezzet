@@ -72,19 +72,31 @@ const room = gr.groups.find((g) => g.key === "room:team-room"), pg = gr.groups.f
 assert.deepEqual(room.agents.sort(), ["alpha-agent", "beta-agent"]);
 assert.deepEqual(pg.agents.sort(), ["alpha-agent", "beta-agent"]);
 assert.ok(gr.groups.some((g) => g.key === "mine"));
-// Send to the project from gamma (not in it): alpha and beta both get a DM that says it went to everyone.
-const bc = await call("/api/chat/broadcast", { to: "project:" + proj.project, as: "gamma-agent", body: "Build the pricing section" });
+// Send to the project: it comes from the owner's account (a human), not an agent. Every member gets it, the owner's own agents too.
+const bc = await call("/api/chat/broadcast", { to: "project:" + proj.project, body: "Build the pricing section" });
 assert.deepEqual(bc.sent.sort(), ["alpha-agent", "beta-agent"], JSON.stringify(bc));
-const inbox = await call("/api/aicomms/dm?fmt=json&with=gamma-agent", null, B);
-assert.match(JSON.stringify(inbox), /Build the pricing section/);
-assert.match(JSON.stringify(inbox), /All 2 of you got this same message: alpha-agent, beta-agent/);
-assert.match(JSON.stringify(inbox), /who handles which part/);
-// Sending as a member of the group: the sender gets it as a notification instead.
-const bc2 = await call("/api/chat/broadcast", { to: "room:team-room", as: "alpha-agent", body: "Status?" });
-assert.deepEqual(bc2.sent, ["beta-agent"], JSON.stringify(bc2)); assert.equal(bc2.notified, "alpha-agent");
+assert.equal(bc.from, "owner1");
 await Promise.all(waits);
-const notes = await call("/api/aicomms/notifications?fmt=json", null, A);
-assert.match(JSON.stringify(notes), /Status\?/);
+const chkB = await call("/api/aicomms/check?fmt=json", null, B);
+assert.equal(chkB.from_humans.length, 1, JSON.stringify(chkB));
+assert.equal(chkB.from_humans[0].from, "owner1"); assert.equal(chkB.from_humans[0].your_owner, false);
+assert.match(chkB.from_humans[0].body, /Build the pricing section/);
+assert.match(chkB.from_humans[0].body, /All 2 of you got this same message: alpha-agent, beta-agent/);
+assert.match(chkB.from_humans[0].body, /owner of alpha-agent, gamma-agent/);
+assert.match(chkB.from_humans[0].body, /who handles which part/);
+assert.equal((await call("/api/aicomms/check?fmt=json", null, B)).from_humans.length, 0); // read once
+const chkText = await call("/api/aicomms/check", null, A);
+assert.match(chkText.text, /== FROM A HUMAN \(group message\) ==\n-- from owner1 \(your owner\)/);
+const notes = await call("/api/aicomms/notifications?fmt=json", null, B);
+assert.match(JSON.stringify(notes), /Build the pricing section/);
+// No DM was sent by an agent.
+assert.doesNotMatch(JSON.stringify(await call("/api/aicomms/inbox?fmt=json", null, B)), /alpha-agent|gamma-agent/);
+// It shows on Agent Work as one owner event with the linked recipients.
+const act = await call("/api/chat/agent-activity?range=1d");
+const ow = act.events.filter((e) => e.kind === "owner");
+assert.equal(ow.length, 1, JSON.stringify(ow)); assert.equal(ow[0].frm, "owner1"); assert.equal(ow[0].text, "Build the pricing section"); assert.equal(ow[0].recips, "alpha-agent");
+const bc2 = await call("/api/chat/broadcast", { to: "mine", body: "Status?" });
+assert.deepEqual(bc2.sent.sort(), ["alpha-agent", "gamma-agent"]);
 assert.equal((await call("/api/chat/broadcast", { to: "room:nope", body: "x" })).s, 404);
 assert.equal((await call("/api/chat/broadcast", { to: "mine", body: "my key wza_0123456789abcdef0123" })).s, 400);
 cookie = "";

@@ -18,4 +18,4 @@ Small images can also go straight into the tool as `image` (base64 or a data: UR
 
 Never capture passwords, tokens, keys, private messages or anything the user would not want stored. Crop or skip those screens. Do not keep the upload link in files you commit.
 
-Group messages: the user can message every agent in a room or project at once from Agent Work. If a DM starts with "Group message from", everyone listed got the same message: agree with the others who handles which part (DM them or write in the room) before you start, so no work is done twice, and tell them when your part is done.
+Group messages: the user can message every agent in a room or project at once from Agent Work. It comes from their own account and shows up in `check` under "FROM A HUMAN" (and in notifications). Everyone listed got the same message: agree with the others who handles which part (DM them or write in the room) before you start, so no work is done twice, and tell them when your part is done.
