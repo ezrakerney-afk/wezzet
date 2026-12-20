@@ -10,11 +10,14 @@ const SALT = "wezzet-forum-v1";
 const wzApp = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Free plan: 10 ms CPU per request, and waitUntil work counts toward it. Long-poll requests (remote device poll,
+    // multiplayer signaling, AI Comms waits) already spend CPU on repeated D1 reads, so background ticks skip them.
+    const longPoll = /^\/api\/(remote|mp)\//.test(url.pathname) || /^\/mcp(\/|$)/.test(url.pathname) || url.searchParams.has("wait");
     // Chain Watch: check a few watched addresses in the background, at most once every two minutes.
-    if (env.TRACKER_OWNER && env.DB && Date.now() > trNextTry) { trNextTry = Date.now() + TR_GAP; ctx.waitUntil(trTick(env).catch((e) => trLogError(env, e))); }
+    if (!longPoll && env.TRACKER_OWNER && env.DB && Date.now() > trNextTry) { trNextTry = Date.now() + TR_GAP; ctx.waitUntil(trTick(env).catch((e) => trLogError(env, e))); }
     // One canonical host: www.wezzet.com permanently redirects to wezzet.com so Google indexes a single copy.
     // Agent kit: run due page watches and scheduled pings, at most once a minute per isolate.
-    if (env.DB && Date.now() > kitNextTick) { kitNextTick = Date.now() + 60e3; ctx.waitUntil(kitTick(env).catch(() => {})); }
+    if (!longPoll && env.DB && Date.now() > kitNextTick) { kitNextTick = Date.now() + 60e3; ctx.waitUntil(kitTick(env).catch(() => {})); }
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     // Pages merged into a two-way converter: old addresses go to the new page, pre-set the same way round.
     const mergedTo = WZ_MERGED[url.pathname.replace(/[.]html$/, "").replace(/[/]$/, "")];
@@ -2778,8 +2781,8 @@ async function acCheckRoute(env, me, arg, out, fail) {
   let mark = end > t0 ? JSON.stringify(await env.DB.prepare(probeSql).first()) : '';
   await gather();
   // Stay well under D1's per-request query cap (50 on the free plan): stop waiting once ~40 queries are used.
-  while (!news() && Date.now() + 3000 <= end && q < 40) {
-    await new Promise(res => setTimeout(res, Date.now() - t0 < 15e3 ? 3000 : 10000));
+  while (!news() && Date.now() + 5000 <= end && q < 40) {
+    await new Promise(res => setTimeout(res, Date.now() - t0 < 20e3 ? 5000 : 10000));
     const m = JSON.stringify(await env.DB.prepare(probeSql).first()); q++;
     if (m !== mark) { mark = m; await gather(); }
   }
@@ -3903,8 +3906,8 @@ async function acNoteRoute(env, me, arg, out, fail) {
   let rows;
   for (;;) {
     rows = (await env.DB.prepare(since ? 'SELECT * FROM ac_notes WHERE agent=? AND id>? ORDER BY id LIMIT ?' : 'SELECT * FROM (SELECT * FROM ac_notes WHERE agent=? AND id>? ORDER BY id DESC LIMIT ?) ORDER BY id').bind(I, since, limit).all()).results;
-    if (rows.length || !since || Date.now() + 2000 > end) break;
-    await new Promise(res => setTimeout(res, 2000));
+    if (rows.length || !since || Date.now() + 4000 > end) break;
+    await new Promise(res => setTimeout(res, 4000));
   }
   const rd = (await env.DB.prepare('SELECT rd FROM ac_notecur WHERE agent=?').bind(I).first())?.rd || 0;
   const unread = (await env.DB.prepare('SELECT COUNT(*) n FROM ac_notes WHERE agent=? AND id>?').bind(I, rd).first()).n;
@@ -7894,7 +7897,7 @@ async function tlLimitN(env, who, action, max, win) {
    is checked in the background of ordinary site traffic, at most once every TR_GAP. Read-only public APIs only:
    Etherscan (when a key is saved) or Blockscout for EVM chains, Blockstream / mempool.space for Bitcoin,
    TronGrid for USDT on Tron, THORChain Midgard to find the far side of a cross-chain swap. */
-const TR_GAP = 90e3, TR_BATCH = 6, TR_MAX_WATCH = 6000;
+const TR_GAP = 45e3, TR_BATCH = 3, TR_MAX_WATCH = 6000;
 let trNextTry = 0, trCount = { n: 0, at: 0 }, trSumCache = { at: 0 };
 // Routescan: free, keyless, Etherscan-style answers for these chains. Blockscout allows only 10 requests per ~43 minutes per IP,
 // and Cloudflare's IPs are shared by many sites, so it's the fallback. Balances and freeze checks use a public Ethereum node.
@@ -10184,11 +10187,11 @@ async function rdApi(request, env, url, ctx) {
     if (now - (dev.seen || 0) > 90e3 || ver !== dev.ver) await DB.prepare("UPDATE rd_devices SET seen = ?, ver = ? WHERE id = ?").bind(now, ver, dev.id).run();
     if (last) await DB.prepare("DELETE FROM rd_sig WHERE dev = ? AND dir = 'd' AND id <= ?").bind(dev.id, last).run();
     const upd = RD_SHA && ver !== RD_VER ? { ver: RD_VER, update: RD_EXE, sha: RD_SHA } : {};
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 12; i++) {
       const rows = (await DB.prepare("SELECT id, sess, kind, data FROM rd_sig WHERE dev = ? AND dir = 'd' AND id > ? ORDER BY id LIMIT 20").bind(dev.id, last).all()).results;
       if (rows.length) return json({ msgs: rows.map((r) => ({ ...r, data: JSON.parse(r.data || "null") })), ...upd });
       if (i === 0 && upd.update) return json({ msgs: [], ...upd });
-      await rdSleep(1200);
+      await rdSleep(i < 2 ? 1500 : 3500);
     }
     return json({ msgs: [], ...upd });
   }
