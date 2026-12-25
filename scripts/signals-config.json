@@ -1,0 +1,1275 @@
+{
+ "_note": "Companies tracked on /signals. jobs = [board, slug] (gh = Greenhouse, lever, ashby). apps = App Store ids. pkgs = npm:<name> or pypi:<name>. status = Statuspage host. Niche: trials = ClinicalTrials.gov sponsor, drugs = FDA brand names, gov = USAspending recipient text, steam = Steam app ids, shop = Shopify store host, snow = [lat, lon, resort], stores = [sitemap, url regex].",
+ "companies": {
+  "DDOG": {
+   "name": "Datadog",
+   "pricing": "https://www.datadoghq.com/pricing/",
+   "jobs": [
+    "gh",
+    "datadog"
+   ],
+   "wiki": "Datadog",
+   "domain": "datadoghq.com",
+   "pkgs": [
+    "npm:dd-trace",
+    "pypi:ddtrace"
+   ]
+  },
+  "NET": {
+   "name": "Cloudflare",
+   "pricing": "https://www.cloudflare.com/plans/",
+   "jobs": [
+    "gh",
+    "cloudflare"
+   ],
+   "wiki": "Cloudflare",
+   "domain": "cloudflare.com",
+   "pkgs": [
+    "npm:wrangler"
+   ],
+   "status": "www.cloudflarestatus.com"
+  },
+  "MDB": {
+   "name": "MongoDB",
+   "pricing": "https://www.mongodb.com/pricing",
+   "jobs": [
+    "gh",
+    "mongodb"
+   ],
+   "wiki": "MongoDB Inc.",
+   "domain": "mongodb.com",
+   "pkgs": [
+    "npm:mongodb",
+    "pypi:pymongo"
+   ],
+   "status": "status.mongodb.com"
+  },
+  "TWLO": {
+   "name": "Twilio",
+   "pricing": "https://www.twilio.com/en-us/sms/pricing/us",
+   "jobs": [
+    "gh",
+    "twilio"
+   ],
+   "wiki": "Twilio",
+   "domain": "twilio.com",
+   "pkgs": [
+    "npm:twilio",
+    "pypi:twilio"
+   ],
+   "status": "status.twilio.com"
+  },
+  "OKTA": {
+   "name": "Okta",
+   "pricing": "https://www.okta.com/pricing/",
+   "jobs": [
+    "gh",
+    "okta"
+   ],
+   "wiki": "Okta, Inc.",
+   "domain": "okta.com",
+   "pkgs": [
+    "npm:@okta/okta-auth-js",
+    "pypi:okta"
+   ]
+  },
+  "ZS": {
+   "name": "Zscaler",
+   "jobs": [
+    "gh",
+    "zscaler"
+   ],
+   "wiki": "Zscaler",
+   "domain": "zscaler.com"
+  },
+  "ESTC": {
+   "name": "Elastic",
+   "jobs": [
+    "gh",
+    "elastic"
+   ],
+   "wiki": "Elastic NV",
+   "domain": "elastic.co",
+   "pkgs": [
+    "npm:@elastic/elasticsearch",
+    "pypi:elasticsearch"
+   ],
+   "status": "status.elastic.co"
+  },
+  "GTLB": {
+   "name": "GitLab",
+   "pricing": "https://about.gitlab.com/pricing/",
+   "jobs": [
+    "gh",
+    "gitlab"
+   ],
+   "wiki": "GitLab",
+   "domain": "gitlab.com"
+  },
+  "ASAN": {
+   "name": "Asana",
+   "pricing": "https://asana.com/pricing",
+   "jobs": [
+    "gh",
+    "asana"
+   ],
+   "wiki": "Asana, Inc.",
+   "domain": "asana.com",
+   "pkgs": [
+    "npm:asana"
+   ],
+   "status": "status.asana.com"
+  },
+  "DBX": {
+   "name": "Dropbox",
+   "pricing": "https://www.dropbox.com/plans",
+   "jobs": [
+    "gh",
+    "dropbox"
+   ],
+   "apps": [
+    327630330
+   ],
+   "wiki": "Dropbox",
+   "domain": "dropbox.com",
+   "pkgs": [
+    "npm:dropbox",
+    "pypi:dropbox"
+   ],
+   "status": "status.dropbox.com"
+  },
+  "PINS": {
+   "name": "Pinterest",
+   "jobs": [
+    "gh",
+    "pinterest"
+   ],
+   "apps": [
+    429047995
+   ],
+   "wiki": "Pinterest",
+   "domain": "pinterest.com"
+  },
+  "LYFT": {
+   "name": "Lyft",
+   "jobs": [
+    "gh",
+    "lyft"
+   ],
+   "apps": [
+    529379082
+   ],
+   "wiki": "Lyft",
+   "domain": "lyft.com"
+  },
+  "ABNB": {
+   "name": "Airbnb",
+   "jobs": [
+    "gh",
+    "airbnb"
+   ],
+   "apps": [
+    401626263
+   ],
+   "wiki": "Airbnb",
+   "domain": "airbnb.com"
+  },
+  "RBLX": {
+   "name": "Roblox",
+   "jobs": [
+    "gh",
+    "roblox"
+   ],
+   "apps": [
+    431946152
+   ],
+   "wiki": "Roblox Corporation",
+   "domain": "roblox.com"
+  },
+  "BRZE": {
+   "name": "Braze",
+   "jobs": [
+    "gh",
+    "braze"
+   ],
+   "wiki": "Braze, Inc.",
+   "domain": "braze.com",
+   "pkgs": [
+    "npm:@braze/web-sdk"
+   ]
+  },
+  "AMPL": {
+   "name": "Amplitude",
+   "pricing": "https://amplitude.com/pricing",
+   "jobs": [
+    "ashby",
+    "amplitude"
+   ],
+   "wiki": "Amplitude (company)",
+   "domain": "amplitude.com",
+   "pkgs": [
+    "npm:@amplitude/analytics-browser"
+   ]
+  },
+  "PD": {
+   "name": "PagerDuty",
+   "jobs": [
+    "gh",
+    "pagerduty"
+   ],
+   "wiki": "PagerDuty",
+   "domain": "pagerduty.com",
+   "pkgs": [
+    "npm:@pagerduty/pdjs"
+   ]
+  },
+  "BOX": {
+   "name": "Box",
+   "jobs": [
+    "gh",
+    "boxinc"
+   ],
+   "wiki": "Box, Inc.",
+   "domain": "box.com",
+   "pkgs": [
+    "npm:box-node-sdk"
+   ],
+   "status": "status.box.com"
+  },
+  "FSLY": {
+   "name": "Fastly",
+   "pricing": "https://www.fastly.com/pricing",
+   "jobs": [
+    "gh",
+    "fastly"
+   ],
+   "wiki": "Fastly",
+   "domain": "fastly.com"
+  },
+  "IOT": {
+   "name": "Samsara",
+   "jobs": [
+    "gh",
+    "samsara"
+   ],
+   "wiki": "Samsara (company)",
+   "domain": "samsara.com"
+  },
+  "TOST": {
+   "name": "Toast",
+   "pricing": "https://pos.toasttab.com/pricing",
+   "jobs": [
+    "gh",
+    "toast"
+   ],
+   "wiki": "Toast, Inc.",
+   "domain": "toasttab.com",
+   "status": "status.toasttab.com"
+  },
+  "AFRM": {
+   "name": "Affirm",
+   "jobs": [
+    "gh",
+    "affirm"
+   ],
+   "apps": [
+    967040652
+   ],
+   "wiki": "Affirm Holdings",
+   "domain": "affirm.com",
+   "status": "status.affirm.com"
+  },
+  "COIN": {
+   "name": "Coinbase",
+   "jobs": [
+    "gh",
+    "coinbase"
+   ],
+   "apps": [
+    886427730
+   ],
+   "wiki": "Coinbase",
+   "domain": "coinbase.com",
+   "pkgs": [
+    "npm:@coinbase/wallet-sdk"
+   ],
+   "status": "status.coinbase.com"
+  },
+  "HOOD": {
+   "name": "Robinhood",
+   "jobs": [
+    "gh",
+    "robinhood"
+   ],
+   "apps": [
+    938003185
+   ],
+   "wiki": "Robinhood Markets",
+   "domain": "robinhood.com"
+  },
+  "DUOL": {
+   "name": "Duolingo",
+   "jobs": [
+    "gh",
+    "duolingo"
+   ],
+   "apps": [
+    570060128
+   ],
+   "wiki": "Duolingo",
+   "domain": "duolingo.com"
+  },
+  "PTON": {
+   "name": "Peloton",
+   "jobs": [
+    "gh",
+    "peloton"
+   ],
+   "apps": [
+    792750948
+   ],
+   "wiki": "Peloton Interactive",
+   "domain": "onepeloton.com"
+  },
+  "RDDT": {
+   "name": "Reddit",
+   "jobs": [
+    "gh",
+    "reddit"
+   ],
+   "apps": [
+    1064216828
+   ],
+   "wiki": "Reddit",
+   "domain": "reddit.com"
+  },
+  "SPT": {
+   "name": "Sprout Social",
+   "pricing": "https://sproutsocial.com/pricing/",
+   "jobs": [
+    "gh",
+    "sproutsocial"
+   ],
+   "wiki": "Sprout Social",
+   "domain": "sproutsocial.com"
+  },
+  "S": {
+   "name": "SentinelOne",
+   "jobs": [
+    "gh",
+    "sentinellabs"
+   ],
+   "wiki": "SentinelOne",
+   "domain": "sentinelone.com"
+  },
+  "BILL": {
+   "name": "Bill Holdings",
+   "pricing": "https://www.bill.com/pricing",
+   "jobs": [
+    "gh",
+    "billcom"
+   ],
+   "wiki": "Bill Holdings",
+   "domain": "bill.com"
+  },
+  "GDDY": {
+   "name": "GoDaddy",
+   "jobs": [
+    "gh",
+    "godaddy"
+   ],
+   "wiki": "GoDaddy",
+   "domain": "godaddy.com"
+  },
+  "APPF": {
+   "name": "AppFolio",
+   "pricing": "https://www.appfolio.com/pricing",
+   "jobs": [
+    "ashby",
+    "appfolio"
+   ],
+   "wiki": "AppFolio",
+   "domain": "appfolio.com"
+  },
+  "SNOW": {
+   "name": "Snowflake",
+   "jobs": [
+    "ashby",
+    "snowflake"
+   ],
+   "wiki": "Snowflake Inc.",
+   "domain": "snowflake.com",
+   "pkgs": [
+    "npm:snowflake-sdk",
+    "pypi:snowflake-connector-python"
+   ],
+   "status": "status.snowflake.com"
+  },
+  "PATH": {
+   "name": "UiPath",
+   "jobs": [
+    "ashby",
+    "uipath"
+   ],
+   "wiki": "UiPath",
+   "domain": "uipath.com"
+  },
+  "FROG": {
+   "name": "JFrog",
+   "pricing": "https://jfrog.com/pricing/",
+   "jobs": [
+    "gh",
+    "jfrog"
+   ],
+   "wiki": "JFrog",
+   "domain": "jfrog.com",
+   "status": "status.jfrog.io"
+  },
+  "ZI": {
+   "name": "ZoomInfo",
+   "jobs": [
+    "gh",
+    "zoominfo"
+   ],
+   "wiki": "ZoomInfo",
+   "domain": "zoominfo.com"
+  },
+  "PLTR": {
+   "name": "Palantir",
+   "jobs": [
+    "lever",
+    "palantir"
+   ],
+   "wiki": "Palantir Technologies",
+   "domain": "palantir.com"
+  },
+  "UPST": {
+   "name": "Upstart",
+   "jobs": [
+    "gh",
+    "upstart"
+   ],
+   "wiki": "Upstart (company)",
+   "domain": "upstart.com"
+  },
+  "SOFI": {
+   "name": "SoFi",
+   "jobs": [
+    "gh",
+    "sofi"
+   ],
+   "apps": [
+    1191985736
+   ],
+   "wiki": "SoFi",
+   "domain": "sofi.com"
+  },
+  "LMND": {
+   "name": "Lemonade",
+   "pricing": "https://www.lemonade.com/renters",
+   "jobs": [
+    "ashby",
+    "lemonade"
+   ],
+   "wiki": "Lemonade, Inc.",
+   "domain": "lemonade.com"
+  },
+  "MTCH": {
+   "name": "Match Group",
+   "jobs": [
+    "lever",
+    "matchgroup"
+   ],
+   "apps": [
+    547702041,
+    595287172
+   ],
+   "wiki": "Match Group",
+   "domain": "tinder.com"
+  },
+  "XYZ": {
+   "name": "Block",
+   "pricing": "https://squareup.com/us/en/pricing",
+   "jobs": [
+    "gh",
+    "block"
+   ],
+   "wiki": "Block, Inc.",
+   "domain": "squareup.com",
+   "pkgs": [
+    "npm:square",
+    "pypi:squareup"
+   ]
+  },
+  "CART": {
+   "name": "Instacart",
+   "jobs": [
+    "gh",
+    "instacart"
+   ],
+   "wiki": "Instacart",
+   "domain": "instacart.com"
+  },
+  "ROKU": {
+   "name": "Roku",
+   "jobs": [
+    "gh",
+    "roku"
+   ],
+   "wiki": "Roku, Inc.",
+   "domain": "roku.com"
+  },
+  "VEEV": {
+   "name": "Veeva Systems",
+   "jobs": [
+    "lever",
+    "veeva"
+   ],
+   "wiki": "Veeva Systems",
+   "domain": "veeva.com"
+  },
+  "KVYO": {
+   "name": "Klaviyo",
+   "pricing": "https://www.klaviyo.com/pricing",
+   "jobs": [
+    "gh",
+    "klaviyo"
+   ],
+   "wiki": "Klaviyo",
+   "domain": "klaviyo.com",
+   "pkgs": [
+    "npm:klaviyo-api"
+   ],
+   "status": "status.klaviyo.com"
+  },
+  "RBRK": {
+   "name": "Rubrik",
+   "jobs": [
+    "gh",
+    "rubrik"
+   ],
+   "wiki": "Rubrik",
+   "domain": "rubrik.com",
+   "status": "status.rubrik.com"
+  },
+  "OS": {
+   "name": "OneStream",
+   "jobs": [
+    "gh",
+    "onestream"
+   ],
+   "wiki": "OneStream",
+   "domain": "onestream.com"
+  },
+  "NBIS": {
+   "name": "Nebius",
+   "jobs": [
+    "gh",
+    "nebius"
+   ],
+   "wiki": "Nebius Group",
+   "domain": "nebius.com"
+  },
+  "PAYO": {
+   "name": "Payoneer",
+   "jobs": [
+    "gh",
+    "payoneer"
+   ],
+   "wiki": "Payoneer",
+   "domain": "payoneer.com"
+  },
+  "LIF": {
+   "name": "Life360",
+   "jobs": [
+    "gh",
+    "life360"
+   ],
+   "wiki": "Life360",
+   "domain": "life360.com"
+  },
+  "NRDS": {
+   "name": "NerdWallet",
+   "jobs": [
+    "ashby",
+    "nerdwallet"
+   ],
+   "wiki": "NerdWallet",
+   "domain": "nerdwallet.com"
+  },
+  "YEXT": {
+   "name": "Yext",
+   "jobs": [
+    "gh",
+    "yext"
+   ],
+   "wiki": "Yext",
+   "domain": "yext.com"
+  },
+  "WEAV": {
+   "name": "Weave",
+   "jobs": [
+    "ashby",
+    "weave"
+   ],
+   "wiki": "Weave Communications",
+   "domain": "getweave.com"
+  },
+  "ALRM": {
+   "name": "Alarm.com",
+   "jobs": [
+    "gh",
+    "alarmcom"
+   ],
+   "wiki": "Alarm.com",
+   "domain": "alarm.com"
+  },
+  "ZETA": {
+   "name": "Zeta Global",
+   "jobs": [
+    "gh",
+    "zetaglobal"
+   ],
+   "wiki": "Zeta Global",
+   "domain": "zetaglobal.com"
+  },
+  "APP": {
+   "name": "AppLovin",
+   "jobs": [
+    "gh",
+    "applovin"
+   ],
+   "wiki": "AppLovin",
+   "domain": "applovin.com"
+  },
+  "TTD": {
+   "name": "The Trade Desk",
+   "jobs": [
+    "gh",
+    "thetradedesk"
+   ],
+   "wiki": "The Trade Desk",
+   "domain": "thetradedesk.com"
+  },
+  "MNDY": {
+   "name": "monday.com",
+   "pricing": "https://monday.com/pricing",
+   "wiki": "Monday.com",
+   "domain": "monday.com"
+  },
+  "TEAM": {
+   "name": "Atlassian",
+   "pricing": "https://www.atlassian.com/software/jira/pricing",
+   "wiki": "Atlassian",
+   "domain": "atlassian.com"
+  },
+  "DOCN": {
+   "name": "DigitalOcean",
+   "pricing": "https://www.digitalocean.com/pricing/droplets",
+   "wiki": "DigitalOcean",
+   "domain": "digitalocean.com",
+   "status": "status.digitalocean.com"
+  },
+  "DOCU": {
+   "name": "Docusign",
+   "pricing": "https://ecom.docusign.com/plans-and-pricing/esignature",
+   "apps": [
+    474990205
+   ],
+   "wiki": "DocuSign",
+   "domain": "docusign.com",
+   "pkgs": [
+    "npm:docusign-esign"
+   ]
+  },
+  "SHOP": {
+   "name": "Shopify",
+   "pricing": "https://www.shopify.com/pricing",
+   "wiki": "Shopify",
+   "domain": "shopify.com",
+   "pkgs": [
+    "npm:@shopify/shopify-api"
+   ]
+  },
+  "FRSH": {
+   "name": "Freshworks",
+   "pricing": "https://www.freshworks.com/freshdesk/pricing/",
+   "wiki": "Freshworks",
+   "domain": "freshworks.com"
+  },
+  "RNG": {
+   "name": "RingCentral",
+   "pricing": "https://www.ringcentral.com/office/plansandpricing.html",
+   "wiki": "RingCentral",
+   "domain": "ringcentral.com"
+  },
+  "MSFT": {
+   "name": "Microsoft",
+   "pricing": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products",
+   "wiki": "Microsoft",
+   "domain": "microsoft.com"
+  },
+  "CRM": {
+   "name": "Salesforce",
+   "pricing": "https://www.salesforce.com/sales/pricing/",
+   "wiki": "Salesforce",
+   "domain": "salesforce.com"
+  },
+  "SPOT": {
+   "name": "Spotify",
+   "pricing": "https://www.spotify.com/us/premium/",
+   "apps": [
+    324684580
+   ],
+   "wiki": "Spotify",
+   "domain": "spotify.com"
+  },
+  "NFLX": {
+   "name": "Netflix",
+   "pricing": "https://help.netflix.com/en/node/24926",
+   "apps": [
+    363590051
+   ],
+   "wiki": "Netflix",
+   "domain": "netflix.com"
+  },
+  "CFLT": {
+   "name": "Confluent",
+   "pricing": "https://www.confluent.io/confluent-cloud/pricing/",
+   "wiki": "Confluent, Inc.",
+   "domain": "confluent.io",
+   "status": "status.confluent.cloud"
+  },
+  "GOOGL": {
+   "name": "Alphabet",
+   "pricing": "https://workspace.google.com/pricing",
+   "wiki": "Alphabet Inc.",
+   "domain": "google.com"
+  },
+  "DT": {
+   "name": "Dynatrace",
+   "pricing": "https://www.dynatrace.com/pricing/",
+   "wiki": "Dynatrace",
+   "domain": "dynatrace.com"
+  },
+  "CRWD": {
+   "name": "CrowdStrike",
+   "pricing": "https://www.crowdstrike.com/en-us/pricing/",
+   "wiki": "CrowdStrike",
+   "domain": "crowdstrike.com"
+  },
+  "SIRI": {
+   "name": "SiriusXM",
+   "pricing": "https://www.siriusxm.com/plans",
+   "apps": [
+    317951436
+   ],
+   "wiki": "Sirius XM",
+   "domain": "siriusxm.com"
+  },
+  "COUR": {
+   "name": "Coursera",
+   "pricing": "https://www.coursera.org/courseraplus",
+   "wiki": "Coursera",
+   "domain": "coursera.org"
+  },
+  "HUBS": {
+   "name": "HubSpot",
+   "wiki": "HubSpot",
+   "domain": "hubspot.com",
+   "pkgs": [
+    "npm:@hubspot/api-client"
+   ],
+   "status": "status.hubspot.com"
+  },
+  "ZM": {
+   "name": "Zoom",
+   "apps": [
+    546505307
+   ],
+   "wiki": "Zoom Communications",
+   "domain": "zoom.us"
+  },
+  "BMBL": {
+   "name": "Bumble",
+   "apps": [
+    930441707
+   ],
+   "wiki": "Bumble",
+   "domain": "bumble.com"
+  },
+  "DASH": {
+   "name": "DoorDash",
+   "apps": [
+    719972451
+   ],
+   "wiki": "DoorDash",
+   "domain": "doordash.com"
+  },
+  "UBER": {
+   "name": "Uber",
+   "apps": [
+    368677368
+   ],
+   "wiki": "Uber",
+   "domain": "uber.com"
+  },
+  "ETSY": {
+   "name": "Etsy",
+   "apps": [
+    477128284
+   ],
+   "wiki": "Etsy",
+   "domain": "etsy.com"
+  },
+  "SNAP": {
+   "name": "Snap",
+   "apps": [
+    447188370
+   ],
+   "wiki": "Snap Inc.",
+   "domain": "snapchat.com"
+  },
+  "GRND": {
+   "name": "Grindr",
+   "apps": [
+    319881193
+   ],
+   "wiki": "Grindr",
+   "domain": "grindr.com"
+  },
+  "PSKY": {
+   "name": "Paramount Skydance",
+   "apps": [
+    530168168
+   ],
+   "wiki": "Paramount Skydance",
+   "domain": "paramountplus.com"
+  },
+  "WBD": {
+   "name": "Warner Bros. Discovery",
+   "apps": [
+    1666653815
+   ],
+   "wiki": "Warner Bros. Discovery",
+   "domain": "max.com"
+  },
+  "DIS": {
+   "name": "Disney",
+   "apps": [
+    1446075923
+   ],
+   "wiki": "The Walt Disney Company",
+   "domain": "disneyplus.com"
+  },
+  "Z": {
+   "name": "Zillow",
+   "apps": [
+    310738695
+   ],
+   "wiki": "Zillow",
+   "domain": "zillow.com"
+  },
+  "VKTX": {
+   "name": "Viking",
+   "trials": "Viking Therapeutics",
+   "wiki": "Viking Therapeutics"
+  },
+  "MDGL": {
+   "name": "Madrigal",
+   "trials": "Madrigal Pharmaceuticals",
+   "wiki": "Madrigal Pharmaceuticals",
+   "drugs": [
+    "REZDIFFRA"
+   ]
+  },
+  "AXSM": {
+   "name": "Axsome",
+   "trials": "Axsome Therapeutics",
+   "wiki": "Axsome Therapeutics",
+   "drugs": [
+    "AUVELITY",
+    "SUNOSI",
+    "SYMBRAVO"
+   ]
+  },
+  "KRYS": {
+   "name": "Krystal Biotech",
+   "trials": "Krystal Biotech",
+   "wiki": "Krystal Biotech",
+   "drugs": [
+    "VYJUVEK"
+   ]
+  },
+  "INSM": {
+   "name": "Insmed",
+   "trials": "Insmed",
+   "wiki": "Insmed",
+   "drugs": [
+    "ARIKAYCE",
+    "BRINSUPRI"
+   ]
+  },
+  "CPRX": {
+   "name": "Catalyst",
+   "trials": "Catalyst Pharmaceuticals",
+   "wiki": "Catalyst Pharmaceuticals",
+   "drugs": [
+    "FIRDAPSE",
+    "AGAMREE"
+   ]
+  },
+  "HRMY": {
+   "name": "Harmony Biosciences",
+   "trials": "Harmony Biosciences",
+   "wiki": "Harmony Biosciences",
+   "drugs": [
+    "WAKIX"
+   ]
+  },
+  "ACAD": {
+   "name": "ACADIA",
+   "trials": "ACADIA Pharmaceuticals",
+   "wiki": "ACADIA Pharmaceuticals",
+   "drugs": [
+    "NUPLAZID",
+    "DAYBUE"
+   ]
+  },
+  "ARDX": {
+   "name": "Ardelyx",
+   "trials": "Ardelyx",
+   "wiki": "Ardelyx",
+   "drugs": [
+    "IBSRELA",
+    "XPHOZAH"
+   ]
+  },
+  "TGTX": {
+   "name": "TG",
+   "trials": "TG Therapeutics",
+   "wiki": "TG Therapeutics",
+   "drugs": [
+    "BRIUMVI"
+   ]
+  },
+  "TARS": {
+   "name": "Tarsus",
+   "trials": "Tarsus Pharmaceuticals",
+   "wiki": "Tarsus Pharmaceuticals",
+   "drugs": [
+    "XDEMVY"
+   ]
+  },
+  "CORT": {
+   "name": "Corcept",
+   "trials": "Corcept Therapeutics",
+   "wiki": "Corcept Therapeutics",
+   "drugs": [
+    "KORLYM"
+   ]
+  },
+  "SUPN": {
+   "name": "Supernus",
+   "trials": "Supernus Pharmaceuticals",
+   "wiki": "Supernus Pharmaceuticals",
+   "drugs": [
+    "QELBREE",
+    "GOCOVRI"
+   ]
+  },
+  "CYTK": {
+   "name": "Cytokinetics",
+   "trials": "Cytokinetics",
+   "wiki": "Cytokinetics"
+  },
+  "PCVX": {
+   "name": "Vaxcyte",
+   "trials": "Vaxcyte",
+   "wiki": "Vaxcyte"
+  },
+  "NTLA": {
+   "name": "Intellia",
+   "trials": "Intellia Therapeutics",
+   "wiki": "Intellia Therapeutics"
+  },
+  "ACLX": {
+   "name": "Arcellx",
+   "trials": "Arcellx",
+   "wiki": "Arcellx"
+  },
+  "SMMT": {
+   "name": "Summit",
+   "trials": "Summit Therapeutics",
+   "wiki": "Summit Therapeutics"
+  },
+  "KTOS": {
+   "name": "Kratos Defense",
+   "gov": "KRATOS",
+   "wiki": "Kratos Defense & Security Solutions"
+  },
+  "AVAV": {
+   "name": "AeroVironment",
+   "gov": "AEROVIRONMENT",
+   "wiki": "AeroVironment"
+  },
+  "BBAI": {
+   "name": "BigBear.ai",
+   "gov": "BIGBEAR.AI",
+   "wiki": "BigBear.ai"
+  },
+  "PSN": {
+   "name": "Parsons",
+   "gov": "PARSONS CORPORATION",
+   "wiki": "Parsons Corporation"
+  },
+  "CACI": {
+   "name": "CACI",
+   "gov": "CACI",
+   "wiki": "CACI"
+  },
+  "SAIC": {
+   "name": "Science Applications International",
+   "gov": "SCIENCE APPLICATIONS INTERNATIONAL",
+   "wiki": "Science Applications International Corporation"
+  },
+  "BAH": {
+   "name": "Booz Allen Hamilton",
+   "gov": "BOOZ ALLEN HAMILTON",
+   "wiki": "Booz Allen Hamilton"
+  },
+  "VVX": {
+   "name": "V2X",
+   "gov": "VECTRUS",
+   "wiki": "V2X"
+  },
+  "MRCY": {
+   "name": "Mercury Systems",
+   "gov": "MERCURY SYSTEMS",
+   "wiki": "Mercury Systems"
+  },
+  "RKLB": {
+   "name": "Rocket Lab",
+   "gov": "ROCKET LAB",
+   "wiki": "Rocket Lab"
+  },
+  "PL": {
+   "name": "Planet Labs",
+   "gov": "PLANET LABS",
+   "wiki": "Planet Labs"
+  },
+  "BWXT": {
+   "name": "BWX Technologies",
+   "gov": "BWXT",
+   "wiki": "BWX Technologies"
+  },
+  "TTWO": {
+   "name": "Take-Two",
+   "steam": [
+    271590,
+    3240220
+   ],
+   "wiki": "Take-Two Interactive"
+  },
+  "EA": {
+   "name": "Electronic Arts",
+   "steam": [
+    1172470,
+    2669320
+   ],
+   "wiki": "Electronic Arts"
+  },
+  "CDR.WA": {
+   "name": "CD Projekt",
+   "steam": [
+    1091500,
+    292030
+   ],
+   "wiki": "CD Projekt"
+  },
+  "PDX.ST": {
+   "name": "Paradox Interactive",
+   "steam": [
+    1158310,
+    236850,
+    394360,
+    281990,
+    949230
+   ],
+   "wiki": "Paradox Interactive"
+  },
+  "UBI.PA": {
+   "name": "Ubisoft",
+   "steam": [
+    359550
+   ],
+   "wiki": "Ubisoft"
+  },
+  "259960.KS": {
+   "name": "Krafton",
+   "steam": [
+    578080
+   ],
+   "wiki": "Krafton"
+  },
+  "3659.T": {
+   "name": "Nexon",
+   "steam": [
+    2073850
+   ],
+   "wiki": "Nexon"
+  },
+  "9697.T": {
+   "name": "Capcom",
+   "steam": [
+    2246340,
+    582010,
+    1364780
+   ],
+   "wiki": "Capcom"
+  },
+  "9684.T": {
+   "name": "Square Enix",
+   "steam": [
+    39210
+   ],
+   "wiki": "Square Enix"
+  },
+  "6460.T": {
+   "name": "Sega Sammy",
+   "steam": [
+    2252570
+   ],
+   "wiki": "Sega Sammy Holdings"
+  },
+  "7832.T": {
+   "name": "Bandai Namco",
+   "steam": [
+    1245620
+   ],
+   "wiki": "Bandai Namco Holdings"
+  },
+  "REMEDY.HE": {
+   "name": "Remedy Entertainment",
+   "steam": [
+    870780
+   ],
+   "wiki": "Remedy Entertainment"
+  },
+  "EMBRAC-B.ST": {
+   "name": "Embracer",
+   "steam": [
+    1771300
+   ],
+   "wiki": "Embracer Group"
+  },
+  "NTES": {
+   "name": "NetEase",
+   "steam": [
+    1203220,
+    2767030
+   ],
+   "wiki": "NetEase"
+  },
+  "BIRD": {
+   "name": "Allbirds",
+   "shop": "allbirds.com",
+   "wiki": "Allbirds",
+   "domain": "allbirds.com"
+  },
+  "VRA": {
+   "name": "Vera Bradley",
+   "shop": "verabradley.com",
+   "wiki": "Vera Bradley",
+   "domain": "verabradley.com"
+  },
+  "AKA": {
+   "name": "a.k.a. Brands (Princess Polly)",
+   "shop": "us.princesspolly.com",
+   "wiki": "A.k.a. Brands",
+   "domain": "princesspolly.com"
+  },
+  "OLPX": {
+   "name": "Olaplex",
+   "shop": "www.olaplex.com",
+   "wiki": "Olaplex",
+   "domain": "olaplex.com"
+  },
+  "HNST": {
+   "name": "Honest Company",
+   "shop": "www.honest.com",
+   "wiki": "The Honest Company",
+   "domain": "honest.com"
+  },
+  "ZVIA": {
+   "name": "Zevia",
+   "shop": "www.zevia.com",
+   "wiki": "Zevia",
+   "domain": "zevia.com"
+  },
+  "MTN": {
+   "name": "Vail Resorts",
+   "snow": [
+    [
+     39.606,
+     -106.355,
+     "Vail"
+    ],
+    [
+     39.48,
+     -106.067,
+     "Breckenridge"
+    ],
+    [
+     40.651,
+     -111.508,
+     "Park City"
+    ],
+    [
+     50.115,
+     -122.949,
+     "Whistler Blackcomb"
+    ],
+    [
+     38.935,
+     -119.94,
+     "Heavenly"
+    ],
+    [
+     44.53,
+     -72.781,
+     "Stowe"
+    ]
+   ],
+   "wiki": "Vail Resorts",
+   "domain": "vail.com"
+  },
+  "SG": {
+   "name": "Sweetgreen",
+   "stores": [
+    "https://www.sweetgreen.com/sitemap.xml",
+    "sweetgreen\\.com/locations/([^<]+?)/?<"
+   ],
+   "wiki": "Sweetgreen",
+   "domain": "sweetgreen.com"
+  },
+  "WING": {
+   "name": "Wingstop",
+   "stores": [
+    "https://locations.wingstop.com/sitemap.xml",
+    "locations\\.wingstop\\.com/(wingstop-\\d+)-"
+   ],
+   "wiki": "Wingstop",
+   "domain": "wingstop.com"
+  },
+  "LUCK": {
+   "name": "Lucky Strike Entertainment",
+   "stores": [
+    "https://www.bowlero.com/sitemap.xml",
+    "bowlero\\.com/location/([^/<]+)"
+   ],
+   "wiki": "Lucky Strike Entertainment",
+   "domain": "bowlero.com"
+  }
+ }
+}

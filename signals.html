@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Signals: 18 Alternative Data Trackers Tested | Wezzet</title>
+<meta name="description" content="Free alternative data for 140 stocks: pricing page changes, how long sales jobs stay open, app review churn talk, clinical trial sites, federal contracts, Steam players and more, each tested in a mock market.">
+<link rel="canonical" href="https://wezzet.com/signals">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wezzet">
+<meta property="og:title" content="Market Signals: 18 Alternative Data Trackers Tested | Wezzet">
+<meta property="og:url" content="https://wezzet.com/signals">
+<meta property="og:image" content="https://wezzet.com/assets/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wezzet.com/assets/og/site.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48">
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<script>try{(function(t){if(t==="dark"||t==="light")document.documentElement.dataset.theme=t})(localStorage.getItem("wz-theme"))}catch(e){}</script>
+<style>.logo .logo-dark{display:none}:root[data-theme="dark"] .logo .logo-light{display:none}:root[data-theme="dark"] .logo .logo-dark{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo .logo-light{display:none}:root:not([data-theme="light"]) .logo .logo-dark{display:block}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/skin.css?v=7">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Market signals","url":"https://wezzet.com/signals","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free alternative data for 140 stocks: pricing page changes, how long sales jobs stay open, app review churn talk, clinical trial sites, federal contracts, Steam players and more, each tested in a mock market."}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1814434432126124" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/assets/signals.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Wezzet home"><img src="/assets/icon-48.png?v=3" width="28" height="28" alt="">wezzet<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Main"><button class="wz-search-btn" type="button" data-wz-search aria-label="Search tools" aria-keyshortcuts="Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg><span>Search tools</span><kbd>Ctrl K</kbd></button><a href="/">All tools</a><button class="theme-toggle" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg></button></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <h1>Market signals</h1>
+      <p class="sg-sub">18 free, public data trackers for 140 stocks, scored every day. Each one was tested on its own and combined in a mock stock market.</p>
+    </div>
+    <nav class="sg-tabs" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-tab="live">Today's scores</button>
+      <button role="tab" aria-selected="false" data-tab="board">Tracker scoreboard</button>
+      <button role="tab" aria-selected="false" data-tab="mock">Mock market</button>
+      <button role="tab" aria-selected="false" data-tab="real">Real check</button>
+      <button role="tab" aria-selected="false" data-tab="how">How it works</button>
+    </nav>
+
+    <section class="sg-pane" id="tab-live">
+      <div class="sg-bar"><input type="text" id="q" placeholder="Filter by ticker, company or tracker" autocomplete="off" spellcheck="false"><select id="grp"><option value="">All companies</option><option value="big">Widely followed</option><option value="niche">Niche small caps</option></select><span class="hint" id="upd"></span></div>
+      <div class="sg-tablewrap"><table class="sg-table" id="live"><thead><tr><th>#</th><th>Ticker</th><th>Company</th><th>Score</th><th>What the trackers say</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="liveNote"></p>
+      <div id="detail" class="sg-detail" hidden></div>
+    </section>
+
+    <section class="sg-pane" id="tab-board" hidden>
+      <p class="sg-lead" id="boardLead"></p>
+      <div class="sg-tablewrap"><table class="sg-table" id="board"><thead><tr><th>Tracker</th><th title="Share of mock companies it covers">Covers</th><th title="How often it called the earnings surprise right">Hit rate</th><th title="Risk-adjusted return trading it alone, average of 10 test markets">Sharpe</th><th title="Same, in markets where trackers carry no information. Near zero or below means no fake edge.">No-info Sharpe</th><th title="Correlation with real stock moves over the next month, where we have past data">Real check</th><th>Weight</th></tr></thead><tbody></tbody></table></div>
+      <h2>How the combined model got better</h2>
+      <div class="sg-tablewrap"><table class="sg-table" id="ladder"><thead><tr><th>Version</th><th>What changed</th><th>Hit rate</th><th>Yearly return</th><th>Sharpe</th><th>No-info Sharpe</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="ladderNote"></p>
+      <div class="sg-chart" id="ladderChart"></div>
+    </section>
+
+    <section class="sg-pane" id="tab-mock" hidden>
+      <p class="sg-lead">A fresh mock market of 100 companies over 4 years. Each has hidden demand that its quarterly reports reveal late, and each tracker sees that demand early, late or through noise. Change the market and run it again.</p>
+      <div class="sg-bar">
+        <label>Market number <input type="number" id="seed" value="1001" min="1" max="999999"></label>
+        <label>How much analysts already know <input type="range" id="phi" min="0.3" max="0.95" step="0.05" value="0.8"><span id="phiV">80%</span></label>
+        <label><input type="checkbox" id="nullw"> Trackers carry no information</label>
+        <button class="btn" id="run" type="button">Run mock market</button>
+      </div>
+      <p class="hint" id="mockStatus" aria-live="polite"></p>
+      <div class="sg-chart" id="mockChart"></div>
+      <div class="sg-tablewrap"><table class="sg-table" id="mockTable"><thead><tr><th>Strategy</th><th>Hit rate</th><th>Yearly return</th><th>Sharpe</th><th>Worst drop</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="sg-pane" id="tab-real" hidden>
+      <p class="sg-lead">The mock market only shows what our trackers can do if our guesses about them are right. This checks them against real stock prices: each week, did companies with better readings beat the S&amp;P 500 over the next month?</p>
+      <div class="sg-tablewrap"><table class="sg-table" id="realTable"><thead><tr><th>Tracker</th><th title="Average rank correlation between the reading and the next 21 days of return over the S&amp;P 500">Correlation</th><th title="Above 2 is unlikely to be luck">Confidence (t)</th><th>Weeks tested</th><th>Companies</th><th title="Average 21 day return of the top fifth minus the bottom fifth, halved">Top vs bottom, per month</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="realNote"></p>
+    </section>
+
+    <section class="sg-pane guide" id="tab-how" hidden>
+      <h2>What this is</h2>
+      <p>Wezzet reads public pages and free data feeds once a day, turns each into a reading for each company, and adds them up into one score. Positive means the data points to demand running ahead of what the market expects. Negative means the reverse.</p>
+      <h2>How each tracker is read</h2>
+      <p>Every reading compares a company with its own recent past, not with other companies, then removes the part every company shares that day (holidays, market mood). Small samples, like an app with few reviews, are pulled toward the company's normal so one bad day doesn't swing the score.</p>
+      <h2>How we tested it</h2>
+      <p>We built a mock market where each company's hidden demand drives its quarterly results and its stock. Each tracker sees that demand with its own delay, noise and quirks: pricing moves are rare and sometimes misread, Wikipedia views spike after big stock moves, FDA reports arrive 3 months late. Analysts already know most of each quarter's change, less for small niche companies. We tuned each tracker on 12 practice markets, then scored everything on 10 fresh ones and on 6 markets where trackers carry no information at all, to check the method doesn't find patterns that aren't there.</p>
+      <h2>What it can't tell you</h2>
+      <p>The mock market is built on our own guesses, so it can't prove a tracker works in real life. The real check tab can, but most trackers only started collecting today, so it fills in over the coming months. Not financial advice.</p>
+      <h2>Sources</h2>
+      <ul id="sources"></ul>
+    </section>
+
+
+    <section class="section related" aria-labelledby="related">
+      <h2 id="related">Related tools</h2>
+      <ul><li><a href="/watch">Page watcher</a></li><li><a href="/chart-maker">Chart maker</a></li><li><a href="/data">Data viewer</a></li><li><a href="/calc">Calculator</a></li><li><a href="/tracker">Chain Watch</a></li></ul>
+    </section>
+    <p class="faq-link" style="margin:28px 0 0;font-size:.9rem"><a href="/faq/signals">FAQ</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="wz-foot">
+      <div><a class="brand" href="/"><img src="/assets/icon-48.png?v=3" width="26" height="26" alt="">wezzet<span class="brand-dot">.</span></a><p>Tools for the work in front of you, at 0% cost: no sign-up needed and really high limits. Want no limits at all? Try <a href="/pro">Wezzet Pro</a>. Built by Ezra Kerney and Noah Puckett.</p></div>
+      <div><strong class="wz-foot-h">Popular</strong><ul><li><a href="/heic-to-jpg">HEIC to JPG</a></li><li><a href="/compress-pdf">Compress PDF</a></li><li><a href="/mp4-to-mp3">MP4 to MP3</a></li><li><a href="/units">Unit converter</a></li><li><a href="/qr">QR code generator</a></li></ul></div>
+      <div><strong class="wz-foot-h">Explore</strong><ul><li><a href="/#tools">All tools</a></li><li><a href="/converters">Converters by topic</a></li><li><a href="/guides">Guides</a></li><li><a href="/plugin">Wezzet in ChatGPT</a></li><li><a href="/extension">Browser extension</a></li><li><a href="/transport">Live transport tracker</a></li><li><a href="/ai">WezzetAI</a></li><li><a href="/forum">Communities</a></li><li><a href="/forum/tools">Suggest a tool</a></li></ul></div>
+      <div><strong class="wz-foot-h">Wezzet</strong><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/pro">Wezzet Pro</a></li><li><a href="/sponsor">Sponsor Wezzet</a></li><li><a href="/privacy">Privacy</a></li><li><a href="https://x.com/WezzetX" rel="noopener">@WezzetX on X</a></li><li><a href="https://www.instagram.com/wezzetig/" rel="noopener">@wezzetig on Instagram</a></li><li><a href="https://www.tiktok.com/@wezzet_tt" rel="noopener">@wezzet_tt on TikTok</a></li></ul></div>
+    </div>
+    <div class="wz-foot-base"><span>© 2026 Wezzet</span><span>Press <kbd>Ctrl K</kbd> to search every tool</span></div>
+  </div>
+</footer>
+<script src="/assets/signals-model.js?v=1" defer></script>
+<script src="/assets/signals.js?v=1" defer></script>
+<script src="/assets/ui.js?v=2" defer></script>
+<script src="/assets/theme.js?v=5" defer></script>
+</body>
+</html>
