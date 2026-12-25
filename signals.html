@@ -50,6 +50,7 @@
       <button role="tab" aria-selected="false" data-tab="board">Tracker scoreboard</button>
       <button role="tab" aria-selected="false" data-tab="mock">Mock market</button>
       <button role="tab" aria-selected="false" data-tab="real">Real check</button>
+      <button role="tab" aria-selected="false" data-tab="paper">Paper trading</button>
       <button role="tab" aria-selected="false" data-tab="how">How it works</button>
     </nav>
 
@@ -88,6 +89,16 @@
       <p class="hint" id="realNote"></p>
     </section>
 
+    <section class="sg-pane" id="tab-paper" hidden>
+      <p id="paperSum">Loading the paper account…</p>
+      <div id="paperChart"></div>
+      <h2>Holdings</h2>
+      <div class="sg-tablewrap"><table class="sg-table" id="paperPos"><thead><tr><th>Ticker</th><th>Value</th><th>Gain</th></tr></thead><tbody></tbody></table></div>
+      <h2>Recent trades</h2>
+      <div id="paperLog" class="hint"></div>
+      <p class="hint">A practice account at Alpaca with fake money and real prices. Each trading day it holds the 10 US stocks with the highest combined score, in equal amounts. Not financial advice.</p>
+    </section>
+
     <section class="sg-pane guide" id="tab-how" hidden>
       <h2>What this is</h2>
       <p>Wezzet reads public pages and free data feeds once a day, turns each into a reading for each company, and adds them up into one score. Positive means the data points to demand running ahead of what the market expects. Negative means the reverse.</p>
@@ -122,7 +133,7 @@
   </div>
 </footer>
 <script src="/assets/signals-model.js?v=1" defer></script>
-<script src="/assets/signals.js?v=1" defer></script>
+<script src="/assets/signals.js?v=2" defer></script>
 <script src="/assets/ui.js?v=2" defer></script>
 <script src="/assets/theme.js?v=5" defer></script>
 </body>
