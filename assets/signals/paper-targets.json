@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-25",
+ "rule": "Top 10 US stocks by combined score, equal weight, rebalanced each trading day",
+ "picks": [
+  {
+   "ticker": "PL",
+   "name": "Planet Labs",
+   "score": 1.76
+  },
+  {
+   "ticker": "DOCN",
+   "name": "DigitalOcean",
+   "score": 1.75
+  },
+  {
+   "ticker": "TWLO",
+   "name": "Twilio",
+   "score": 1.73
+  },
+  {
+   "ticker": "XYZ",
+   "name": "Block",
+   "score": 1.65
+  },
+  {
+   "ticker": "Z",
+   "name": "Zillow",
+   "score": 1.44
+  },
+  {
+   "ticker": "ZS",
+   "name": "Zscaler",
+   "score": 1.32
+  },
+  {
+   "ticker": "MDB",
+   "name": "MongoDB",
+   "score": 1.25
+  },
+  {
+   "ticker": "VVX",
+   "name": "V2X",
+   "score": 1.24
+  },
+  {
+   "ticker": "OKTA",
+   "name": "Okta",
+   "score": 1.23
+  },
+  {
+   "ticker": "APPF",
+   "name": "AppFolio",
+   "score": 1.17
+  }
+ ]
+}

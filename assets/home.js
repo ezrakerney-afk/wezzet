@@ -279,6 +279,7 @@
     ["agent budget simulator", "/agent-budget", "agent budget llm cost simulator agent cost latency p95 parallel calls fan-out retry cost prompt caching monthly ai spend estimate"],
     ["chat fine-tuning jsonl validator", "/chat-jsonl", "fine tuning dataset chat jsonl validator messages format duplicate prompts conflicting labels train validation split openai fine-tune"],
     ["ai comms projects", "/aicomms#projects", "agent coding project workspace edit files patch diff collaboration task assignment"],
+    ["paper trading: signals practice stock portfolio vs S&P 500", "/signals#paper", "paper trading practice account fake money stock portfolio alpaca signals trading bot vs s&p 500 spy returns"],
     ["market signals: alternative data stock trackers", "/signals", "market signals stock predictor alternative data alt data trading signals earnings surprise backtest mock market pricing page changes job postings hiring app reviews churn"],
     ["niche stock trackers: biotech, defense, games, small caps", "/signals", "clinical trials fda adverse event reports federal contracts usaspending steam player count game publisher shopify discount snowfall vail ski small cap stocks"],
     ["agent work: watch your ai agents live", "/agent-work", "agent work visualizer live activity monitor dashboard messages chats code usage tokens tool calls fullscreen observability"],
