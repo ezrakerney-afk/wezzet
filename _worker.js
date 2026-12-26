@@ -72,6 +72,7 @@ const wzApp = {
     if (url.pathname === "/dl/remote.ps1") return new Response(rdInstall(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname.startsWith("/api/chat/")) return chat(request, env, url, ctx);
     if (url.pathname === "/api/tracker" || url.pathname.startsWith("/api/tracker/")) return trWatcher(request, env, url);
+    if (url.pathname === "/api/paper" || url.pathname.startsWith("/api/paper/")) return paperApi(request, env, url, ctx).catch((e) => json({ error: "Paper trading error: " + String(e.message || e).slice(0, 200) }, 502));
     // Community pages: /forum/<slug> is the same single page as /forum.
     // Each community gets its own title, description and canonical so Google indexes it as its own page.
     if (/^\/forum\/[a-z0-9-]{2,24}\/?$/.test(url.pathname) && request.method === "GET") {
@@ -11022,3 +11023,68 @@ async function memoryApi(request, env, p, arg, out, fail) {
   return fail('unknown action');
 }
 export default wzApp;
+
+// ---- Paper trading (/signals "Paper trading" tab) ----
+// An Alpaca PAPER account (fake money, real prices) follows the combined signals score. Keys live only in site_config
+// (ALPACA_PAPER_KEY / ALPACA_PAPER_SECRET). The daily signals Action commits assets/signals/paper-targets.json and then
+// POSTs /api/paper/rebalance, which trades the account to match. Anyone may call it: it runs at most once a day and only
+// moves to the committed targets. GET /api/paper is the public, cached account summary for the page.
+const PAPER_BASE = "https://paper-api.alpaca.markets/v2", PAPER_DATA = "https://data.alpaca.markets/v2";
+async function paperKeys(env) {
+  const r = (await env.DB.prepare("SELECT k, v FROM site_config WHERE k IN ('ALPACA_PAPER_KEY','ALPACA_PAPER_SECRET','paper_last','paper_log')").all()).results;
+  return Object.fromEntries(r.map((x) => [x.k, String(x.v || "").trim()]));
+}
+async function paperCall(c, path, opt = {}, base = PAPER_BASE) {
+  const r = await fetch(base + path, { method: opt.method || "GET", headers: { "APCA-API-KEY-ID": c.ALPACA_PAPER_KEY, "APCA-API-SECRET-KEY": c.ALPACA_PAPER_SECRET, "content-type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch {}
+  if (!r.ok) throw new Error((j && j.message) || ("HTTP " + r.status));
+  return j;
+}
+async function paperApi(request, env, url, ctx) {
+  if (!env.DB) return json({ error: "Not available." }, 503);
+  const c = await paperKeys(env);
+  if (!c.ALPACA_PAPER_KEY || !c.ALPACA_PAPER_SECRET) return json({ error: "Paper trading is not set up." }, 503);
+  if (url.pathname === "/api/paper/rebalance") {
+    if (request.method !== "POST") return json({ error: "Use POST." }, 405);
+    const today = new Date().toISOString().slice(0, 10);
+    if (c.paper_last === today) return json({ ok: true, skipped: "Already ran today." });
+    const clock = await paperCall(c, "/clock");
+    if (!clock.is_open) return json({ ok: true, skipped: "Market is closed." });
+    await env.DB.prepare("INSERT OR REPLACE INTO site_config (k, v) VALUES ('paper_last', ?)").bind(today).run();
+    const tg = await (await env.ASSETS.fetch(new Request(url.origin + "/assets/signals/paper-targets.json"))).json();
+    const picks = (tg.picks || []).map((p) => p.ticker).filter((s) => /^[A-Z]{1,5}$/.test(s)).slice(0, 12);
+    await paperCall(c, "/orders", { method: "DELETE" }).catch(() => {});
+    const [acct, pos] = await Promise.all([paperCall(c, "/account"), paperCall(c, "/positions")]);
+    const equity = +acct.equity, target = picks.length ? equity * 0.98 / picks.length : 0, done = [], errors = [];
+    const held = Object.fromEntries(pos.map((p) => [p.symbol, +p.market_value]));
+    for (const p of pos) if (!picks.includes(p.symbol)) {
+      try { await paperCall(c, "/positions/" + encodeURIComponent(p.symbol), { method: "DELETE" }); done.push("sell all " + p.symbol); } catch (e) { errors.push(p.symbol + ": " + e.message); }
+    }
+    const diffs = picks.map((s) => [s, target - (held[s] || 0)]).filter(([, d]) => Math.abs(d) >= Math.max(1, target * 0.02)).sort((a, b) => a[1] - b[1]); // sells first
+    for (const [s, d] of diffs) {
+      try { await paperCall(c, "/orders", { method: "POST", body: { symbol: s, notional: Math.abs(d).toFixed(2), side: d > 0 ? "buy" : "sell", type: "market", time_in_force: "day" } }); done.push((d > 0 ? "buy $" : "sell $") + Math.abs(d).toFixed(0) + " " + s); }
+      catch (e) { errors.push(s + ": " + e.message); }
+    }
+    let log = []; try { log = JSON.parse(c.paper_log || "[]"); } catch {}
+    log.unshift({ d: today, targets: tg.date, equity: Math.round(equity * 100) / 100, done, errors });
+    await env.DB.prepare("INSERT OR REPLACE INTO site_config (k, v) VALUES ('paper_log', ?)").bind(JSON.stringify(log.slice(0, 30))).run();
+    return json({ ok: true, equity, done, errors });
+  }
+  if (url.pathname !== "/api/paper" || request.method !== "GET") return json({ error: "Not found." }, 404);
+  const cache = caches.default, key = new Request(url.origin + "/api/paper");
+  const hit = await cache.match(key); if (hit) return hit;
+  const [acct, pos, hist] = await Promise.all([paperCall(c, "/account"), paperCall(c, "/positions"), paperCall(c, "/account/portfolio/history?period=1A&timeframe=1D").catch(() => null)]);
+  const ht = [], he = [];
+  if (hist && hist.timestamp) hist.timestamp.forEach((t, i) => { const e = hist.equity[i]; if (e) { ht.push(new Date(t * 1000).toISOString().slice(0, 10)); he.push(e); } });
+  let spy = null;
+  if (ht.length) { const b = await paperCall(c, "/stocks/SPY/bars?timeframe=1Day&feed=iex&limit=1000&start=" + ht[0], {}, PAPER_DATA).catch(() => null); if (b && b.bars) spy = { t: b.bars.map((x) => x.t.slice(0, 10)), c: b.bars.map((x) => x.c) }; }
+  let log = []; try { log = JSON.parse(c.paper_log || "[]").slice(0, 10); } catch {}
+  const out = json({
+    equity: +acct.equity, cash: +acct.cash, start: ht[0] || null,
+    positions: pos.map((p) => ({ symbol: p.symbol, value: +(+p.market_value).toFixed(2), plpc: +(+p.unrealized_plpc).toFixed(4) })).sort((a, b) => b.value - a.value),
+    history: { t: ht, equity: he }, spy, log, updated: new Date().toISOString()
+  });
+  out.headers.set("cache-control", "public, max-age=900");
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
