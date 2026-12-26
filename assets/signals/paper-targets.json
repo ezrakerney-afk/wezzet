@@ -1,16 +1,16 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "rule": "Top 10 US stocks by combined score, equal weight, rebalanced each trading day",
  "picks": [
   {
-   "ticker": "PL",
-   "name": "Planet Labs",
-   "score": 1.75
-  },
-  {
    "ticker": "DOCN",
    "name": "DigitalOcean",
-   "score": 1.75
+   "score": 1.98
+  },
+  {
+   "ticker": "PL",
+   "name": "Planet Labs",
+   "score": 1.74
   },
   {
    "ticker": "Z",
@@ -18,39 +18,39 @@
    "score": 1.47
   },
   {
+   "ticker": "COIN",
+   "name": "Coinbase",
+   "score": 1.39
+  },
+  {
    "ticker": "ZS",
    "name": "Zscaler",
    "score": 1.32
   },
   {
-   "ticker": "COIN",
-   "name": "Coinbase",
-   "score": 1.32
-  },
-  {
    "ticker": "NET",
    "name": "Cloudflare",
-   "score": 1.26
-  },
-  {
-   "ticker": "VVX",
-   "name": "V2X",
-   "score": 1.25
+   "score": 1.3
   },
   {
    "ticker": "APPF",
    "name": "AppFolio",
-   "score": 1.2
+   "score": 1.27
   },
   {
-   "ticker": "CFLT",
-   "name": "Confluent",
-   "score": 1.16
+   "ticker": "VVX",
+   "name": "V2X",
+   "score": 1.24
   },
   {
-   "ticker": "HNST",
-   "name": "Honest Company",
-   "score": 1.12
+   "ticker": "SIRI",
+   "name": "SiriusXM",
+   "score": 1.13
+  },
+  {
+   "ticker": "MTN",
+   "name": "Vail Resorts",
+   "score": 1.13
   }
  ]
 }
