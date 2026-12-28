@@ -203,7 +203,7 @@
       if (acc.length > 1) lineChart($("#paperChart"), [{ name: "Signals portfolio", v: acc, c: "var(--accent)", wd: 2 }, { name: "S&P 500 (SPY)", v: spy, c: "var(--ink)", dash: true }], { label: "Paper portfolio vs S&P 500", xl: [h.t[0], h.t[h.t.length - 1]], fmt: function (v) { return v.toFixed(1); } });
       else $("#paperChart").innerHTML = '<p class="hint">The chart starts after the first full trading day.</p>';
       $("#paperPos tbody").innerHTML = (P.positions || []).length ? P.positions.map(function (p) { return "<tr><td>" + esc(p.symbol) + "</td><td>$" + p.value.toFixed(2) + '</td><td class="' + (p.plpc > 0 ? "pos" : p.plpc < 0 ? "neg" : "") + '">' + (p.plpc >= 0 ? "+" : "") + pct(p.plpc, 2) + "</td></tr>"; }).join("") : '<tr><td colspan="3">No holdings yet. The first trades happen on the next trading day after the daily update.</td></tr>';
-      $("#paperLog").innerHTML = (P.log || []).length ? P.log.map(function (l) { return "<p><b>" + esc(l.d) + "</b>: " + esc(l.done.join(", ") || "no changes") + (l.errors && l.errors.length ? " (skipped: " + esc(l.errors.join("; ")) + ")" : "") + "</p>"; }).join("") : "No trades yet.";
+      $("#paperLog").innerHTML = (P.log || []).length ? P.log.map(function (l) { return "<p><b>" + esc(l.d) + "</b>: " + esc(l.done.join(", ") || "no changes") + (l.queued ? " (queued for the " + esc(l.queued.slice(0, 10)) + " open)" : "") + (l.errors && l.errors.length ? " (skipped: " + esc(l.errors.join("; ")) + ")" : "") + "</p>"; }).join("") : "No trades yet.";
     }).catch(function () { $("#paperSum").textContent = "Paper account not available right now."; });
   }
 

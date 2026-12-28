@@ -11050,8 +11050,9 @@ async function paperApi(request, env, url, ctx) {
     if (request.method !== "POST") return json({ error: "Use POST." }, 405);
     const today = new Date().toISOString().slice(0, 10);
     if (c.paper_last === today) return json({ ok: true, skipped: "Already ran today." });
+    // GitHub's daily cron often starts hours late (or on weekends/holidays), so when the market is closed the orders are
+    // still placed: Alpaca queues day orders and fills them at the next open. Each run cancels the last run's open orders.
     const clock = await paperCall(c, "/clock");
-    if (!clock.is_open) return json({ ok: true, skipped: "Market is closed." });
     await env.DB.prepare("INSERT OR REPLACE INTO site_config (k, v) VALUES ('paper_last', ?)").bind(today).run();
     const tg = await (await env.ASSETS.fetch(new Request(url.origin + "/assets/signals/paper-targets.json"))).json();
     const picks = (tg.picks || []).map((p) => p.ticker).filter((s) => /^[A-Z]{1,5}$/.test(s)).slice(0, 12);
@@ -11068,9 +11069,11 @@ async function paperApi(request, env, url, ctx) {
       catch (e) { errors.push(s + ": " + e.message); }
     }
     let log = []; try { log = JSON.parse(c.paper_log || "[]"); } catch {}
-    log.unshift({ d: today, targets: tg.date, equity: Math.round(equity * 100) / 100, done, errors });
+    const at = clock.is_open ? null : String(clock.next_open || "").slice(0, 16);
+    log.unshift({ d: today, targets: tg.date, equity: Math.round(equity * 100) / 100, done, errors, ...(at ? { queued: at } : {}) });
     await env.DB.prepare("INSERT OR REPLACE INTO site_config (k, v) VALUES ('paper_log', ?)").bind(JSON.stringify(log.slice(0, 30))).run();
-    return json({ ok: true, equity, done, errors });
+    if (done.length) ctx.waitUntil(caches.default.delete(new Request(url.origin + "/api/paper")));
+    return json({ ok: true, equity, done, errors, ...(at ? { queued_for_open: clock.next_open } : {}) });
   }
   if (url.pathname !== "/api/paper" || request.method !== "GET") return json({ error: "Not found." }, 404);
   const cache = caches.default, key = new Request(url.origin + "/api/paper");
