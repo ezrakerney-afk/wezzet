@@ -14,8 +14,8 @@ const live = W.scoreReal(data, W.VERSIONS[3]);
 // US listings only (Alpaca can't trade foreign tickers like UBI.PA or 9684.T); only names the model likes
 const picks = live.rows
   .filter((r) => r.score != null && r.score > 0 && /^[A-Z]{1,5}$/.test(r.ticker))
-  .slice(0, N)
+  .slice(0, N + 5) // spares: the site skips names Alpaca can't trade and keeps the top N
   .map((r) => ({ ticker: r.ticker, name: r.name, score: Math.round(r.score * 100) / 100 }));
-const out = { date: data.updated.slice(0, 10), rule: "Top " + N + " US stocks by combined score, equal weight, rebalanced each trading day", picks };
+const out = { date: data.updated.slice(0, 10), n: N, rule: "Top " + N + " US stocks by combined score, equal weight, rebalanced each trading day", picks };
 fs.writeFileSync(root + "assets/signals/paper-targets.json", JSON.stringify(out, null, 1) + "\n");
-console.log(out.date, picks.map((p) => p.ticker).join(" "));
+console.log(out.date, picks.slice(0, N).map((p) => p.ticker).join(" "), "| spares:", picks.slice(N).map((p) => p.ticker).join(" "));
