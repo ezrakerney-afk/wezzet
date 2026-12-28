@@ -33,4 +33,4 @@ jobs:
         if: always()
         run: |
           sleep 240  # let Cloudflare Pages deploy the new targets first
-          curl -s -m 60 -X POST https://wezzet.com/api/paper/rebalance || true
+          curl -s -m 60 -X POST https://wezzet.com/api/paper/rebalance || true; echo

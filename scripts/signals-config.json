@@ -369,7 +369,7 @@
     "gh",
     "billcom"
    ],
-   "wiki": "Bill Holdings",
+   "wiki": "Bill.com",
    "domain": "bill.com"
   },
   "GDDY": {
@@ -558,7 +558,6 @@
     "gh",
     "onestream"
    ],
-   "wiki": "OneStream",
    "domain": "onestream.com"
   },
   "NBIS": {
@@ -612,7 +611,6 @@
     "ashby",
     "weave"
    ],
-   "wiki": "Weave Communications",
    "domain": "getweave.com"
   },
   "ALRM": {
@@ -872,13 +870,11 @@
   },
   "VKTX": {
    "name": "Viking",
-   "trials": "Viking Therapeutics",
-   "wiki": "Viking Therapeutics"
+   "trials": "Viking Therapeutics"
   },
   "MDGL": {
    "name": "Madrigal",
    "trials": "Madrigal Pharmaceuticals",
-   "wiki": "Madrigal Pharmaceuticals",
    "drugs": [
     "REZDIFFRA"
    ]
@@ -886,7 +882,6 @@
   "AXSM": {
    "name": "Axsome",
    "trials": "Axsome Therapeutics",
-   "wiki": "Axsome Therapeutics",
    "drugs": [
     "AUVELITY",
     "SUNOSI",
@@ -896,7 +891,6 @@
   "KRYS": {
    "name": "Krystal Biotech",
    "trials": "Krystal Biotech",
-   "wiki": "Krystal Biotech",
    "drugs": [
     "VYJUVEK"
    ]
@@ -904,7 +898,6 @@
   "INSM": {
    "name": "Insmed",
    "trials": "Insmed",
-   "wiki": "Insmed",
    "drugs": [
     "ARIKAYCE",
     "BRINSUPRI"
@@ -922,7 +915,6 @@
   "HRMY": {
    "name": "Harmony Biosciences",
    "trials": "Harmony Biosciences",
-   "wiki": "Harmony Biosciences",
    "drugs": [
     "WAKIX"
    ]
@@ -939,7 +931,6 @@
   "ARDX": {
    "name": "Ardelyx",
    "trials": "Ardelyx",
-   "wiki": "Ardelyx",
    "drugs": [
     "IBSRELA",
     "XPHOZAH"
@@ -948,7 +939,6 @@
   "TGTX": {
    "name": "TG",
    "trials": "TG Therapeutics",
-   "wiki": "TG Therapeutics",
    "drugs": [
     "BRIUMVI"
    ]
@@ -956,7 +946,6 @@
   "TARS": {
    "name": "Tarsus",
    "trials": "Tarsus Pharmaceuticals",
-   "wiki": "Tarsus Pharmaceuticals",
    "drugs": [
     "XDEMVY"
    ]
@@ -972,7 +961,7 @@
   "SUPN": {
    "name": "Supernus",
    "trials": "Supernus Pharmaceuticals",
-   "wiki": "Supernus Pharmaceuticals",
+   "wiki": "Supernus",
    "drugs": [
     "QELBREE",
     "GOCOVRI"
@@ -985,8 +974,7 @@
   },
   "PCVX": {
    "name": "Vaxcyte",
-   "trials": "Vaxcyte",
-   "wiki": "Vaxcyte"
+   "trials": "Vaxcyte"
   },
   "NTLA": {
    "name": "Intellia",
@@ -995,8 +983,7 @@
   },
   "ACLX": {
    "name": "Arcellx",
-   "trials": "Arcellx",
-   "wiki": "Arcellx"
+   "trials": "Arcellx"
   },
   "SMMT": {
    "name": "Summit",
@@ -1015,8 +1002,7 @@
   },
   "BBAI": {
    "name": "BigBear.ai",
-   "gov": "BIGBEAR.AI",
-   "wiki": "BigBear.ai"
+   "gov": "BIGBEAR.AI"
   },
   "PSN": {
    "name": "Parsons",
@@ -1186,7 +1172,6 @@
   "AKA": {
    "name": "a.k.a. Brands (Princess Polly)",
    "shop": "us.princesspolly.com",
-   "wiki": "A.k.a. Brands",
    "domain": "princesspolly.com"
   },
   "OLPX": {
@@ -1268,7 +1253,6 @@
     "https://www.bowlero.com/sitemap.xml",
     "bowlero\\.com/location/([^/<]+)"
    ],
-   "wiki": "Lucky Strike Entertainment",
    "domain": "bowlero.com"
   }
  }
