@@ -11055,7 +11055,10 @@ async function paperApi(request, env, url, ctx) {
     const clock = await paperCall(c, "/clock");
     await env.DB.prepare("INSERT OR REPLACE INTO site_config (k, v) VALUES ('paper_last', ?)").bind(today).run();
     const tg = await (await env.ASSETS.fetch(new Request(url.origin + "/assets/signals/paper-targets.json"))).json();
-    const picks = (tg.picks || []).map((p) => p.ticker).filter((s) => /^[A-Z]{1,5}$/.test(s)).slice(0, 12);
+    // targets list a few spares; skip names Alpaca can't trade (delisted/acquired, e.g. CFLT) and keep the top N
+    const want = (tg.picks || []).map((p) => p.ticker).filter((s) => /^[A-Z]{1,5}$/.test(s)).slice(0, 16), n = tg.n || 10;
+    const ok = await Promise.all(want.map((s) => paperCall(c, "/assets/" + s).then((a) => a.tradable && a.status === "active" && a.fractionable).catch(() => false)));
+    const picks = want.filter((s, i) => ok[i]).slice(0, n);
     await paperCall(c, "/orders", { method: "DELETE" }).catch(() => {});
     const [acct, pos] = await Promise.all([paperCall(c, "/account"), paperCall(c, "/positions")]);
     const equity = +acct.equity, target = picks.length ? equity * 0.98 / picks.length : 0, done = [], errors = [];

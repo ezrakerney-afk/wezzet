@@ -1,5 +1,6 @@
 {
  "date": "2026-12-27",
+ "n": 10,
  "rule": "Top 10 US stocks by combined score, equal weight, rebalanced each trading day",
  "picks": [
   {
@@ -51,6 +52,31 @@
    "ticker": "CFLT",
    "name": "Confluent",
    "score": 1.09
+  },
+  {
+   "ticker": "HNST",
+   "name": "Honest Company",
+   "score": 1.07
+  },
+  {
+   "ticker": "SIRI",
+   "name": "SiriusXM",
+   "score": 1.03
+  },
+  {
+   "ticker": "OLPX",
+   "name": "Olaplex",
+   "score": 0.99
+  },
+  {
+   "ticker": "AVAV",
+   "name": "AeroVironment",
+   "score": 0.86
+  },
+  {
+   "ticker": "ROKU",
+   "name": "Roku",
+   "score": 0.77
   }
  ]
 }
