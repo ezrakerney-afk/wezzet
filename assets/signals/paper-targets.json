@@ -11,47 +11,47 @@
   {
    "ticker": "NET",
    "name": "Cloudflare",
-   "score": 1.75
+   "score": 1.67
   },
   {
    "ticker": "Z",
    "name": "Zillow",
-   "score": 1.65
+   "score": 1.63
   },
   {
    "ticker": "COIN",
    "name": "Coinbase",
-   "score": 1.6
+   "score": 1.57
   },
   {
    "ticker": "PL",
    "name": "Planet Labs",
-   "score": 1.57
+   "score": 1.54
   },
   {
    "ticker": "SIRI",
    "name": "SiriusXM",
-   "score": 1.4
+   "score": 1.48
   },
   {
    "ticker": "ZS",
    "name": "Zscaler",
-   "score": 1.32
+   "score": 1.29
   },
   {
    "ticker": "APPF",
    "name": "AppFolio",
-   "score": 1.29
+   "score": 1.28
   },
   {
    "ticker": "VVX",
    "name": "V2X",
-   "score": 1.25
+   "score": 1.22
   },
   {
    "ticker": "MTN",
    "name": "Vail Resorts",
-   "score": 1.14
+   "score": 1.16
   },
   {
    "ticker": "HNST",
@@ -71,12 +71,12 @@
   {
    "ticker": "AVAV",
    "name": "AeroVironment",
-   "score": 0.86
+   "score": 0.85
   },
   {
-   "ticker": "FROG",
-   "name": "JFrog",
-   "score": 0.76
+   "ticker": "XYZ",
+   "name": "Block",
+   "score": 0.8
   }
  ]
 }
