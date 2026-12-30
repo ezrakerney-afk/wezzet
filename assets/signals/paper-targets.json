@@ -1,62 +1,67 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "n": 10,
  "rule": "Top 10 US stocks by combined score, equal weight, rebalanced each trading day",
  "picks": [
   {
    "ticker": "DOCN",
    "name": "DigitalOcean",
-   "score": 1.84
+   "score": 1.83
   },
   {
    "ticker": "NET",
    "name": "Cloudflare",
-   "score": 1.67
-  },
-  {
-   "ticker": "Z",
-   "name": "Zillow",
-   "score": 1.63
+   "score": 1.7
   },
   {
    "ticker": "COIN",
    "name": "Coinbase",
-   "score": 1.57
+   "score": 1.63
+  },
+  {
+   "ticker": "Z",
+   "name": "Zillow",
+   "score": 1.6
   },
   {
    "ticker": "PL",
    "name": "Planet Labs",
-   "score": 1.54
+   "score": 1.51
   },
   {
    "ticker": "SIRI",
    "name": "SiriusXM",
-   "score": 1.48
+   "score": 1.49
   },
   {
    "ticker": "ZS",
    "name": "Zscaler",
-   "score": 1.29
+   "score": 1.26
   },
   {
    "ticker": "APPF",
    "name": "AppFolio",
-   "score": 1.28
+   "score": 1.26
   },
   {
    "ticker": "VVX",
    "name": "V2X",
-   "score": 1.22
+   "score": 1.18
   },
   {
    "ticker": "MTN",
    "name": "Vail Resorts",
-   "score": 1.16
+   "score": 1.17
   },
   {
    "ticker": "HNST",
    "name": "Honest Company",
-   "score": 1.08
+   "score": 1.05
+  },
+  {
+   "ticker": "OLPX",
+   "name": "Olaplex",
+   "score": 1.04
   },
   {
    "ticker": "CFLT",
@@ -64,19 +69,14 @@
    "score": 1.02
   },
   {
-   "ticker": "OLPX",
-   "name": "Olaplex",
-   "score": 1
+   "ticker": "PSKY",
+   "name": "Paramount Skydance",
+   "score": 1.02
   },
   {
    "ticker": "AVAV",
    "name": "AeroVironment",
    "score": 0.85
-  },
-  {
-   "ticker": "XYZ",
-   "name": "Block",
-   "score": 0.8
   }
  ]
 }
