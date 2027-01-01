@@ -1,82 +1,82 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "n": 10,
  "rule": "Top 10 US stocks by combined score, equal weight, rebalanced each trading day",
  "picks": [
   {
-   "ticker": "DOCN",
-   "name": "DigitalOcean",
-   "score": 1.82
-  },
-  {
-   "ticker": "NET",
-   "name": "Cloudflare",
-   "score": 1.68
-  },
-  {
-   "ticker": "COIN",
-   "name": "Coinbase",
-   "score": 1.58
-  },
-  {
    "ticker": "PL",
    "name": "Planet Labs",
-   "score": 1.5
+   "score": 2.99
+  },
+  {
+   "ticker": "DOCN",
+   "name": "DigitalOcean",
+   "score": 1.75
   },
   {
    "ticker": "Z",
    "name": "Zillow",
-   "score": 1.47
+   "score": 1.6
   },
   {
-   "ticker": "SIRI",
-   "name": "SiriusXM",
-   "score": 1.43
+   "ticker": "NET",
+   "name": "Cloudflare",
+   "score": 1.58
   },
   {
-   "ticker": "APPF",
-   "name": "AppFolio",
-   "score": 1.26
-  },
-  {
-   "ticker": "ZS",
-   "name": "Zscaler",
-   "score": 1.26
-  },
-  {
-   "ticker": "VVX",
-   "name": "V2X",
-   "score": 1.19
+   "ticker": "COIN",
+   "name": "Coinbase",
+   "score": 1.56
   },
   {
    "ticker": "MTN",
    "name": "Vail Resorts",
-   "score": 1.18
+   "score": 1.26
+  },
+  {
+   "ticker": "SIRI",
+   "name": "SiriusXM",
+   "score": 1.25
+  },
+  {
+   "ticker": "VVX",
+   "name": "V2X",
+   "score": 1.25
+  },
+  {
+   "ticker": "ZS",
+   "name": "Zscaler",
+   "score": 1.23
+  },
+  {
+   "ticker": "APPF",
+   "name": "AppFolio",
+   "score": 1.2
+  },
+  {
+   "ticker": "BWXT",
+   "name": "BWX Technologies",
+   "score": 1.17
   },
   {
    "ticker": "OLPX",
    "name": "Olaplex",
-   "score": 1.11
+   "score": 1.13
   },
   {
    "ticker": "HNST",
    "name": "Honest Company",
-   "score": 1.04
+   "score": 1.05
   },
   {
-   "ticker": "CFLT",
-   "name": "Confluent",
-   "score": 1.03
+   "ticker": "RKLB",
+   "name": "Rocket Lab",
+   "score": 0.97
   },
   {
    "ticker": "XYZ",
    "name": "Block",
-   "score": 0.87
-  },
-  {
-   "ticker": "AVAV",
-   "name": "AeroVironment",
-   "score": 0.84
+   "score": 0.96
   }
  ]
 }
